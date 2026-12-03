@@ -4,9 +4,9 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 1. Tooling and conventions
 
-- [ ] 1.1 Create `package.json` (bun), `tsconfig.json` and a vitest config, with `typecheck` and `test` scripts. verify `bun run typecheck` and `bun run test` pass on an empty project.
-- [ ] 1.2 Add biome for lint and format (decided: apache-2.0, actively released, one tool for both). check its a11y rule coverage against `eslint-plugin-jsx-a11y` before the app shell relies on it. verify `bun run lint` passes.
-- [ ] 1.3 Add a ci workflow running lint, typecheck and tests. verify the yaml parses and its commands match the package scripts. (`.gitignore` and `.gitattributes` now come from the repo foundations commit, which also adds the `.cache/` and `data/generated/**` entries.)
+- [x] 1.1 Create `package.json` (bun), `tsconfig.json` and a vitest config, with `typecheck` and `test` scripts. verify `bun run typecheck` and `bun run test` pass on an empty project.
+- [x] 1.2 Add biome for lint and format (decided: apache-2.0, actively released, one tool for both). check its a11y rule coverage against `eslint-plugin-jsx-a11y` before the app shell relies on it. verify `bun run lint` passes.
+- [x] 1.3 Add a ci workflow running lint, typecheck and tests. verify the yaml parses and its commands match the package scripts. (`.gitignore` and `.gitattributes` now come from the repo foundations commit, which also adds the `.cache/` and `data/generated/**` entries.)
 
 ## 2. Shared core: normalisation and schema
 
