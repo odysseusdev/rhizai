@@ -21,9 +21,9 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 4. Lemmas and forms index
 
-- [ ] 4.1 Extract lemmas: drop form-only entries and no-gloss entries, keep up to three glosses and the transliteration. verify fixture tests for the three lemma scenarios in the spec.
-- [ ] 4.2 Build the forms index from each lemma's own forms, keyed by normalised form, with labels, returning every candidate for an ambiguous key. verify fixture tests for resolve, ambiguous and unknown form.
-- [ ] 4.3 Emit `lemmas.json` and `forms.json` in the compact shape from the design. verify a round-trip test: load the emitted files and look up `كاتبون` to get `كَاتِب` with its label.
+- [x] 4.1 Extract lemmas: drop form-only entries and no-gloss entries, keep up to three glosses and the transliteration. verify fixture tests for the three lemma scenarios in the spec.
+- [x] 4.2 Build the forms index from each lemma's own forms, keyed by normalised form, with labels, returning every candidate for an ambiguous key. verify fixture tests for resolve, ambiguous and unknown form.
+- [x] 4.3 Emit `lemmas.json` and `forms.json` in the compact shape from the design. verify a round-trip test: load the emitted files and look up `كاتبون` to get `كَاتِب` with its label.
 
 ## 5. Explicit roots, root entries and source links
 

@@ -20,7 +20,8 @@ export type Lemma = {
 
 /**
  * forms.json: normalised form to its candidate lemmas.
- * kept as tuples rather than objects, there are ~275k keys.
+ * labelId is an index into labels.json (e.g. "nominative masculine plural").
+ * kept as tuples rather than objects, there are ~290k keys.
  */
 export type FormCandidate = [lemmaId: number, labelId?: number];
 export type FormsIndex = Record<string, FormCandidate[]>;

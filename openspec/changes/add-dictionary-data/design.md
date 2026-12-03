@@ -65,12 +65,17 @@ weak-slot attestation is in the permitted list because it scored 95%. the non-pa
 lemmas.json   [ { headword, partOfSpeech, glosses[], transliteration?,
                   rootId?, rootSource?, patternId?, pageTitle? } ... ]   ids are array indexes
 forms.json    { normalisedForm: [ [lemmaId, labelId?] ... ] }
+labels.json   [ "plural", "feminine singular", ... ]   labelId is an index into this
 roots.json    [ { letters, memberIds[], gloss?, pageTitle? } ... ]
 patterns.json [ { template, meaning, exampleIds[] } ... ]
 manifest.json { dataVersion, pipelineVersion, schemaVersion, source, licence }
 ```
 
-keys are descriptive, not single letters (repo convention, descriptive names everywhere). the spike's ~1.5 MB used compact keys, so the real cost of descriptive ones is unmeasured. brotli handles repeated key names well, and the 3 MB budget check (task 11.2) is the guard. if it goes over, shorten keys on disk only and map them back in one loader, and drop form labels for low-value forms first. the forms index stays as tuples, since it has ~275k keys.
+keys are descriptive, not single letters (repo convention, descriptive names everywhere). the spike's ~1.5 MB used compact keys, so the real cost of descriptive ones is unmeasured. brotli handles repeated key names well, and the 3 MB budget check (task 11.2) is the guard. if it goes over, shorten keys on disk only and map them back in one loader, and drop form labels for low-value forms first. the forms index stays as tuples, since it has ~290k keys.
+
+form labels (measured on the real dump): the first version kept every tag combination and reached 3.77 MB brotli, over budget. two changes got it to 1.93 MB total (lemmas 0.73, forms 1.20). (1) labels leave out table internals (`triptote`, `sound-form`, `ar-infl-*`) and tags that add little for a learner searching an unvocalised form: case, definiteness, and the default verb tags `active`, `indicative`, `perfective`, `imperfective`. (2) a lemma keeps a label for a key only when it has exactly one reading of it. unvocalised verb forms are often several at once (`كتبت` is first, second and third person), so those get no label rather than a misleading one. a lemma's own headword is also a key, with no label.
+
+lemma count: the real dump gives 31,321 lemmas, above the spike's ~27k. a "form-only" entry is dropped only when every glossed sense is a form-of and none is a verbal noun or participle (tags `noun-from-verb`, `participle`). those two stay because they are derived words and task 7.1 inherits roots from them.
 
 `rootSource` records explicit or the method name, which the ui uses for the small "inferred" marker. types are declared with `type`, not `interface`, enforced by biome.
 
