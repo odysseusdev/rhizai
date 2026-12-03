@@ -15,9 +15,9 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 3. Reading the dump
 
-- [ ] 3.1 Implement `pipeline/stream.ts`, a line-by-line jsonl reader with clear errors for a missing file and for a bad line (naming the line number), writing no output on failure. verify tests for the missing-file and malformed-line scenarios.
-- [ ] 3.2 Add a hand-written fixture dump (a few dozen lines: lemma with gloss, no-gloss lemma, form-only entry, borrowed word, ambiguous form, verbs of several forms, root templates). verify the reader streams all fixture lines in order.
-- [ ] 3.3 Implement `pipeline/fetch.ts`: download the dump to `.cache/` and write a sidecar with the dump date from Last-Modified. verify a unit test covers the date-to-calver conversion (`2026-10-30` gives `2026.10.30`) and one real run produces the sidecar.
+- [x] 3.1 Implement `pipeline/stream.ts`, a line-by-line jsonl reader with clear errors for a missing file and for a bad line (naming the line number), writing no output on failure. verify tests for the missing-file and malformed-line scenarios.
+- [x] 3.2 Add a hand-written fixture dump (a few dozen lines: lemma with gloss, no-gloss lemma, form-only entry, borrowed word, ambiguous form, verbs of several forms, root templates). verify the reader streams all fixture lines in order.
+- [x] 3.3 Implement `pipeline/fetch.ts`: download the dump to `.cache/` and write a sidecar with the dump date from Last-Modified. verify a unit test covers the date-to-calver conversion (`2026-10-30` gives `2026.10.30`) and one real run produces the sidecar.
 
 ## 4. Lemmas and forms index
 

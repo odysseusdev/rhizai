@@ -4,7 +4,14 @@
 
 see proposal.md for why. the repo has no code yet, so this change also sets the first conventions: typescript on bun (your new-repo order), vitest for tests. the app scaffold (vite, react, tailwind) arrives later in `add-app-shell` and sits on top of what is laid down here.
 
-the source is the kaikki.org arabic dump (jsonl, 868 MB, 233k lines). measured on it: 196k lines are conjugated verb forms with no structured pointer to their lemma, about 27k are usable lemmas, and the lemma `forms` lists are the reliable way to build the forms index. roots live in `ar-root` / `ar-rootbox` etymology templates. verb lemmas expose their form (I to X) in an `ar-conj` template and a vocalised head word. the spike scripts that produced these numbers are python in a session scratchpad, so they are a reference to port from, not code to keep.
+the source is the kaikki.org arabic dump (jsonl, 868 MB, 233k lines). measured on it: 196k lines are conjugated verb forms with no structured pointer to their lemma, about 27k are usable lemmas, and the lemma `forms` lists are the reliable way to build the forms index. roots live in `ar-root` / `ar-rootbox` etymology templates. verb lemmas expose their form (I to X) in an `ar-conj` template and a vocalised head word. dump shape, checked against the real file when `fetch` first ran (the fixture mirrors it):
+- `word` is unvocalised (`كتاب`). the vocalised headword is the first entry in `forms` tagged `canonical`.
+- romanisation is a `forms` entry whose tags include `romanization`, with a latin `form`.
+- verb form is a tag on the canonical form: `form-i` to `form-xiii`, plus `form-iq` style tags for quadriliterals.
+- roots: `ar-root` and `ar-rootbox` hold the root as one space-separated string in arg `1` (`"ك ت ب"`). some carry arg `2` (a second root, e.g. `ق ل ي` and `ق ل و`), or flags like `nocat` and `notext`. task 5.1 decides what to do with more than one root.
+- form-only entries have `senses[].form_of`. `forms` can also hold junk rows (`no-table-tags`).
+
+the spike scripts that produced these numbers are python in a session scratchpad, so they are a reference to port from, not code to keep.
 
 ## Goals / Non-Goals
 

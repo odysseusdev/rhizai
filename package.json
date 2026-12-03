@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "fetch": "bun pipeline/fetch.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
