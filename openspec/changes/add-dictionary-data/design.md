@@ -55,18 +55,17 @@ weak-slot attestation is in the permitted list because it scored 95%. the non-pa
 ### 4. data shape
 
 ```
-lemmas.json   [ { w, p, g[], r?, rt?, rs?, pt? } ... ]   ids are array indexes
-                w word  p pos  g glosses  r translit
-                rt root id  rs root source  pt pattern id
+lemmas.json   [ { headword, partOfSpeech, glosses[], transliteration?,
+                  rootId?, rootSource?, patternId?, pageTitle? } ... ]   ids are array indexes
 forms.json    { normalisedForm: [ [lemmaId, labelId?] ... ] }
-roots.json    [ { r, members[], gloss? } ... ]
-patterns.json [ { p, meaning, examples[] } ... ]
+roots.json    [ { letters, memberIds[], gloss?, pageTitle? } ... ]
+patterns.json [ { template, meaning, exampleIds[] } ... ]
 manifest.json { dataVersion, pipelineVersion, schemaVersion, source, licence }
 ```
 
-compact keys and numeric ids keep it near the 1.5 MB the spike measured. form labels are new on top of the spike's index and add some size, so the 3 MB budget leaves room for them. if labels blow the budget, drop them for low-value forms first.
+keys are descriptive, not single letters (repo convention, descriptive names everywhere). the spike's ~1.5 MB used compact keys, so the real cost of descriptive ones is unmeasured. brotli handles repeated key names well, and the 3 MB budget check (task 11.2) is the guard. if it goes over, shorten keys on disk only and map them back in one loader, and drop form labels for low-value forms first. the forms index stays as tuples, since it has ~275k keys.
 
-`rs` records explicit or the method name, which the ui uses for the small "inferred" marker.
+`rootSource` records explicit or the method name, which the ui uses for the small "inferred" marker. types are declared with `type`, not `interface`, enforced by biome.
 
 ### 5. versions
 

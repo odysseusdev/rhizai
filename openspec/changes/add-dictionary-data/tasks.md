@@ -10,8 +10,8 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 2. Shared core: normalisation and schema
 
-- [ ] 2.1 Implement `src/lib/arabic/normalise.ts` with the rules in the dictionary-data spec. verify unit tests cover each spec scenario: harakat ignored, أ إ آ ا folded, ة/ه and ى/ي folded, and the same output for the same input.
-- [ ] 2.2 Add `src/lib/schema.ts` with `SCHEMA_VERSION` and the data types from design decision 4. verify `bun run typecheck` passes and a test asserts the constant is an integer.
+- [x] 2.1 Implement `src/lib/arabic/normalise.ts` with the rules in the dictionary-data spec. verify unit tests cover each spec scenario: harakat ignored, أ إ آ ا folded, ة/ه and ى/ي folded, and the same output for the same input.
+- [x] 2.2 Add `src/lib/schema.ts` with `SCHEMA_VERSION` and the data types from design decision 4. verify `bun run typecheck` passes and a test asserts the constant is an integer.
 
 ## 3. Reading the dump
 
