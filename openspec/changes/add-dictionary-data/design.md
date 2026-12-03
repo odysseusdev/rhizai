@@ -1,0 +1,111 @@
+# Design
+
+## Context
+
+see proposal.md for why. the repo has no code yet, so this change also sets the first conventions: typescript on bun (your new-repo order), vitest for tests. the app scaffold (vite, react, tailwind) arrives later in `add-app-shell` and sits on top of what is laid down here.
+
+the source is the kaikki.org arabic dump (jsonl, 868 MB, 233k lines). measured on it: 196k lines are conjugated verb forms with no structured pointer to their lemma, about 27k are usable lemmas, and the lemma `forms` lists are the reliable way to build the forms index. roots live in `ar-root` / `ar-rootbox` etymology templates. verb lemmas expose their form (I to X) in an `ar-conj` template and a vocalised head word. the spike scripts that produced these numbers are python in a session scratchpad, so they are a reference to port from, not code to keep.
+
+## Goals / Non-Goals
+
+**Goals:**
+- one shared normalisation used by build and app, so they cannot drift.
+- inference methods that are pure, individually scored, and switched off by the build if they miss their bar.
+- deterministic output so a data refresh shows up as a readable git diff.
+
+**Non-Goals:**
+- loading the data in the app (hashed assets, caching). that is `add-app-shell` and `add-word-lookup`.
+- search logic, clitic stripping, ranking.
+- running the build in ci. it is a manual command, and ci only checks the committed output is valid.
+
+## Decisions
+
+### 1. typescript on bun, in this repo
+
+```
+rhizai/
+  src/lib/                (new)  shared pure code, imported by pipeline and app
+    arabic/normalise.ts         the one normalisation
+    schema.ts                   SCHEMA_VERSION + data types
+  pipeline/                (new)  build-time code, never shipped to the browser
+    fetch.ts  build.ts  stream.ts
+    extract/  infer/  patterns/  emit/
+  data/curated/            (new)  hand-written inputs
+    root-glosses.json  patterns.json
+  data/generated/          (new)  committed output + manifest.json
+  .cache/                  (new)  the dump, gitignored
+```
+
+why: the normalisation has to be identical in build and search, and one implementation makes that true by construction. one toolchain, tests live with the code. alternatives: a python script (spike code already works, but the normalisation would exist twice, which is the exact drift the spec forbids, plus a second toolchain), or a separate pipeline repo (cross-repo versioning for a rarely-run script, not worth it).
+
+cost: the spike logic has to be ported. the spike's scores are the parity target: verb form rule 2156 of 2224, verbal noun inheritance 304 of 317, noun patterns 1330 of 1377 gated. the port should land within a few points of these, and big gaps mean a porting bug.
+
+### 2. stream the dump, load nothing whole
+
+read line by line with node's `readline` over a file stream (works in bun, no dependency). only kept fields are held in memory per lemma. an 868 MB file is never parsed in one go.
+
+### 3. inference as a registry of pure methods
+
+each method is `{ name, bar, run(lemma, context) }`, returning a root or nothing. the build runs enabled methods in a fixed order and stops at the first root. an accuracy step then feeds every lemma that already has an explicit root through the same method, with that lemma's own root removed from the attestation counts (leave-one-out), and compares. if a method scores under its bar, the build fails and names it.
+
+order matters for output, so it is fixed: explicit, verb form rules, verbal noun or participle inheritance, noun patterns, weak-slot attestation. noun patterns are data (the template table) plus one matcher, so adding a pattern is a data change. a pattern is enabled only if it clears the per-pattern bar when scored.
+
+weak-slot attestation is in the permitted list because it scored 95%. the non-past-vowel rule scored 84% overall and is not in the list. the clear-vowel subset (ū gives و, ī gives ي) was not scored on its own, so it is a candidate to try in tasks and enable only if it clears the bar.
+
+### 4. data shape
+
+```
+lemmas.json   [ { w, p, g[], r?, rt?, rs?, pt? } ... ]   ids are array indexes
+                w word  p pos  g glosses  r translit
+                rt root id  rs root source  pt pattern id
+forms.json    { normalisedForm: [ [lemmaId, labelId?] ... ] }
+roots.json    [ { r, members[], gloss? } ... ]
+patterns.json [ { p, meaning, examples[] } ... ]
+manifest.json { dataVersion, pipelineVersion, schemaVersion, source, licence }
+```
+
+compact keys and numeric ids keep it near the 1.5 MB the spike measured. form labels are new on top of the spike's index and add some size, so the 3 MB budget leaves room for them. if labels blow the budget, drop them for low-value forms first.
+
+`rs` records explicit or the method name, which the ui uses for the small "inferred" marker.
+
+### 5. versions
+
+- schema version: an integer constant in `src/lib/schema.ts`, imported by both the pipeline and the app. the app compares it with the manifest.
+- pipeline version: its own semver constant in `pipeline/`, bumped by hand when rules change. it is not the app version, because data can change when the app does not release, and release-please bumps the app version by itself later.
+- data version: the dump date as calver (`2026.10.30`). `fetch` writes it to a small sidecar next to the dump from the response's Last-Modified header, and `build` reads it, with a flag to override and an error if neither exists.
+
+### 6. determinism
+
+stable sort of lemmas by (normalised word, pos, source order), sorted object keys, no timestamps anywhere (the manifest has no build time for this reason), fixed json formatting. the size check uses node's built-in `zlib` brotli, so no dependency.
+
+### 7. generated data is committed, and marked
+
+`data/generated/` is committed and flagged `linguist-generated` in `.gitattributes`, so github collapses it in diffs. a refresh is: `fetch`, `build`, read the printed coverage and score summary, commit the data (plus a pipeline version bump if rules changed), open a pr.
+
+### 8. tests
+
+- unit tests with vitest for normalisation, the pattern matcher, each verb form rule, and the version and manifest logic.
+- a hand-written fixture dump of a few dozen lines covering the spec scenarios (inflected form only, no gloss, borrowed word, ambiguous form, malformed line). hand-written because the real dump is not in the repo.
+- the accuracy check against the real dump is a build step, not a unit test, because it needs the 868 MB file.
+- ci runs lint, typecheck, unit tests and a check that the committed manifest's schema version matches the code.
+
+### 9. new tooling
+
+the only additions are typescript, vitest and biome as dev dependencies, plus bun as the runtime. typescript and vitest are your stated defaults for new repos. biome (lint and format, apache-2.0) was chosen over oxlint and eslint, which would each need a separate formatter. no runtime dependencies. testing library and playwright arrive with `add-app-shell`.
+
+## Risks / Trade-offs
+
+- [the precision numbers were measured on words that already have a wiktionary root, which are probably more regular than the ones we infer for, and the pattern bar was picked on the same data] → the real precision on new words is likely lower. mitigation: a manual spot-check task, where you review about 50 random inferred roots before the data is trusted, plus the "inferred" marker in the ui.
+- [explicit roots can themselves be wrong or belong to another homograph, e.g. `نَسَخَ` listed as `ن ز ع`] → accepted, since the spec says explicit wins. the accuracy check will show it as a small baseline of disagreement, so scores stay a little below 100% even for a perfect rule.
+- [kaikki changes its field names or format between dumps] → the fixture plus format validation fail loudly on a bad dump instead of producing a quietly empty dataset.
+- [form labels push the dataset over budget] → the budget check fails the build, with the fallback above.
+- [no frequency data in the build, so common-word coverage is not tracked there] → the build only reports counts by root source. the frequency list's licence is unchecked, so it was used for measurement in the spike only and is not part of the build.
+
+## Migration Plan
+
+first change, nothing to migrate. refresh procedure is in decision 7. rollback is reverting the data commit, since the app and data are bundled at deploy time.
+
+## Open Questions
+
+- how the app loads `data/generated/` (hashed asset import) is decided in `add-app-shell`. the shared `src/lib/` location may move when the vite scaffold lands, which is a mechanical rename.
+- the curated pattern meanings (15 to 20) and the first batch of root glosses need writing. i can draft them and you review. tasks will include it.
