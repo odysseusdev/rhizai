@@ -1,0 +1,4 @@
+* text=auto
+
+# generated dictionary data: github collapses it in diffs
+data/generated/** linguist-generated=true

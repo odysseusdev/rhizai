@@ -1,0 +1,30 @@
+# suggested openspec/config.yaml for casual repos. keys checked against openspec 2.3.0,
+# rules keyed by proposal/specs/design/tasks. quote any rule containing ": ".
+# keep openspec's own required headings (e.g. "## Why", "## What Changes") so
+# `openspec validate --strict` passes.
+
+schema: spec-driven
+
+context: |
+  Casual project. Casual tone, Australian English, no em dashes.
+  Read the code before asking. Never invent files, components or mechanisms;
+  write [to confirm: what is needed] and list it as an open question instead.
+  UX matters: every change considers loading, empty and error states,
+  WCAG 2.2 AA, and mobile-first layout.
+
+rules:
+  proposal:
+    - Why describes the problem or goal, not the solution.
+    - What Changes states outcomes from the user's point of view.
+    - Include a short non-goals list so scope stays tight.
+    - Name any UX states and accessibility impact the change introduces.
+  specs:
+    - Each scenario is one short, testable WHEN/THEN.
+    - Cover empty, loading and error scenarios for anything async.
+  design:
+    - "Hold solution detail here: components, files, layers (entry, service, data), and why."
+    - Mark new files and components (new).
+    - Flag any new dependency with the alternatives considered.
+  tasks:
+    - Group tasks into vertical slices, each working and testable on its own.
+    - Keep refactors in their own group or their own change.
