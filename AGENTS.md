@@ -4,19 +4,20 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 
 ## stack
 - typescript (strict) on bun. biome for lint and format. vitest for tests.
-- right now: a build-time data pipeline plus shared pure code. the app (vite, react, tailwind) arrives later in the `add-app-shell` change.
-- no runtime dependencies. adding any package needs a check with Jimmy first.
+- a build-time data pipeline, shared pure code, and the app (vite, react, tailwind, shadcn on base ui, react-router, lucide icons).
+- runtime dependencies are only what the app needs in the browser. adding any package needs a check with Jimmy first.
 
 ## commands
-- dev: `TODO` (no app yet)
+- dev: `bun run dev` (app build: `bun run build:app`, preview it: `bun run preview`)
 - build: `bun run build` (data from a fetched dump, see `docs/data-refresh.md`), fetch the dump first with `bun run fetch`
 - lint: `bun run lint` (format and autofix: `bun run format`)
 - typecheck: `bun run typecheck`
 - unit tests: `bun run test`
-- e2e tests: `TODO` (playwright arrives with the app shell)
+- e2e tests: `bun run e2e` (playwright, chromium only, in `e2e/`. it builds and previews the app itself. first time on a machine: `bunx playwright install chromium`)
 
 ## structure
 - `src/lib/` shared pure code, imported by both the pipeline and the app (normalisation, schema types). nothing in here touches node or the dom.
+- `src/app/` the react app (entry, routes, components, `components/ui/` shadcn output, state, styles). use shadcn components (then base ui primitives) for anything interactive, never hand-rolled inputs or buttons. `components/ui/` stays close to upstream: edits get a comment at the top of the file, and it is exempt from the jsdoc and explicit-type rules. the only place that touches the dom. may import from `src/lib/`, never the other way round.
 - `pipeline/` build-time code, never shipped to the browser. `fetch`, `build`, `stream`, plus `extract/`, `infer/`, `patterns/`, `emit/`.
 - `data/curated/` hand-written inputs. `data/generated/` committed pipeline output, never edit by hand.
 - `.cache/` the wiktionary dump, gitignored, never committed.
@@ -30,16 +31,32 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - file names: kebab-case everywhere.
 - names: full and descriptive, in code and in generated data keys. no single-letter names and no shortening for the sake of it. only widely known abbreviations like `id`, `url`, `api`.
 - types: declare with `type`, not `interface` (biome enforces this).
-- exports: named by default. no re-export `index.ts` files. export only what's used elsewhere.
-- comments: full JSDoc on every function, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
-- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks and use `satisfies` instead of casting. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
+- exports: named by default. default exports only where a tool requires them (e.g. vite config). no re-export `index.ts` files. export only what's used elsewhere.
+- comments: full JSDoc on every function and class, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
+- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
+- zod is not installed yet. adding it is a runtime dependency, so it needs a check with Jimmy first. until then, outside data is narrowed by hand in the validators.
 - named functions use the `function` keyword. arrow functions are fine as callbacks.
-- `const` unless reassignment is genuinely needed. prefer immutable updates over mutation.
+- `const` unless reassignment is genuinely needed. prefer immutable updates (`[...items, item]`, `{ ...object, key: value }`) over mutation.
 - es modules only, `async`/`await` over promise chains.
 - errors: never swallow them. handle them, or rethrow with useful context. the pipeline fails loudly with a clear message and writes no partial output.
 - determinism: pipeline output must be byte-identical on a rerun. stable sorts, sorted keys, no timestamps.
 - security: no secrets committed or logged. sanitise before rendering any HTML.
 - logging: no stray `console.log`. the pipeline's printed score and coverage summary is the one intended output.
+
+## writing and git
+- docs and comments: australian english, no em dashes, no filler words, write like a human. markdown docs (README, CONTRIBUTING) are all lowercase prose, only code, commands, file names and URLs keep their case.
+- naming: descriptive, with greek themes woven into repo, app and file names where it fits (the repo name is the example).
+- commits: conventional commits with scopes, like `feat(app): ...` or `fix(pipeline): ...`. never commit without approval, propose the message first.
+- branches: `<type>/<short-kebab-description>`, 2 to 5 words, verb-led. openspec work uses the change name. never commit straight to `main`, open a pr.
+- new packages: ask first. say what it's for, one or two alternatives, and how it meets the bar (maintained, permissive licence, ships types, small if it reaches the browser).
+
+## ui copy
+- the app's voice comes from the mockups in `docs/design/` (the `cover-*.png` and `unfolded-*.png` files), not from the docs tone above. where the handoff text and the mockups differ, the mockups win.
+- tone: a learner's dictionary. plain, clear, friendly, no slang or jokes. explain what something is rather than assume dictionary jargon.
+- case: normal sentence case with proper punctuation. proper nouns keep their capitals (Arabic, Egyptian, Wiktionary). only the wordmark `rhizai` is lowercase.
+- spelling: australian english, matching the mockups ("Attributions & licence").
+- examples from the mockups: "A root-first Arabic dictionary", "Search Arabic or English", "More meanings", "You searched ... the plural: writers".
+- applies to every user-facing string: labels, buttons, headings, messages, placeholders, page titles and accessible names. new strings follow it, and a change that needs a voice the mockups don't show proposes the wording for approval first.
 
 ## testing
 - tests exist, so keep them current. always test logic with no ui (normalisation, extraction, inference, validators), and write a failing repro test first for bug fixes.
@@ -49,5 +66,15 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 ## ux (for the app, once it exists)
 - accessibility: WCAG 2.2 AA minimum. touch targets at least 24px, ideally 44px.
 - every async view has loading and error states. every list or collection has an empty state.
+- field errors show inline next to the field (wired with `aria-describedby`), on blur or submit, and keep the input. action results show as a toast announced to screen readers. prefer undo over a confirm dialog for destructive actions. a failed section shows an inline error with retry.
 - messages say what happened and what to do next. never show raw errors or stack traces.
-- responsive: mobile-first, no sideways scroll at 320px wide.
+- responsive: mobile-first, design system breakpoints and tokens only, no sideways scroll at 320px wide, container queries for components that sit in slots of different widths.
+
+## react (for the app, once it exists)
+- function components. props as `type XProps` extending `ComponentProps<>` (or the base component's props), destructured, `...props` passed last.
+- state, first that fits: server data stays on the server, never copied into a global store → shareable ui state in the url → `useState`/`useReducer` → context for small cross-tree things → a store only for real global client state.
+- components only use semantic tokens, never raw values or primitives.
+- tests: Testing Library, query by role first.
+- arabic and transliteration in the app go through `<Arabic>` and `<Transliteration>` (`src/app/components/`), never raw text, so the reading mode applies everywhere. `<Arabic>` takes a `size` (hero, row, ui, inline) that maps to a default tailwind size at or above the floors.
+- no memoising until measured. lazy-load heavy client pieces.
+- package-backed choices were decided in the `add-app-shell` change (design decision 11): icons are `lucide-react`. no forms package until a real form exists. data fetching will be TanStack Query, network mocks MSW and fetched-data validation zod, each installed in `add-word-lookup` after a fresh check. stories are deferred to `add-word-lookup`.

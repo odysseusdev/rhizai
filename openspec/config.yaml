@@ -6,7 +6,8 @@
 schema: spec-driven
 
 context: |
-  Casual project. Casual tone, Australian English, no em dashes.
+  Casual project. Casual tone, Australian English, no em dashes. The casual
+  tone is for proposals, specs and design only, never the app's UI copy.
   Read the code before asking. Never invent files, components or mechanisms;
   write [to confirm: what is needed] and list it as an open question instead.
   UX matters: every change considers loading, empty and error states,
@@ -25,6 +26,7 @@ rules:
     - "Hold solution detail here: components, files, layers (entry, service, data), and why."
     - Mark new files and components (new).
     - Flag any new dependency with the alternatives considered.
+    - "If the change adds user-facing text and the project has no UI copy voice yet, propose one (tone, case, two or three example strings) for approval."
   tasks:
     - Group tasks into vertical slices, each working and testable on its own.
     - Keep refactors in their own group or their own change.

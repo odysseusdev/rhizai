@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>rhizai</title>
+    <script>
+      // sets the theme before first paint so a saved dark theme never flashes light.
+      // the key and values must match src/app/state/theme.ts (a test checks this).
+      (function () {
+        var dark = false;
+        try {
+          var saved = window.localStorage.getItem("rhizai-theme");
+          var system = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          dark = saved === "dark" || (saved !== "light" && system);
+        } catch (error) {
+          dark = false;
+        }
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>
