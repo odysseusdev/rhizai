@@ -133,21 +133,26 @@ describe.each(["light", "dark"])("%s theme", (themeName) => {
     ).toBeGreaterThanOrEqual(3);
   });
 
-  // wcag 1.4.11 asks 3:1 for the part of a control that is needed to identify it, so the border of the search pill and the
-  // outlined buttons meets it, on the page and on the card fill inside the pill.
+  // wcag 1.4.11 asks 3:1 only for the part of a control that is needed to identify it. the search pill and the round buttons
+  // are identified by what is inside them (the search icon and the typed text or placeholder, the icon or "Full" label),
+  // all of which are muted-foreground or foreground and pass the text pairs above at 4.5:1. so their border is a soft edge
+  // like the handoff, with the same floor as the card borders, and the floating shadow separates them from the page.
   test.each([
     ["input", "background"],
     ["input", "card"],
-  ])("the %s border on %s meets 3:1", (border, surface) => {
-    const ratio: number = contrastRatio(
-      colourIn(border, themeName),
-      colourIn(surface, themeName),
-    );
-    expect(
-      ratio,
-      `${border} on ${surface} is ${ratio.toFixed(2)}`,
-    ).toBeGreaterThanOrEqual(3);
-  });
+  ])(
+    "the %s border on %s keeps a visible edge (1.15:1 at least)",
+    (border, surface) => {
+      const ratio: number = contrastRatio(
+        colourIn(border, themeName),
+        colourIn(surface, themeName),
+      );
+      expect(
+        ratio,
+        `${border} on ${surface} is ${ratio.toFixed(2)}`,
+      ).toBeGreaterThanOrEqual(1.15);
+    },
+  );
 
   // card and row borders are soft dividers. the rows and cards are identified by their text, so 3:1 is not needed there,
   // but they keep a visible edge.
