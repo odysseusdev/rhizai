@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="240" alt="rhizai" />
+<img src="assets/rhizai-mark.svg" width="120" alt="rhizai" />
 
 # rhizai
 
-arabic, root first.
+a root-first arabic dictionary.
 
 a dictionary for arabic learners where every word shows the root and pattern it's built from. named for the greek word for roots.
 
