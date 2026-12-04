@@ -58,10 +58,10 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 11. Manifest, determinism, budget and refresh docs
 
-- [ ] 11.1 Emit `manifest.json` (data version from the sidecar, pipeline version constant, schema version, source and licence) with a flag to override the date and an error if neither is available. verify tests for each field and the missing-date error.
-- [ ] 11.2 Make output deterministic (stable sort, sorted keys, no timestamps) and add the brotli size check that fails over 3 MB. verify a test that builds the fixture twice and compares files, and a test for the over-budget failure.
-- [ ] 11.3 Print the coverage summary (lemmas by root source) and each method's score. verify the summary output on the fixture.
-- [ ] 11.4 Write `docs/data-refresh.md` covering fetch, build, reading the summary, committing and bumping the pipeline version. verify by following it start to finish on a clean checkout.
+- [x] 11.1 Emit `manifest.json` (data version from the sidecar, pipeline version constant, schema version, source and licence) with a flag to override the date and an error if neither is available. verify tests for each field and the missing-date error.
+- [x] 11.2 Make output deterministic (stable sort, sorted keys, no timestamps) and add the brotli size check that fails over 3 MB. verify a test that builds the fixture twice and compares files, and a test for the over-budget failure.
+- [x] 11.3 Print the coverage summary (lemmas by root source) and each method's score. verify the summary output on the fixture.
+- [x] 11.4 Write `docs/data-refresh.md` covering fetch, build, reading the summary, committing and bumping the pipeline version. verify by following it start to finish on a clean checkout.
 
 ## 12. Real-data run and checks
 

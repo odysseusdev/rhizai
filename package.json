@@ -7,7 +7,8 @@
     "test": "vitest run --passWithNoTests",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "fetch": "bun pipeline/fetch.ts"
+    "fetch": "bun pipeline/fetch.ts",
+    "build": "bun pipeline/build.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

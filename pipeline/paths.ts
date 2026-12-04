@@ -14,3 +14,9 @@ export const DUMP_META_PATH: string = join(
   CACHE_DIR,
   "kaikki-arabic.meta.json",
 );
+
+/** hand-written inputs: root glosses and patterns */
+export const CURATED_DIR: string = join(REPO_ROOT, "data", "curated");
+
+/** where the build writes its committed output */
+export const GENERATED_DIR: string = join(REPO_ROOT, "data", "generated");

@@ -9,7 +9,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 
 ## commands
 - dev: `TODO` (no app yet)
-- build: `TODO` (pipeline `fetch` and `build` scripts land with the add-dictionary-data change)
+- build: `bun run build` (data from a fetched dump, see `docs/data-refresh.md`), fetch the dump first with `bun run fetch`
 - lint: `bun run lint` (format and autofix: `bun run format`)
 - typecheck: `bun run typecheck`
 - unit tests: `bun run test`

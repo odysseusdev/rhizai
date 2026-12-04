@@ -1,8 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Lemma } from "../../src/lib/schema";
+import type { Lemma, Manifest, Pattern, Root } from "../../src/lib/schema";
 import type { BuiltFormsIndex } from "../extract/forms";
 import type { ExtractedLemma } from "../extract/lemmas";
+import { renderManifest } from "./manifest";
 
 /**
  * strips the pipeline-only fields so just the shipped lemma shape is left.
@@ -78,4 +79,24 @@ export async function writeFiles(
   for (const [name, text] of Object.entries(files)) {
     await writeFile(join(outDir, name), text);
   }
+}
+
+/**
+ * renders every file of the dataset as text, without writing anything.
+ * @param input the lemmas, forms index, roots, patterns and manifest
+ * @returns file name to file text, in a fixed order
+ */
+export function renderDataset(input: {
+  lemmas: ExtractedLemma[];
+  forms: BuiltFormsIndex;
+  roots: Root[];
+  patterns: Pattern[];
+  manifest: Manifest;
+}): Record<string, string> {
+  return {
+    ...renderLemmaAndFormFiles(input.lemmas, input.forms),
+    "roots.json": formatArrayLines(input.roots),
+    "patterns.json": formatArrayLines(input.patterns),
+    "manifest.json": renderManifest(input.manifest),
+  };
 }
