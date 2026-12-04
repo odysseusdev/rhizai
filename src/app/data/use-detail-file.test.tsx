@@ -17,7 +17,7 @@ import {
   failingDetailFileHandler,
   resetRequestCounts,
 } from "../test-utils/dictionary-server";
-import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+import { DictionaryWrapper } from "../test-utils/dictionary-wrapper";
 import { useDetailFile } from "./use-detail-file";
 
 beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
@@ -62,9 +62,9 @@ function TwoReaders(): React.JSX.Element {
 describe("useDetailFile", () => {
   it("requests nothing until it is enabled", async () => {
     render(
-      <DictionaryProviders>
+      <DictionaryWrapper>
         <Probe />
-      </DictionaryProviders>,
+      </DictionaryWrapper>,
     );
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(Object.values(detailRequestCounts)).toEqual([0, 0, 0]);
@@ -74,9 +74,9 @@ describe("useDetailFile", () => {
   it("fetches only that file when enabled, and checks it", async () => {
     const user = userEvent.setup();
     render(
-      <DictionaryProviders>
+      <DictionaryWrapper>
         <Probe />
-      </DictionaryProviders>,
+      </DictionaryWrapper>,
     );
     await user.click(screen.getByRole("button", { name: "open" }));
     await screen.findByText("status: ready");
@@ -91,9 +91,9 @@ describe("useDetailFile", () => {
   it("is reused by a second reader with no new request", async () => {
     const user = userEvent.setup();
     render(
-      <DictionaryProviders>
+      <DictionaryWrapper>
         <TwoReaders />
-      </DictionaryProviders>,
+      </DictionaryWrapper>,
     );
     await user.click(screen.getByRole("button", { name: "open" }));
     await screen.findByText("status: ready");
@@ -109,9 +109,9 @@ describe("useDetailFile", () => {
     const user = userEvent.setup();
     dictionaryServer.use(failingDetailFileHandler("etymology"));
     render(
-      <DictionaryProviders>
+      <DictionaryWrapper>
         <Probe />
-      </DictionaryProviders>,
+      </DictionaryWrapper>,
     );
     await user.click(screen.getByRole("button", { name: "open" }));
     await screen.findByText("status: error");
@@ -127,9 +127,9 @@ describe("useDetailFile", () => {
     const user = userEvent.setup();
     dictionaryServer.use(detailFileHandler("etymology", { "0": 5 }));
     render(
-      <DictionaryProviders>
+      <DictionaryWrapper>
         <Probe />
-      </DictionaryProviders>,
+      </DictionaryWrapper>,
     );
     await user.click(screen.getByRole("button", { name: "open" }));
     await screen.findByText("status: error");
