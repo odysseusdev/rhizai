@@ -27,10 +27,10 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 5. Explicit roots, root entries and source links
 
-- [ ] 5.1 Read explicit roots from the `ar-root` and `ar-rootbox` templates and attach them to lemmas, marked explicit. verify fixture tests, including that explicit wins over any later inference.
-- [ ] 5.2 Build root entries with member lists, and drop roots with no members. verify fixture tests for both spec scenarios.
-- [ ] 5.3 Add `data/curated/root-glosses.json` with a loader and validator (no duplicate keys, roots written as letters). draft the first batch of common roots for Jimmy to review. verify the validator tests and that a root with no entry ends up with no gloss.
-- [ ] 5.4 Record the wiktionary page title on each lemma and root for source links. verify a fixture test that the title is present and correct.
+- [x] 5.1 Read explicit roots from the `ar-root` and `ar-rootbox` templates and attach them to lemmas, marked explicit. verify fixture tests, including that explicit wins over any later inference.
+- [x] 5.2 Build root entries with member lists, and drop roots with no members. verify fixture tests for both spec scenarios.
+- [x] 5.3 Add `data/curated/root-glosses.json` with a loader and validator (no duplicate keys, roots written as letters). draft the first batch of common roots for Jimmy to review. verify the validator tests and that a root with no entry ends up with no gloss.
+- [x] 5.4 Record the wiktionary page title on each lemma and root for source links. verify a fixture test that the title is present and correct.
 
 ## 6. Inference engine and accuracy check, with verb form rules
 

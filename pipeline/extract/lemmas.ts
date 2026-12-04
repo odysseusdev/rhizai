@@ -22,6 +22,8 @@ export type ExtractedLemma = Lemma & {
   sourceWord: string;
   /** the source entry, kept for the forms, root and pattern steps */
   entry: SourceEntry;
+  /** root letters separated by spaces, e.g. "ك ت ب", set by the explicit and inference steps */
+  rootLetters?: string;
 };
 
 /**

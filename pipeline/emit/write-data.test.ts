@@ -59,6 +59,7 @@ describe("lemma and forms files", () => {
     for (const lemma of lemmas) {
       expect(Object.keys(lemma)).not.toContain("entry");
       expect(Object.keys(lemma)).not.toContain("sourceWord");
+      expect(Object.keys(lemma)).not.toContain("rootLetters");
     }
     expect(lemmas[0]).toHaveProperty("headword");
   });
@@ -67,5 +68,19 @@ describe("lemma and forms files", () => {
     const text: string = await readFile(join(outDir, "lemmas.json"), "utf8");
     const lemmas = JSON.parse(text) as unknown[];
     expect(text.split("\n")).toHaveLength(lemmas.length + 3);
+  });
+
+  it("records the wiktionary page title on each lemma", async () => {
+    const lemmas = JSON.parse(
+      await readFile(join(outDir, "lemmas.json"), "utf8"),
+    ) as Lemma[];
+    const writer: Lemma | undefined = lemmas.find(
+      (lemma) => lemma.headword === "كَاتِب",
+    );
+    // the page title is the unvocalised word, the headword has harakat
+    expect(writer?.pageTitle).toBe("كاتب");
+    expect(lemmas.every((lemma) => typeof lemma.pageTitle === "string")).toBe(
+      true,
+    );
   });
 });

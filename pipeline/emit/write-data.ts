@@ -10,8 +10,13 @@ import type { ExtractedLemma } from "../extract/lemmas";
  * @returns the lemma as it is written to lemmas.json
  */
 export function toLemma(lemma: ExtractedLemma): Lemma {
-  const { sourceWord: _sourceWord, entry: _entry, ...shipped } = lemma;
-  return shipped;
+  const {
+    sourceWord,
+    entry: _entry,
+    rootLetters: _rootLetters,
+    ...shipped
+  } = lemma;
+  return { ...shipped, pageTitle: sourceWord };
 }
 
 /**

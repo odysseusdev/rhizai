@@ -28,13 +28,11 @@ export type FormsIndex = Record<string, FormCandidate[]>;
 
 /** roots.json entry */
 export type Root = {
-  /** root letters, e.g. "ك ت ب" */
+  /** root letters, e.g. "ك ت ب". this is also the wiktionary page title, for source links. */
   letters: string;
   memberIds: number[];
   /** curated core-idea gloss */
   gloss?: string;
-  /** wiktionary page title, for source links */
-  pageTitle?: string;
 };
 
 /** patterns.json entry */
