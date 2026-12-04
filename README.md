@@ -17,7 +17,7 @@ a dictionary for arabic learners where every word shows the root and pattern it'
 ## what is rhizai?
 
 - look up a word and see its root (like `ك ت ب`, "writing") and its pattern (like `فَاعِل`, "the one who does it") side by side, with the formula that joins them.
-- search with inflected forms: `كاتبون` finds `كَاتِب` and tells you which form you searched. harakat, alif and hamza variants are ignored.
+- search with inflected forms: `كاتبون` finds `كَاتِب` and tells you which form you searched. harakat, alif and hamza variants are ignored, and so are particles and pronouns stuck onto a word (`بالكتاب`, `كتابها`).
 - open a word's extra meanings, plurals and forms, and etymology, which load only when you ask for them.
 - three reading modes (full, vowels, bare), light and dark themes, and arabic always the biggest thing on screen.
 - phones and wide screens: one column with swipeable views on a phone, and a word beside its root and pattern on a fold or laptop.

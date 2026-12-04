@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { DictionaryData } from "../schema";
 import { baseWordOfRoot } from "./base-word-of-root";
 import { buildSearchIndex } from "./build-search-index";
 import { FIXTURE_DICTIONARY } from "./fixture-dictionary";
@@ -206,5 +207,77 @@ describe("baseWordOfRoot", () => {
 
   it("gives nothing for an unknown root", () => {
     expect(baseWordOfRoot(FIXTURE_DICTIONARY, 99)).toBeUndefined();
+  });
+});
+
+describe("attached particles and pronouns", () => {
+  it("finds كِتَاب from a particle or a pronoun attached to it", () => {
+    for (const query of ["بالكتاب", "والكتاب", "كتابها", "وكتابهم"]) {
+      expect(wordHeadwords(query), query).toEqual(["كِتَاب"]);
+    }
+  });
+
+  it("is the same with harakat typed", () => {
+    expect(wordHeadwords("بِالكِتَابِ")).toEqual(wordHeadwords("بالكتاب"));
+  });
+
+  it("is never the exact match, so no entry opens on its own", () => {
+    const results = search("بالكتاب");
+    expect(results.exactLemmaId).toBeUndefined();
+    expect(results.words).toHaveLength(1);
+  });
+
+  it("does not take apart a query that is a word or a form", () => {
+    const data: DictionaryData = {
+      ...FIXTURE_DICTIONARY,
+      lemmas: [
+        ...FIXTURE_DICTIONARY.lemmas,
+        {
+          headword: "تَاب",
+          partOfSpeech: "verb",
+          glosses: ["to repent"],
+          pageTitle: "تاب",
+        },
+      ],
+      forms: {
+        ...FIXTURE_DICTIONARY.forms,
+        تاب: [[FIXTURE_DICTIONARY.lemmas.length]],
+      },
+    };
+    const results = searchDictionary(data, buildSearchIndex(data), "كتاب");
+    expect(
+      results.words.map((word) => data.lemmas[word.lemmaId]?.headword),
+    ).toEqual(["كِتَاب"]);
+  });
+
+  it("finds nothing for letters whose stem is not a word", () => {
+    expect(search("بالخخخ").words).toEqual([]);
+  });
+
+  it("does not look at a half-typed stem", () => {
+    expect(search("والكتا").words).toEqual([]);
+  });
+
+  it("ranks an attached match above a start-of-word match", () => {
+    const data: DictionaryData = {
+      ...FIXTURE_DICTIONARY,
+      lemmas: [
+        ...FIXTURE_DICTIONARY.lemmas,
+        {
+          headword: "بالكتابات",
+          partOfSpeech: "noun",
+          glosses: ["x"],
+          pageTitle: "x",
+        },
+      ],
+      forms: {
+        ...FIXTURE_DICTIONARY.forms,
+        بالكتابات: [[FIXTURE_DICTIONARY.lemmas.length]],
+      },
+    };
+    const results = searchDictionary(data, buildSearchIndex(data), "بالكتاب");
+    expect(
+      results.words.map((word) => data.lemmas[word.lemmaId]?.headword),
+    ).toEqual(["كِتَاب", "بالكتابات"]);
   });
 });

@@ -1,6 +1,7 @@
 import { normalise } from "../arabic/normalise";
 import type { DictionaryData } from "../schema";
 import type { SearchIndex, TokenIndex } from "./build-search-index";
+import { type CliticMatch, findCliticMatches } from "./clitic-match";
 import { foldLatin, latinTokens } from "./fold-latin";
 import {
   compareRankedWords,
@@ -210,6 +211,49 @@ function matchArabicWords(
 }
 
 /**
+ * adds the words a query reaches by taking attached particles and pronouns off it, when the query matches no word or form directly.
+ * a query that is a word or a form is never taken apart, so a word that starts with a particle letter keeps its own meaning.
+ * an attached match ranks below a direct one and above a start-of-word one (its own spelling before another form), is never the exact match, and replaces a worse match of the same word.
+ * @param data the dictionary
+ * @param key the normalised query
+ * @param words the words found by looking the query up as it stands
+ * @returns the words with the attached ones added, in order
+ */
+function addAttachedMatches(
+  data: DictionaryData,
+  key: string,
+  words: ArabicMatch[],
+): ArabicMatch[] {
+  if (words.some((word) => word.rank <= MATCH_RANK.exactForm)) {
+    return words;
+  }
+  const attached: CliticMatch[] = findCliticMatches(data, key);
+  if (attached.length === 0) {
+    return words;
+  }
+  const byLemma: Map<number, ArabicMatch> = new Map(
+    words.map((word) => [word.lemmaId, word]),
+  );
+  for (const { lemmaId, split, isOwnSpelling } of attached) {
+    const rank: number = isOwnSpelling
+      ? MATCH_RANK.attachedHeadword
+      : MATCH_RANK.attachedForm;
+    const existing: ArabicMatch | undefined = byLemma.get(lemmaId);
+    if (existing !== undefined && existing.rank <= rank) {
+      continue;
+    }
+    byLemma.set(lemmaId, {
+      lemmaId,
+      rank,
+      stripped: split.prefix.length + split.suffix.length,
+      length: normalise(data.lemmas[lemmaId]?.headword ?? "").length,
+      isExact: false,
+    });
+  }
+  return [...byLemma.values()].sort(compareRankedWords);
+}
+
+/**
  * every id whose tokens match a typed word exactly, or as a beginning when it is the last word being typed.
  * @param tokens the token index
  * @param token the folded word
@@ -392,7 +436,7 @@ export function searchDictionary(
   if (ARABIC_LETTER.test(query)) {
     const key: string = normalise(query);
     const arabic = matchArabicWords(data, index, key);
-    rankedWords = arabic.words;
+    rankedWords = addAttachedMatches(data, key, arabic.words);
     hitLimit = arabic.hitLimit;
     const compactKey: string = compact(key);
     rootIds = matchRootsByLetters(data, compactKey);
