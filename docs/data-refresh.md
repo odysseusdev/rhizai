@@ -1,0 +1,52 @@
+# data refresh
+
+how to rebuild the dictionary data from a new wiktionary dump. the dump is never committed, only the output in `data/generated/`.
+
+## when to do it
+
+when you want newer wiktionary data, or after changing a pipeline rule or a curated file (`data/curated/root-glosses.json`, `data/curated/patterns.json`).
+
+## steps
+
+1. fetch the dump. it is about 868 MB and lands in `.cache/` (gitignored), with a small sidecar holding its date.
+
+   ```
+   bun run fetch
+   ```
+
+2. build.
+
+   ```
+   bun run build
+   ```
+
+   it reads the dump, works out roots and patterns, checks every inference method against the roots wiktionary states, checks the size, and replaces `data/generated/`. nothing is written if any check fails. pass `--data-version 2026.10.30` to override the date from the sidecar, `--dump <path>` to read another file, or `--out <folder>` to write somewhere else.
+
+3. read the summary it prints.
+
+   - **lemmas by root source**: how many words have an explicit root, a root from each method, or no root known. a big drop in explicit or a big jump in no root means the dump format probably changed.
+   - **method scores**: each method against its bar (95%). the build fails and names the method if one is under.
+   - **noun patterns enabled**: patterns need 90% and at least 8 examples to be used. a pattern that falls off the list is worth a look.
+   - **size after brotli**: the total must stay under 3 MB. the build fails if it does not.
+
+4. run the checks, then look at the diff.
+
+   ```
+   bun run lint && bun run typecheck && bun run test
+   git diff --stat data/generated
+   ```
+
+   `data/generated/` is marked as generated, so github collapses it. the manifest's `dataVersion` should be the new dump date.
+
+5. bump `PIPELINE_VERSION` in `pipeline/version.ts` if a rule changed (not for a plain data refresh), commit the data, and open a pr.
+
+## if the build fails
+
+- **dump missing or not valid json**: the error names the file or the line. fetch again.
+- **a method is under its bar**: the error names it and its score. do not lower the bar. find out why it dropped, usually a change in the dump or a rule.
+- **over the size budget**: the error shows the size per file. see the fallback in the design notes (shorter keys on disk, fewer form labels).
+- **no data version**: run `bun run fetch`, or pass `--data-version`.
+
+## two runs must match
+
+the same dump and pipeline version give identical files. after a build, run it again and `git status` should show no further change.
