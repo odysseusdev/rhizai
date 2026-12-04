@@ -25,7 +25,7 @@ each group is a slice that works and is testable on its own. start from `main` o
 
 ## 4. Sample word on the empty screen
 
-- [ ] 4.1 Change the sample in `frame.tsx` to بَحْث and baḥth and update the three assertions in `frame.test.tsx`. verify the frame tests pass for full, vowels and bare modes, and the old word is gone from `src/app` and `e2e` (grep).
+- [x] 4.1 Change the sample in `frame.tsx` to بَحْث and baḥth and update the three assertions in `frame.test.tsx`. verify the frame tests pass for full, vowels and bare modes, and the old sample is gone from `frame.tsx` and the tests that assert the frame's sample. كَاتِب stays where it is a real dictionary entry in other tests and the Arabic component's own sample, which are unrelated.
 
 ## 5. Whole-app checks and docs
 

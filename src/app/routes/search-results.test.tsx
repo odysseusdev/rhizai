@@ -97,7 +97,7 @@ describe("search from the landing screen", () => {
     expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
     // the sample that shows the reading mode is back, since the frame is empty again
     expect(screen.getByRole("region", { name: "Entry" })).toHaveTextContent(
-      "kātib",
+      "baḥth",
     );
     expect(searchBox()).toHaveFocus();
   });
