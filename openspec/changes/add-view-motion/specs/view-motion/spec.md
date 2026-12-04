@@ -35,11 +35,11 @@ Typing the first character on the landing screen SHALL move the centred search p
 - **THEN** every letter lands in the pill
 
 ### Requirement: Results change smoothly
-When the results change, the new list SHALL replace the old with a short crossfade (no longer than 150 ms). While the dictionary files load, the results area SHALL show a skeleton shaped like grouped result rows and not only the text "Loading…", and the loading message SHALL stay available to screen readers.
+When the results change, the new list SHALL replace the old with a short fade (no longer than 150 ms) that never shows a blank frame. While the dictionary files load, the results area SHALL show a skeleton shaped like grouped result rows and not only the text "Loading…", and the loading message SHALL stay available to screen readers.
 
 #### Scenario: results update
 - **WHEN** the results change after a typing pause
-- **THEN** the old list fades into the new one without a blank frame
+- **THEN** the new list fades in over the old one's place without a blank frame
 
 #### Scenario: loading
 - **WHEN** a user searches before the dictionary has loaded

@@ -287,3 +287,66 @@ describe("no matches, loading and errors", () => {
     expect(await screen.findByText(/results? for/)).toBeInTheDocument();
   });
 });
+
+describe("results loading and changing", () => {
+  test("shows a skeleton of grouped rows, with the message only for screen readers", async () => {
+    renderAt("/search?q=كتب");
+    const status: HTMLElement = within(
+      screen.getByRole("region", { name: "Search results" }),
+    ).getByRole("status");
+    // the message is in the page for screen readers but not shown
+    expect(within(status).getByText("Loading the dictionary…")).toHaveClass(
+      "sr-only",
+    );
+    // three groups of placeholder rows, hidden from assistive technology
+    const placeholders: HTMLElement | null = status.querySelector(
+      "[aria-hidden='true']",
+    );
+    expect(
+      placeholders?.querySelectorAll("[data-slot='skeleton']").length,
+    ).toBeGreaterThan(6);
+    await screen.findByText(/results? for/);
+    // the skeleton is gone once the results are in
+    expect(screen.queryByText("Loading the dictionary…")).toBeNull();
+  });
+
+  test("the error replaces the skeleton", async () => {
+    dictionaryServer.use(failingFileHandler("forms"));
+    renderAt("/search?q=كتب");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The dictionary didn't load",
+    );
+    expect(screen.queryByText("Loading the dictionary…")).toBeNull();
+    expect(document.querySelector("[data-slot='skeleton']")).toBeNull();
+  });
+
+  test("new results replace the old with no loading or empty frame between", async () => {
+    const user = renderAt("/search?q=ك");
+    await screen.findByText(/results? for/);
+    const region: HTMLElement = screen.getByRole("region", {
+      name: "Search results",
+    });
+    // watch every change to the results area while the text changes
+    const blankFrames: string[] = [];
+    const observer = new MutationObserver(() => {
+      const hasRows: boolean = region.querySelector("a") !== null;
+      const hasNoMatches: boolean =
+        region.textContent?.includes("No matches") === true;
+      if (
+        !hasRows &&
+        !hasNoMatches &&
+        region.querySelector("[data-slot='skeleton']") === null
+      ) {
+        blankFrames.push(region.innerHTML);
+      }
+    });
+    observer.observe(region, { childList: true, subtree: true });
+    // adding a letter changes the results without ever emptying the pill
+    await user.type(searchBox(), "ت");
+    await waitFor(() =>
+      expect(within(region).getByRole("status")).toHaveTextContent("كت"),
+    );
+    observer.disconnect();
+    expect(blankFrames).toEqual([]);
+  });
+});

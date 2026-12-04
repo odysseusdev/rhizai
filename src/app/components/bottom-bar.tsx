@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/components/about-dialog";
 import { AttributionsDialog } from "@/components/attributions-dialog";
 import { type MenuDialog, MenuPopover } from "@/components/menu-popover";
 import { ReadingModeButton } from "@/components/reading-mode-button";
 import { UrlSearchPill } from "@/components/url-search-pill";
+import { playBarMotion } from "@/state/first-search-motion";
 
 /**
  * the floating bar over the content: reading-mode button, search pill, menu button.
@@ -13,6 +14,14 @@ import { UrlSearchPill } from "@/components/url-search-pill";
 export function BottomBar(): React.JSX.Element {
   const [openDialog, setOpenDialog] = useState<MenuDialog | null>(null);
   const menuButtonReference = useRef<HTMLButtonElement>(null);
+  const barReference = useRef<HTMLDivElement>(null);
+
+  // after the first search, the pill slides in from the landing position and the round buttons fade in
+  useLayoutEffect(() => {
+    if (barReference.current !== null) {
+      playBarMotion(barReference.current);
+    }
+  }, []);
 
   return (
     <>
@@ -20,7 +29,10 @@ export function BottomBar(): React.JSX.Element {
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 bottom-0 h-28 bg-linear-to-t from-background to-transparent [view-transition-name:bottom-fade]"
       />
-      <div className="fixed inset-x-0 bottom-0 [view-transition-name:bottom-bar] flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center">
+      <div
+        ref={barReference}
+        className="fixed inset-x-0 bottom-0 [view-transition-name:bottom-bar] flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center"
+      >
         <ReadingModeButton />
         <UrlSearchPill
           floating

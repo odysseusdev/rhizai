@@ -8,8 +8,8 @@ the handoff asks for swipe between the word, root and pattern views, a slide whe
 
 - on narrow screens, swiping sideways moves between the word, root and pattern views in strip order. it does not fight horizontal scrolling or the phone's own edge-swipe back, and the tabs keep their arrow keys.
 - switching between the word, root and pattern views slides the content in the direction of travel (about 280 ms). on wide screens the same slide applies to the root and pattern tab pane.
-- the first search slides the centred landing pill down to its place in the bottom bar while the landing text fades, and the reading-mode and menu buttons fade and scale in (about 300 to 350 ms).
-- results do a short crossfade when they change, and the loading state is a skeleton shaped like the results, not a text flash.
+- the first search slides the centred landing pill down to its place in the bottom bar (with the Web Animations API, not a view transition, which lost typed letters) while the landing text fades, and the reading-mode and menu buttons fade and scale in (about 300 to 350 ms).
+- results fade in over 150 ms when they change, and the loading state is a skeleton shaped like the results, not a text flash.
 - opening a word, root or pattern scrolls to the top and moves focus to its heading, so screen readers announce it. going back to results puts the scroll position back where it was.
 - clickable chips (the root and pattern chips on the word view, and any other chip that is a link) get a short hover and press response, a small opacity change, so they read as tappable.
 - the tab strips (the narrow strip and the wide root and pattern tabs) stay at the top while an entry scrolls, so switching views never needs a scroll back up. the wordmark still scrolls away on narrow screens.
@@ -27,7 +27,7 @@ UX states and accessibility: loading gets a skeleton in place of text, and the m
 ## Capabilities
 
 ### New Capabilities
-- `view-motion`: the slide between views, the landing to results transition, the results crossfade and skeleton, the hover response on clickable chips, and how all of it falls back under reduced motion and where view transitions are not supported.
+- `view-motion`: the slide between views, the landing to results transition, the results fade and skeleton, the hover response on clickable chips, and how all of it falls back under reduced motion and where view transitions are not supported.
 - `navigation-focus`: where scroll and focus go when an entry or results screen opens, and scroll restoration on going back.
 
 ### Modified Capabilities

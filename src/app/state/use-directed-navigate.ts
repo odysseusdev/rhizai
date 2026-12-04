@@ -5,6 +5,14 @@ import type { NavigationDirection } from "../../lib/navigation-direction";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
+ * whether the user asked for reduced motion, right now.
+ * @returns true when motion should be off
+ */
+export function prefersReducedMotion(): boolean {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+/**
  * the view transition type for a direction. nothing when there is no direction or the user asked for reduced motion,
  * so no slide class is ever picked and the change is instant.
  * @param direction which way the view travels
@@ -32,7 +40,7 @@ export function useDirectedNavigate(): (
   return (direction, go) => {
     const type: string | undefined = transitionTypeFor(
       direction,
-      window.matchMedia(REDUCED_MOTION_QUERY).matches,
+      prefersReducedMotion(),
     );
     startTransition(() => {
       if (type !== undefined) {

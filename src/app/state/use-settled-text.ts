@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 /** how long typing has to pause before the results change, in milliseconds */
 export const SETTLE_DELAY_MS = 200;
@@ -17,7 +17,11 @@ export function useSettledText(text: string): string {
       setSettled(text);
       return;
     }
-    const timer = setTimeout(() => setSettled(text), SETTLE_DELAY_MS);
+    // a transition, so the results can crossfade and typing is never held up by the update
+    const timer = setTimeout(
+      () => startTransition(() => setSettled(text)),
+      SETTLE_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, [text]);
 

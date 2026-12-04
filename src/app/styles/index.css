@@ -180,3 +180,14 @@
 ::view-transition-group(view-strip) {
   z-index: 10;
 }
+
+/* a new list of results fades in from part way, in 150ms. it is a plain animation and not a view transition on purpose:
+   a view transition pauses the page while it starts, and keys typed then reached the input but not React, so letters were lost. */
+@keyframes results-in {
+  from {
+    opacity: 0.4;
+  }
+}
+.results-in {
+  animation: results-in 150ms ease-out;
+}
