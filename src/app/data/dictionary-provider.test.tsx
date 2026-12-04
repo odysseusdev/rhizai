@@ -77,13 +77,15 @@ describe("dictionary provider", () => {
     expect(Object.values(requestCounts)).toEqual([1, 1, 1, 1, 1]);
   });
 
-  it("shows loading before the files arrive", () => {
+  it("shows loading before the files arrive", async () => {
     render(
       <DictionaryWrapper>
         <Probe />
       </DictionaryWrapper>,
     );
     expect(screen.getByText("status: loading")).toBeInTheDocument();
+    // let the requests finish, so they are not counted against the next test after its reset
+    await screen.findByText("status: ready");
   });
 
   it("reports an error when a file fails, then recovers on retry", async () => {
