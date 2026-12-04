@@ -1,5 +1,5 @@
-/** harakat (fathatan to sukun, plus the superscript alef) and tatweel */
-const HARAKAT_AND_TATWEEL: RegExp = /[ً-ْٰـ]/g;
+/** harakat and the other combining marks (fathatan to wavy hamza below, plus the superscript alef) and tatweel */
+const HARAKAT_AND_TATWEEL: RegExp = /[\u064B-\u065F\u0670\u0640]/g;
 
 /**
  * removes harakat and tatweel for the bare reading mode. letters and hamza

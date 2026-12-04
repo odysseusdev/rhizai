@@ -20,6 +20,11 @@ describe("stripHarakat", () => {
     expect(stripHarakat("كـــتاب")).toBe("كتاب");
   });
 
+  it("removes maddah and hamza combining marks but not the hamza letters", () => {
+    expect(stripHarakat("آ\u0653ء")).toBe("آء");
+    expect(stripHarakat("ا\u0654")).toBe("ا");
+  });
+
   it("keeps letters and hamza forms", () => {
     expect(stripHarakat("أَإِآءؤئةى")).toBe("أإآءؤئةى");
   });
