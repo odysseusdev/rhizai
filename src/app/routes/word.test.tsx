@@ -214,6 +214,41 @@ describe("searched form callout", () => {
     expect(pane).toHaveTextContent("You searched كاتبان, a form of this word.");
   });
 
+  test("says what was attached at the start", async () => {
+    // lemma 3 is كِتَاب
+    renderAt(`/word/3?q=${encodeURIComponent("بالكتاب")}`);
+    expect(await entryPane()).toHaveTextContent(
+      "You searched بالكتاب, the word with “in the” at the start.",
+    );
+  });
+
+  test("says what was attached at the end", async () => {
+    renderAt(`/word/3?q=${encodeURIComponent("كتابها")}`);
+    expect(await entryPane()).toHaveTextContent(
+      "You searched كتابها, the word with “her” at the end.",
+    );
+  });
+
+  test("says what was attached at both ends", async () => {
+    renderAt(`/word/3?q=${encodeURIComponent("وكتابها")}`);
+    expect(await entryPane()).toHaveTextContent(
+      "You searched وكتابها, the word with “and” at the start and “her” at the end.",
+    );
+  });
+
+  test("says nothing for a word the search does not reach that way", async () => {
+    renderAt(`/word/2?q=${encodeURIComponent("بالكتاب")}`);
+    expect(await entryPane()).not.toHaveTextContent("You searched");
+  });
+
+  test("shows after choosing a result found by an attached particle", async () => {
+    const user = renderAt(`/search?q=${encodeURIComponent("بالكتاب")}`);
+    await user.click(await screen.findByRole("link", { name: /book/ }));
+    expect(await entryPane()).toHaveTextContent(
+      "You searched بالكتاب, the word with “in the” at the start.",
+    );
+  });
+
   test("is not shown when the search was the word itself", async () => {
     renderAt(`/word/2?q=${encodeURIComponent("كاتب")}`);
     expect(await entryPane()).not.toHaveTextContent("You searched");

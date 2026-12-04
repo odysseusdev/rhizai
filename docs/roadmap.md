@@ -5,7 +5,6 @@ what could come after v1.0.0, as minor releases. nothing here is committed to. e
 ## next up
 
 - **tappable arabic words in text.** arabic inside meanings and etymology links to its entry when it is in the dictionary.
-- **clitic stripping in search.** find a word when it carries a prefix or suffix such as `وَ`, `بِ`, `ال` or a pronoun ending.
 - **filter chips** (all, words, roots, patterns) above results, for english searches that return long lists.
 
 ## later

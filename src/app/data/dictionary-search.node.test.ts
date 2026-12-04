@@ -66,6 +66,32 @@ describe("search on the real data", () => {
     expect(data.labels[labelled?.matchedForm?.labelId ?? -1]).toMatch(/plural/);
   });
 
+  it("finds a word that has particles or pronouns attached", () => {
+    const wanted: [query: string, headword: string][] = [
+      ["بالكتاب", "كِتَاب"],
+      ["والكتاب", "كِتَاب"],
+      ["للكتاب", "كِتَاب"],
+      ["كتابها", "كِتَاب"],
+      ["كتابتها", "كِتَابَة"],
+      ["والمدرسة", "مَدْرَسَة"],
+      ["يكتبونها", "كَتَبَ"],
+      ["مستشفاه", "مُسْتَشْفًى"],
+    ];
+    for (const [query, headword] of wanted) {
+      const results: SearchResults = search(query);
+      expect(headwords(results), query).toContain(headword);
+      expect(results.exactLemmaId, query).toBeUndefined();
+    }
+  });
+
+  it("lists a word's own spelling before another form when something is attached", () => {
+    expect(headwords(search("والمدرسة"))[0]).toBe("مَدْرَسَة");
+  });
+
+  it("does not take a real word apart", () => {
+    expect(headwords(search("كتاب"))).not.toContain("تَابَ");
+  });
+
   it("returns كَتَبَ and the root ك ت ب for كتب, with patterns from the words", () => {
     const results: SearchResults = search("كتب");
     expect(headwords(results)).toContain("كَتَبَ");
