@@ -6,11 +6,15 @@ defines how a typed query is matched against the dictionary, how results are gro
 
 ### Requirement: Live results
 
-The app SHALL show results as the user types, on every change, without a submit step. An empty query SHALL show no results.
+The app SHALL show results as the user types, without a submit step, once the user pauses for a moment (about 200 ms) so the list does not jump on every key. An empty query SHALL show no results, and SHALL apply at once.
 
 #### Scenario: typing
 - **WHEN** a user types or deletes a character
 - **THEN** the results update to match the new text
+
+#### Scenario: a pause in typing
+- **WHEN** a user types several characters quickly
+- **THEN** the results update once after they pause, not on each character, and the text in the pill is never delayed
 
 #### Scenario: clearing the query
 - **WHEN** a user empties the pill
@@ -102,7 +106,7 @@ Each result row SHALL show the English meaning, a subtitle (transliteration and 
 
 ### Requirement: Search text in the url
 
-The search text SHALL live in the url, so reloading or sharing the url shows the same results, and the back button returns to the previous query. Typing SHALL update the url in place without adding a history entry for every keystroke.
+The search text SHALL live in the url, so reloading or sharing the url shows the same results, and the back button returns to the previous query. Typing SHALL update the url in place without adding a history entry for every keystroke. The pill SHALL show one shared draft of the text, held above the screens, so no letter is lost while the landing pill is replaced by the results pill, and the draft SHALL follow the url only when it changes from outside, such as the back button.
 
 #### Scenario: reload
 - **WHEN** a user reloads the page on a results url
@@ -111,6 +115,10 @@ The search text SHALL live in the url, so reloading or sharing the url shows the
 #### Scenario: back button
 - **WHEN** a user opens a result and then goes back
 - **THEN** the results for their query are shown again
+
+#### Scenario: no letters lost on the first search
+- **WHEN** a user types quickly on the landing screen and the results screen opens
+- **THEN** every letter typed is in the pill and the caret is at the end
 
 #### Scenario: one keystroke at a time
 - **WHEN** a user types five characters
