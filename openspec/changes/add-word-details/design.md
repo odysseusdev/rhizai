@@ -73,11 +73,17 @@ below the root and pattern pills and above the source line, as one list with a h
 
 ### 9. Forms and the reading mode
 
-forms and the searched form go through `<Arabic>`, so the reading mode removes vowels everywhere. the searched form is matched by normalising each listed form and comparing to the normalised `q`, and is marked with a text badge ("You searched this") and a leading bar, not colour alone. etymology is plain text in a paragraph. Arabic inside it is not specially detected in this change, since the text is shown as written, in a font stack that has the Arabic face for those characters.
+forms and the searched form go through `<Arabic>`, so the reading mode removes vowels everywhere. the searched form is matched by normalising each listed form and comparing to the normalised `q`, and is marked with the highlight colour and the words "You searched this", not colour alone. etymology is plain text in a paragraph, and the Arabic runs inside it are cut out (`splitArabicRuns`) and shown through `<Arabic>`, so they follow the reading mode.
 
 ### 10. Security
 
 etymology text comes from outside, so it is rendered as a text node, never as HTML, and there is a test that angle brackets show as written.
+
+## look, after review
+
+Jimmy reviewed the rows in the browser and the look settled as: the rows sit in one rounded card (`rounded-2xl`, card fill, hairline dividers, 56px rows), an open heading is semibold, and the content stays on the card with no tint. more meanings is a numbered list, etymology is plain text with roomy lines (no code styling on ancestor terms, tried and dropped), and each form is its own small bordered card with the label on the left and the Arabic large on the right. the searched form uses the accent fill plus the words "You searched this". the shared floating shadow was strengthened, the menu popover is rounder (`rounded-3xl`) and Arabic beside English in rows is nudged down 0.06em so it reads as centred.
+
+glosses that Wiktionary repeats across senses are dropped in the pipeline (`entryGlosses`, pipeline 1.1.1), which fixed a doubled "female equivalent of" line.
 
 ## ui copy
 
@@ -93,6 +99,7 @@ in AGENTS.md's voice (sentence case, plain, friendly, Australian). these are new
 | loading a row | "Loading…" with a skeleton |
 | row load error | "This didn't load. Check your connection and try again." and a "Try again" button |
 | searched form marker | "You searched this" |
+| a forms row with no forms | "No forms are listed for this word." (new, proposed by Claude, not yet approved) |
 
 ## Measured on the real build (task 1.3)
 
