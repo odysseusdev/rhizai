@@ -75,6 +75,31 @@ describe("RecentSearchesProvider", () => {
     expect(window.localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY)).toBe("[]");
   });
 
+  test("the cleared message goes after a moment, so a second clear is announced again", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <RecentSearchesProvider>
+          <Clearer />
+        </RecentSearchesProvider>,
+      );
+      const region = (): string =>
+        container.ownerDocument.querySelector("[aria-live=polite]")
+          ?.textContent ?? "";
+      const button = container.querySelector("button");
+      act(() => button?.click());
+      expect(region()).toBe("Recent searches cleared");
+      act(() => {
+        vi.advanceTimersByTime(3100);
+      });
+      expect(region()).toBe("");
+      act(() => button?.click());
+      expect(region()).toBe("Recent searches cleared");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("a corrupt stored value is an empty list", () => {
     window.localStorage.setItem(RECENT_SEARCHES_STORAGE_KEY, "{oops");
     const { result } = renderHook(() => useRecentSearches(), {
@@ -102,6 +127,16 @@ describe("RecentSearchesProvider", () => {
     expect(() => render(<Probe />)).toThrow(/RecentSearchesProvider/);
   });
 });
+
+/** @returns a button that clears the recent searches */
+function Clearer(): React.JSX.Element {
+  const { clearRecents } = useRecentSearches();
+  return (
+    <button type="button" onClick={clearRecents}>
+      clear
+    </button>
+  );
+}
 
 /** @returns a component that uses the hook with no provider */
 function Probe(): React.JSX.Element {

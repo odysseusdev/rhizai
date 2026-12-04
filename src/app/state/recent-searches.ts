@@ -7,6 +7,9 @@ export const RECENT_SEARCHES_STORAGE_KEY = "rhizai-recent-searches";
 /** how many recent searches are kept */
 export const MAX_RECENT_SEARCHES = 8;
 
+/** the longest search that is kept. a longer one is a pasted paragraph, not a lookup, and would fill a row. */
+export const MAX_RECENT_SEARCH_LENGTH = 100;
+
 /** what is stored: a list of the text people searched */
 const storedSchema = z.array(z.string());
 
@@ -21,7 +24,7 @@ function searchKey(text: string): string {
 
 /**
  * adds a search to the front of the list. the same search again (ignoring case, harakat and surrounding spaces) moves to the
- * front and is not repeated, empty text adds nothing, and only the newest few are kept. the text is kept as typed, trimmed.
+ * front and is not repeated, empty or over-long text adds nothing, and only the newest few are kept. the text is kept as typed, trimmed.
  * @param recents the current list, newest first
  * @param text what was searched
  * @returns the new list, newest first. the same list when there is nothing to add
@@ -31,7 +34,7 @@ export function addRecentSearch(
   text: string,
 ): readonly string[] {
   const trimmed: string = text.trim();
-  if (trimmed === "") {
+  if (trimmed === "" || trimmed.length > MAX_RECENT_SEARCH_LENGTH) {
     return recents;
   }
   const key: string = searchKey(trimmed);

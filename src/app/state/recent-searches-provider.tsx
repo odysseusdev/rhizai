@@ -3,6 +3,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -48,6 +49,10 @@ export function RecentSearchesProvider({
   const latest = useRef<readonly string[]>(recents);
   // said by a live region that stays in the page, since the list it is about goes away when it is cleared
   const [announcement, setAnnouncement] = useState<string>("");
+  const announcementTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  useEffect(() => () => clearTimeout(announcementTimer.current), []);
 
   /**
    * saves a new list in state and storage.
@@ -79,6 +84,9 @@ export function RecentSearchesProvider({
   const clearRecents = useCallback((): void => {
     commit([]);
     setAnnouncement("Recent searches cleared");
+    // emptied again after a moment, so clearing a second time puts the same words in again and is announced again
+    clearTimeout(announcementTimer.current);
+    announcementTimer.current = setTimeout(() => setAnnouncement(""), 3000);
   }, [commit]);
 
   return (

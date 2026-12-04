@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   addRecentSearch,
+  MAX_RECENT_SEARCH_LENGTH,
   MAX_RECENT_SEARCHES,
   parseRecentSearches,
   serialiseRecentSearches,
@@ -15,6 +16,16 @@ describe("addRecentSearch", () => {
     const list = ["writer"];
     expect(addRecentSearch(list, "")).toBe(list);
     expect(addRecentSearch(list, "   ")).toBe(list);
+  });
+
+  test("ignores text that is too long to be a lookup", () => {
+    const list = ["writer"];
+    expect(
+      addRecentSearch(list, "a".repeat(MAX_RECENT_SEARCH_LENGTH + 1)),
+    ).toBe(list);
+    expect(
+      addRecentSearch(list, "a".repeat(MAX_RECENT_SEARCH_LENGTH)),
+    ).toHaveLength(2);
   });
 
   test("moves a repeat to the front instead of repeating it", () => {

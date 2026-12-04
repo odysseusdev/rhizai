@@ -3,14 +3,15 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { useRecentSearches } from "@/state/recent-searches-provider";
 import { useSearchDraft } from "@/state/search-draft-provider";
+import { useIsWide } from "@/state/use-is-wide";
 import { SEARCH_INPUT_ID } from "@/state/use-search-shortcut";
-import { QueryText } from "./results-view";
+import { QueryText } from "./query-text";
 
 type RecentSearchesListProps = Omit<ComponentProps<"section">, "children">;
 
 /**
  * the searches this person ran lately, newest first, as buttons. pressing one runs it again in the pill. a button clears the list
- * and hands focus to the pill, since the button it was on is gone. it draws nothing when there are none.
+ * and, on wide screens, hands focus to the pill, since the button it was on is gone. it draws nothing when there are none.
  * @param props the section props
  * @param props.className extra classes
  * @returns the list, or nothing when empty
@@ -21,6 +22,7 @@ export function RecentSearchesList({
 }: RecentSearchesListProps): React.JSX.Element | null {
   const { recents, clearRecents } = useRecentSearches();
   const { setDraft } = useSearchDraft();
+  const isWide: boolean = useIsWide();
 
   if (recents.length === 0) {
     return null;
@@ -45,7 +47,11 @@ export function RecentSearchesList({
           className="text-muted-foreground"
           onClick={() => {
             clearRecents();
-            document.getElementById(SEARCH_INPUT_ID)?.focus();
+            // the button is about to go, so focus moves to the pill. not on a phone, where it would raise the keyboard
+            // over a screen the person only wanted to tidy.
+            if (isWide) {
+              document.getElementById(SEARCH_INPUT_ID)?.focus();
+            }
           }}
         >
           Clear

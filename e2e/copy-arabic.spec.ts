@@ -39,7 +39,7 @@ test("copies the heading word as the reading mode shows it", async ({
 
   await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Copied" }),
+    page.locator("[aria-live=polite]").filter({ hasText: "Copied" }),
   ).toBeVisible();
   expect(await readClipboard(page)).toBe(shown);
 
@@ -56,7 +56,9 @@ test("copies the heading word as the reading mode shows it", async ({
 test("the message goes away on its own", async ({ page }) => {
   await openWord(page);
   await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
-  const status = page.getByRole("status").filter({ hasText: "Copied" });
+  const status = page
+    .locator("[aria-live=polite]")
+    .filter({ hasText: "Copied" });
   await expect(status).toBeVisible();
   await expect(status).toBeHidden({ timeout: 5000 });
 });

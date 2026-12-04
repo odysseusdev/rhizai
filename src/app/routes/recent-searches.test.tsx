@@ -20,6 +20,7 @@ import {
   resetRequestCounts,
 } from "../test-utils/dictionary-server";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+import { stubViewportWidth } from "../test-utils/match-media";
 
 beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
 afterEach(() => dictionaryServer.resetHandlers());
@@ -103,7 +104,19 @@ describe("recent searches on the landing screen", () => {
     expect(screen.queryByText("Recent searches")).toBeNull();
   });
 
+  test("on a phone, clearing does not raise the keyboard", async () => {
+    stubViewportWidth(500);
+    seed(["writer"]);
+    const user = renderAt("/");
+    await user.click(
+      screen.getByRole("button", { name: "Clear recent searches" }),
+    );
+    expect(screen.queryByText("Recent searches")).toBeNull();
+    expect(searchBox()).not.toHaveFocus();
+  });
+
   test("clearing empties the list, says so, and keeps focus on the pill", async () => {
+    stubViewportWidth(1200);
     seed(["writer", "daughter"]);
     const user = renderAt("/");
     await user.click(
@@ -144,6 +157,7 @@ describe("recent searches on the empty search screen", () => {
   });
 
   test("clearing leaves the empty state back, with focus on the pill", async () => {
+    stubViewportWidth(1200);
     seed(["writer"]);
     const user = renderAt("/search");
     await user.click(

@@ -36,7 +36,7 @@ After a copy the app SHALL confirm it in text that a screen reader announces pol
 
 #### Scenario: success
 - **WHEN** a copy succeeds
-- **THEN** the button shows a done icon and a polite status says "Copied", then both go back after a couple of seconds
+- **THEN** the button shows a done icon and a polite status says "Copied", then both go back after a couple of seconds (the failure message stays a little longer, about six, since it asks the person to do something)
 
 #### Scenario: repeated presses
 - **WHEN** the user presses the button again before the status has gone

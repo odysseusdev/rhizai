@@ -28,6 +28,17 @@ When a search leads to an opened word, root or pattern, the search text SHALL be
 - **WHEN** an entry opened from a search is reloaded or reached with the back button
 - **THEN** its search text moves to the front and the list has no duplicate
 
+### Requirement: Long searches are not kept
+Text longer than 100 characters SHALL NOT be added, since it is a pasted passage and not a lookup, and would fill a row.
+
+#### Scenario: too long
+- **WHEN** an entry is opened from a search that is longer than 100 characters
+- **THEN** that search is not added
+
+#### Scenario: at the limit
+- **WHEN** an entry is opened from a search of exactly 100 characters
+- **THEN** that search is added
+
 ### Requirement: Showing the list
 The list SHALL show on the landing screen under the search pill, and on the search screen when the search text is empty. It SHALL have a heading, one real button per search with the text in the right face (Arabic through the Arabic display piece, other text as typed), and a button to clear the list. It SHALL be left out when it is empty on the landing screen. The search screen SHALL show its existing empty state when the list is empty. It SHALL NOT show while there is search text.
 
@@ -52,7 +63,7 @@ The list SHALL show on the landing screen under the search pill, and on the sear
 - **THEN** the list is gone and the results take over
 
 ### Requirement: Using and clearing the list
-Pressing a recent search SHALL run that search: the pill shows the text and the results show. Pressing the clear button SHALL empty the list and the stored copy, and keep focus on the page in a sensible place. Clearing SHALL not need a confirm step and SHALL announce that the list was cleared.
+Pressing a recent search SHALL run that search: the pill shows the text and the results show. Pressing the clear button SHALL empty the list and the stored copy. On wide screens focus SHALL move to the search pill, since the button it was on is gone. On narrow screens focus SHALL NOT move to the pill, so a phone's keyboard does not open over a screen the person only wanted to tidy. Clearing SHALL not need a confirm step and SHALL announce that the list was cleared.
 
 #### Scenario: run a recent search
 - **WHEN** a user presses a recent search
@@ -62,9 +73,17 @@ Pressing a recent search SHALL run that search: the pill shows the text and the 
 - **WHEN** a user presses the clear button
 - **THEN** the list is empty, a polite status says it was cleared, and the list stays gone after a reload
 
-#### Scenario: after clearing, focus
-- **WHEN** the list has just been cleared
+#### Scenario: after clearing, focus on wide
+- **WHEN** the list has just been cleared on a wide screen
 - **THEN** focus moves to the search pill, not to a removed button
+
+#### Scenario: after clearing, no keyboard on narrow
+- **WHEN** the list has just been cleared on a narrow screen
+- **THEN** the search pill does not take focus
+
+#### Scenario: announced every time
+- **WHEN** the list is cleared, searched again and cleared a second time
+- **THEN** a polite message says it was cleared both times
 
 ### Requirement: Storage safety
 The stored list SHALL be checked when read. Anything that is not a list of text, or has more than 8 entries, SHALL be treated as no list (or trimmed), and SHALL never break the app. If local storage is blocked, the list SHALL work for the session only. Stored text SHALL only ever be rendered as text.

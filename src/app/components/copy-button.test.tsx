@@ -5,6 +5,16 @@ import { CopyButton } from "./copy-button";
 
 const LABEL = "Copy Arabic: كَتَبَ";
 
+/** @returns the live region that says how the copy went */
+function status(): HTMLElement {
+  const region: HTMLElement | null =
+    document.querySelector("[aria-live=polite]");
+  if (region === null) {
+    throw new Error("the copy button has no live region");
+  }
+  return region;
+}
+
 /**
  * renders the button with fake timers, so the message's two seconds can be skipped.
  * @param text what the button copies
@@ -40,11 +50,11 @@ describe("CopyButton", () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: LABEL }));
     expect(await navigator.clipboard.readText()).toBe("كَتَبَ");
-    expect(screen.getByRole("status")).toHaveTextContent("Copied");
+    expect(status()).toHaveTextContent("Copied");
     act(() => {
       vi.advanceTimersByTime(2100);
     });
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(status()).toBeEmptyDOMElement();
   });
 
   test("a second press restarts the clock", async () => {
@@ -59,11 +69,11 @@ describe("CopyButton", () => {
       vi.advanceTimersByTime(1500);
     });
     // 3 seconds since the first press, but only 1.5 since the second
-    expect(screen.getByRole("status")).toHaveTextContent("Copied");
+    expect(status()).toHaveTextContent("Copied");
     act(() => {
       vi.advanceTimersByTime(600);
     });
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(status()).toBeEmptyDOMElement();
   });
 
   test("says what to do when the browser refuses the copy", async () => {
@@ -72,7 +82,7 @@ describe("CopyButton", () => {
       new Error("denied"),
     );
     await user.click(screen.getByRole("button", { name: LABEL }));
-    expect(screen.getByRole("status")).toHaveTextContent(
+    expect(status()).toHaveTextContent(
       "Couldn't copy. Select the word and copy it instead.",
     );
   });
@@ -86,7 +96,7 @@ describe("CopyButton", () => {
     });
     try {
       await user.click(screen.getByRole("button", { name: LABEL }));
-      expect(screen.getByRole("status")).toHaveTextContent("Couldn't copy.");
+      expect(status()).toHaveTextContent("Couldn't copy.");
     } finally {
       if (original !== undefined) {
         Object.defineProperty(navigator, "clipboard", original);
@@ -97,8 +107,8 @@ describe("CopyButton", () => {
   test("a message does not follow the button to other text", async () => {
     const { user, again } = setup();
     await user.click(screen.getByRole("button", { name: LABEL }));
-    expect(screen.getByRole("status")).toHaveTextContent("Copied");
+    expect(status()).toHaveTextContent("Copied");
     again("كُتُب");
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(status()).toBeEmptyDOMElement();
   });
 });

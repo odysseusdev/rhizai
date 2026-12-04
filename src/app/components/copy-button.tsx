@@ -25,7 +25,7 @@ type CopyButtonProps = {
 };
 
 /**
- * an icon button that copies `text` to the clipboard and says what happened. the message sits in a polite live region that
+ * an icon button that copies `text` to the clipboard and says what happened. the message sits in a polite live region (`aria-live`) that
  * is always in the page, so a screen reader announces it reliably. it is a fragment: the button, then a status line that takes
  * its own row (`basis-full`) when the parent is a wrapping flex row, and takes no room while empty.
  * a failed copy (no clipboard, or the browser refuses it) is shown as a message and never thrown.
@@ -90,8 +90,9 @@ export function CopyButton({
           <Copy aria-hidden="true" className="size-5" />
         )}
       </Button>
+      {/* aria-live and not role="status": on wide screens two headings are on the page, and the page already has status regions that are looked up by role */}
       <span
-        role="status"
+        aria-live="polite"
         className="basis-full text-center text-sm text-muted-foreground"
       >
         {STATUS_TEXT[status]}
