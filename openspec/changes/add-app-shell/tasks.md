@@ -32,7 +32,7 @@ branch `feat/add-app-shell`. each group is one commit (scope `app` unless noted)
 
 ## 5. Reading mode
 
-- [ ] 5.1 Add `src/lib/arabic/strip-harakat.ts` with unit tests (harakat and tatweel removed, letters and hamza forms kept, unvowelled input unchanged, same output for same input). verify `bun run test`.
+- [x] 5.1 Add `src/lib/arabic/strip-harakat.ts` with unit tests (harakat and tatweel removed, letters and hamza forms kept, unvowelled input unchanged, same output for same input). verify `bun run test`.
 - [ ] 5.2 Add the reading-mode provider (cycle, persist, fallback to full) and the `<Arabic>` and `<Transliteration>` components. `<Arabic>` takes a size (hero, row, ui or inline) and maps it to a default tailwind text size at or above the floors (22px standalone, 19px inline). verify component tests for the three modes, cycling order, reload persistence, unavailable storage and unknown stored value, and that every `<Arabic>` size is at or above its floor.
 - [ ] 5.3 Add the reading-mode button to the bar (`حَ` or `ح` and the mode label, accessible name, live announcement, 44px). put a small arabic sample in the empty state so the mode is visible before lookup exists. verify a component test for the name and announcement and a playwright check that the mode survives a reload.
 

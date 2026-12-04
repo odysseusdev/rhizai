@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -151,7 +151,10 @@ describe("about modal", () => {
     // base ui's focus guards on the next animation frame the way a browser does.
     const user = renderFrame();
     const dialog = await openAbout(user);
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    // base ui moves focus in asynchronously, so wait for it rather than assert straight away.
+    await waitFor(() =>
+      expect(dialog.contains(document.activeElement)).toBe(true),
+    );
     expect(screen.queryByRole("searchbox")).toBeNull();
     expect(screen.queryByRole("banner")).toBeNull();
   });
