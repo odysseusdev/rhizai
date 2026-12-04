@@ -1,7 +1,11 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type ExtractedLemma, extractLemmasFromDump } from "./lemmas";
-import { DumpFormatError, parseSourceEntry } from "./source-entry";
+import {
+  DumpFormatError,
+  entryGlosses,
+  parseSourceEntry,
+} from "./source-entry";
 
 const FIXTURE_PATH: string = join(
   import.meta.dirname,
@@ -81,5 +85,23 @@ describe("parseSourceEntry", () => {
   it("rejects a line that is not an entry", () => {
     expect(() => parseSourceEntry([1, 2], 7)).toThrow(DumpFormatError);
     expect(() => parseSourceEntry({ pos: "noun" }, 7)).toThrow("line 7");
+  });
+
+  it("keeps a gloss that appears twice only once, in its first place", () => {
+    const entry = parseSourceEntry(
+      {
+        word: "بنت",
+        lang_code: "ar",
+        pos: "noun",
+        head_templates: [{ args: { "1": "بِنْت" } }],
+        senses: [
+          { glosses: ["female equivalent of x"] },
+          { glosses: ["daughter"] },
+          { glosses: ["female equivalent of x"] },
+        ],
+      },
+      1,
+    );
+    expect(entryGlosses(entry)).toEqual(["female equivalent of x", "daughter"]);
   });
 });

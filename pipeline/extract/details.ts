@@ -1,7 +1,7 @@
 import { normalise } from "../../src/lib/arabic/normalise";
 import type { LabelledForm } from "../../src/lib/schema";
 import { MAX_GLOSSES } from "./lemmas";
-import type { SourceEntry } from "./source-entry";
+import { entryGlosses, type SourceEntry } from "./source-entry";
 
 /** the most extra meanings kept past the first three, so one very long entry cannot bloat the file */
 export const MAX_MORE_MEANINGS: number = 10;
@@ -147,7 +147,7 @@ export function extractDetails(
   entry: SourceEntry,
   headword: string,
 ): LemmaDetails {
-  const glosses: string[] = entry.senses.flatMap((sense) => sense.glosses);
+  const glosses: string[] = entryGlosses(entry);
   return {
     moreMeanings: glosses.slice(MAX_GLOSSES, MAX_GLOSSES + MAX_MORE_MEANINGS),
     ...(entry.etymologyText === undefined

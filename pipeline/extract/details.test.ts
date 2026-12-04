@@ -26,6 +26,20 @@ describe("more meanings", () => {
     expect(extractDetails(entry, "كَاتِب").moreMeanings).toEqual(["d", "e"]);
   });
 
+  it("counts a gloss repeated across senses once, so the first three and the rest never overlap or repeat", () => {
+    const entry = entryFrom({
+      senses: [
+        { glosses: ["note"] },
+        { glosses: ["daughter"] },
+        { glosses: ["note"] },
+        { glosses: ["girl"] },
+        { glosses: ["daughter"] },
+        { glosses: ["maid"] },
+      ],
+    });
+    expect(extractDetails(entry, "x").moreMeanings).toEqual(["maid"]);
+  });
+
   it("is empty with three glosses or fewer", () => {
     const entry = entryFrom({ senses: [{ glosses: ["a", "b", "c"] }] });
     expect(extractDetails(entry, "كَاتِب").moreMeanings).toEqual([]);

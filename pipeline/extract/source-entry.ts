@@ -35,6 +35,17 @@ export type SourceEntry = {
   sourceLine: number;
 };
 
+/**
+ * every english gloss of an entry, in order, with a gloss that appears more than once kept only in its first place.
+ * wiktionary repeats a gloss across senses (the "female equivalent of ..." note on بِنْت appears twice), and the app shows
+ * each gloss as a line, so a repeat would show twice.
+ * @param entry a cut-down dump entry
+ * @returns the distinct glosses
+ */
+export function entryGlosses(entry: SourceEntry): string[] {
+  return [...new Set(entry.senses.flatMap((sense) => sense.glosses))];
+}
+
 /** raised when a dump line is valid json but not shaped like a dictionary entry */
 export class DumpFormatError extends Error {
   /**
