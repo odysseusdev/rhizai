@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { AppRoutes } from "./app";
+import { ReadingModeProvider } from "./state/reading-mode-provider";
 import { ThemeProvider } from "./state/theme-provider";
 
 /**
@@ -14,7 +15,9 @@ function renderAt(path: string): ReturnType<typeof render> {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <ThemeProvider>
-        <AppRoutes />
+        <ReadingModeProvider>
+          <AppRoutes />
+        </ReadingModeProvider>
       </ThemeProvider>
     </MemoryRouter>,
   );
@@ -42,7 +45,7 @@ describe("landing screen", () => {
 
   test("has no reading-mode or menu button", () => {
     renderAt("/");
-    expect(screen.queryByRole("button", { name: /reading mode/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Reading mode/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
   });
 
@@ -71,7 +74,7 @@ describe("not found", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Reading mode" }),
+      screen.getByRole("button", { name: "Reading mode: Full" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Back to the start" }),

@@ -22,7 +22,7 @@ The app SHALL have three reading modes: full (harakat and transliteration), vowe
 
 ### Requirement: Mode button
 
-The reading-mode button SHALL cycle full, vowels, bare, then back to full. It SHALL show `حَ` for full and vowels, and `ح` for bare, with a tiny label naming the mode, and SHALL announce the current mode to screen readers.
+The reading-mode button SHALL cycle full, vowels, bare, then back to full. It SHALL show `حَ` for full and vowels, and `ح` for bare, with a tiny label naming the mode, and SHALL announce the current mode to screen readers. its accessible name is "Reading mode: " plus the label ("Reading mode: Full"), and a polite live region announces the new mode after each press.
 
 #### Scenario: cycling
 - **WHEN** a user activates the button three times from full

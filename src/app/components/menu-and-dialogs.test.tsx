@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test } from "vitest";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
+import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { THEME_STORAGE_KEY } from "../state/theme";
 import { ThemeProvider } from "../state/theme-provider";
 import { Frame } from "./frame";
@@ -13,7 +14,9 @@ function renderFrame(): ReturnType<typeof userEvent.setup> {
   render(
     <MemoryRouter>
       <ThemeProvider>
-        <Frame />
+        <ReadingModeProvider>
+          <Frame />
+        </ReadingModeProvider>
       </ThemeProvider>
     </MemoryRouter>,
   );

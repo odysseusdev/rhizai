@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Arabic } from "@/components/arabic";
 import { BottomBar } from "@/components/bottom-bar";
 import { EmptyState } from "@/components/empty-state";
+import { Transliteration } from "@/components/transliteration";
 import { Wordmark } from "@/components/wordmark";
 
 type FrameProps = {
@@ -40,7 +42,15 @@ export function Frame({ children, secondary }: FrameProps): React.JSX.Element {
             <EmptyState
               title="Nothing here yet"
               hint="Search for an Arabic or English word to get started."
-            />
+            >
+              {/* a sample so the reading mode is visible before lookup exists */}
+              <div className="mt-6 flex flex-col items-center gap-1">
+                <Arabic size="hero">كَاتِب</Arabic>
+                <Transliteration className="text-muted-foreground">
+                  kātib
+                </Transliteration>
+              </div>
+            </EmptyState>
           )}
         </section>
         <section

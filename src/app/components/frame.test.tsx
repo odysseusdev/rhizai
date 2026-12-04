@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
+import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
 import { Frame } from "./frame";
 
@@ -9,7 +11,9 @@ describe("Frame", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <Frame />
+          <ReadingModeProvider>
+            <Frame />
+          </ReadingModeProvider>
         </ThemeProvider>
       </MemoryRouter>,
     );
@@ -23,9 +27,11 @@ describe("Frame", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <Frame secondary={<p>side content</p>}>
-            <p>main content</p>
-          </Frame>
+          <ReadingModeProvider>
+            <Frame secondary={<p>side content</p>}>
+              <p>main content</p>
+            </Frame>
+          </ReadingModeProvider>
         </ThemeProvider>
       </MemoryRouter>,
     );
@@ -38,7 +44,9 @@ describe("Frame", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <Frame />
+          <ReadingModeProvider>
+            <Frame />
+          </ReadingModeProvider>
         </ThemeProvider>
       </MemoryRouter>,
     );
@@ -50,8 +58,33 @@ describe("Frame", () => {
       screen.getByRole("searchbox", { name: "Search" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Reading mode" }),
+      screen.getByRole("button", { name: "Reading mode: Full" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+  });
+
+  test("the empty state's arabic sample follows the reading mode", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ThemeProvider>
+          <ReadingModeProvider>
+            <Frame />
+          </ReadingModeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+    const entryPane = screen.getByRole("region", { name: "Entry" });
+    expect(entryPane).toHaveTextContent("كَاتِب");
+    expect(entryPane).toHaveTextContent("kātib");
+    await user.click(
+      screen.getByRole("button", { name: "Reading mode: Full" }),
+    );
+    expect(entryPane).toHaveTextContent("كَاتِب");
+    expect(entryPane).not.toHaveTextContent("kātib");
+    await user.click(
+      screen.getByRole("button", { name: "Reading mode: Vowels" }),
+    );
+    expect(entryPane).toHaveTextContent("كاتب");
   });
 });

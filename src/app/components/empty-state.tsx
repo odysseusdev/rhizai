@@ -13,6 +13,7 @@ type EmptyStateProps = ComponentProps<"div"> & {
  * @param props the div props
  * @param props.title what is missing
  * @param props.hint what to do next
+ * @param props.children an optional extra under the hint, such as a sample
  * @param props.className extra classes
  * @returns the empty state element
  */
@@ -20,6 +21,7 @@ export function EmptyState({
   title,
   hint,
   className,
+  children,
   ...props
 }: EmptyStateProps): React.JSX.Element {
   return (
@@ -32,6 +34,7 @@ export function EmptyState({
     >
       <p className="text-base text-foreground">{title}</p>
       <p className="text-sm text-muted-foreground">{hint}</p>
+      {children}
     </div>
   );
 }
