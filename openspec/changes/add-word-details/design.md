@@ -99,7 +99,7 @@ in AGENTS.md's voice (sentence case, plain, friendly, Australian). these are new
 | loading a row | "Loading…" with a skeleton |
 | row load error | "This didn't load. Check your connection and try again." and a "Try again" button |
 | searched form marker | "You searched this" |
-| a forms row with no forms | "No forms are listed for this word." (new, proposed by Claude, not yet approved) |
+| a forms row with no forms | "No forms are listed for this word." (approved by Jimmy) |
 
 ## Measured on the real build (task 1.3)
 
