@@ -13,13 +13,17 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/app/*"]
+    }
   },
   "include": [
     "src/lib",
     "pipeline",
     "vitest.config.ts",
     "vite.config.ts",
-    "src/app/**/*.node.test.ts"
+    "src/app/**/*.node.test.ts",
+    "playwright.config.ts"
   ]
 }

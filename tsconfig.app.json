@@ -4,8 +4,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "resolveJsonModule": true,
-    "types": ["vite/client", "@testing-library/jest-dom"],
-    "paths": { "@/*": ["./src/app/*"] }
+    "types": ["vite/client", "@testing-library/jest-dom"]
   },
   "exclude": ["src/app/**/*.node.test.ts"],
   "include": ["src/app", "src/lib", "data/generated/manifest.json"]

@@ -10,7 +10,7 @@ import {
   THEME_MODES,
   THEME_STORAGE_KEY,
 } from "./theme";
-import { ThemeProvider, useTheme } from "./theme.tsx";
+import { ThemeProvider, useTheme } from "./theme-provider";
 
 /**
  * a tiny consumer: shows the mode and has a button per mode.

@@ -1,0 +1,61 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { BottomBar } from "@/components/bottom-bar";
+import { EmptyState } from "@/components/empty-state";
+import { Wordmark } from "@/components/wordmark";
+
+type FrameProps = {
+  /** the main pane (the only one on narrow screens). an empty state shows when there is none. */
+  children?: ReactNode;
+  /** the right pane on wide screens. an empty state shows when there is none. */
+  secondary?: ReactNode;
+};
+
+/** keeps the last item clear of the floating bar */
+const CLEAR_OF_BAR_CLASSES = "pb-[calc(8rem+env(safe-area-inset-bottom))]";
+
+/**
+ * the frame every screen except landing sits in.
+ * narrow: one scrolling column, wordmark scrolls away. wide: wordmark pinned, two panes that scroll on their own.
+ * the switch is a css breakpoint, not device detection.
+ * @param props the frame props
+ * @param props.children the main pane
+ * @param props.secondary the right pane
+ * @returns the frame element
+ */
+export function Frame({ children, secondary }: FrameProps): React.JSX.Element {
+  return (
+    <div className="flex min-h-dvh flex-col md:grid md:h-dvh md:grid-rows-[auto_minmax(0,1fr)]">
+      <header className="flex justify-center py-7">
+        <Link to="/" aria-label="rhizai, back to the start">
+          <Wordmark size="header" />
+        </Link>
+      </header>
+      <main className="flex-1 md:grid md:min-h-0 md:grid-cols-2">
+        <section
+          aria-label="entry"
+          className={`${CLEAR_OF_BAR_CLASSES} md:min-h-0 md:overflow-y-auto`}
+        >
+          {children ?? (
+            <EmptyState
+              title="nothing here yet."
+              hint="search for an arabic or english word to get started."
+            />
+          )}
+        </section>
+        <section
+          aria-label="root and pattern"
+          className={`${CLEAR_OF_BAR_CLASSES} hidden border-border md:block md:min-h-0 md:overflow-y-auto md:border-s`}
+        >
+          {secondary ?? (
+            <EmptyState
+              title="no root or pattern yet."
+              hint="pick a word and its root and pattern show up here."
+            />
+          )}
+        </section>
+      </main>
+      <BottomBar />
+    </div>
+  );
+}

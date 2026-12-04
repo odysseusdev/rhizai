@@ -53,7 +53,7 @@ see proposal.md for why and what. this is how.
 ### 5. theme
 
 - tokens in plain css, two tiers: primitives (palette, spacing, type scale) feeding shadcn's semantic variables, plus custom `--root`, `--root-foreground`, `--pattern`, `--pattern-foreground`. light under `:root`, dark under `.dark`. values from the handoff table, converted from hex to `oklch()`.
-- components only use semantic tokens, never raw values or primitives (AGENTS.md). that includes type: the arabic size floors and the english sizes from the handoff are semantic type tokens (for example standalone arabic, inline arabic, body), fed by the primitive scale. a lint-style test greps `src/app/` for raw hex, `oklch(` and palette class names and fails on a hit outside the token css.
+- components only use semantic tokens, never raw values or primitives (AGENTS.md). type is the exception: the handoff says its sizes are indicative and to prefer the framework's defaults, so text uses tailwind's default scale and we add no custom size tokens. the handoff sizes map to the nearest default: body `text-base`, subtitle `text-sm`, label `text-xs`, wordmark `text-3xl` (landing `text-6xl`), arabic hero `text-5xl`, list rows `text-3xl`, standalone arabic and the search input `text-2xl`, inline arabic `text-xl`. the arabic floors (22px standalone, 19px inline) hold because those defaults are 24px and 20px, and `<Arabic>` (5.2) is where the sizes live and are tested. arabic gets roomy line height from one `:lang(ar)` base rule, not per-size tokens. a lint-style test greps `src/app/` for raw hex, `oklch(` and palette class names and fails on a hit outside the token css.
 - theme state in `src/app/state/theme.tsx` (new): a small provider with `light | dark | system`, reading and writing `localStorage` inside try and catch, falling back to `system`. system listens to `prefers-color-scheme`.
 - no flash: a tiny inline script in `index.html` reads the stored value and sets the `dark` class before first paint. it duplicates a few lines of the provider's logic on purpose, so the provider has a test that checks both agree on the storage key and values.
 - alternative: `next-themes`. it is built for next and does the same small thing. not worth a dependency.
@@ -73,10 +73,15 @@ see proposal.md for why and what. this is how.
 - `stripHarakat` (pure, in `src/lib/arabic/`) removes the harakat and tatweel range and leaves letters, including hamza and alif variants, as they are. it is not `normalise`, which also folds letters for matching.
 - the button's accessible name is "reading mode: full" (and so on), and an `aria-live="polite"` region announces the change.
 
-### 8. overlays: shadcn on base ui
+### 8. ui primitives and overlays: shadcn on base ui
 
-- you picked shadcn with base ui. use the shadcn cli's base ui style to generate `popover`, `dialog`, `button` and `toggle-group` (or `tabs`) into `src/app/components/ui/` (new, committed). base ui gives focus trapping, escape, scrim dismissal and aria for free, which is the hard accessible part.
-- the cli and its generated imports bring small helper packages (`class-variance-authority`, `clsx`, `tailwind-merge`, and an icon library). see dependencies.
+- **shadcn first, base ui primitives second, hand-rolled never** for anything interactive (buttons, inputs, popover, dialog, toggles), so accessibility behaviour comes from one tested place. the first cut of group 3 hand-rolled a search pill and bar buttons. they were rebuilt on shadcn's `input-group` and `button` before the group was committed.
+- `shadcn init` (vite, base ui, preset nova, lucide, no rtl) wrote `components.json` and a stock theme into our css. the stock theme, its geist font and its `lib/utils.ts` were discarded, since they would override our tokens and fonts. only `components.json` and the generated components were kept. the cli also needed `paths` in the root `tsconfig.json` to find `@/`.
+- generated files live in `src/app/components/ui/`, are edited freely (they are ours once copied) and carry a comment at the top where edited. local edits so far: 44px touch-target sizes on `button` and card colours on its outline variant. they are exempt from the jsdoc and explicit-type conventions so upstream updates diff cleanly, and biome's `useSemanticElements` and `useKeyWithClickEvents` rules are off for that folder only (shadcn's input group trips both).
+- a link that should look like a button uses `buttonVariants` on a real `Link`. base ui's `Button` with `render` and `nativeButton={false}` forces `role="button"`, which is wrong for navigation.
+- the stock `input` drops to `text-sm` from `md` up, below the arabic floor, so arabic inputs pass `md:text-2xl`.
+- you picked shadcn with base ui. components generated so far: `button`, `input`, `input-group` (and `textarea`, which input group pulls in). group 4 adds `popover`, `dialog` and `toggle-group` (or `tabs`). base ui gives focus trapping, escape, scrim dismissal and aria for free, which is the hard accessible part.
+- the cli and its generated imports bring small helper packages (`class-variance-authority`, `cn` and an icon library). see dependencies. `cn` is shadcn's own class-merging package, which replaced `clsx` plus `tailwind-merge` in september 2026, so we use it instead of a hand-written helper. everything imports `{ cn } from "cn"` directly, with its default config. (an earlier draft added custom `text-*` size tokens, and the default `cn` dropped `text-body` when `text-foreground` followed it, because it read the custom size as a colour. dropping the custom sizes for tailwind's defaults removed the problem, and the need for a configured `cn`.)
 - menu popover anchors above the menu button. modals are dialogs with a title, a close button and a scrim. focus returns to the trigger. the popover closes when a modal opens, and focus goes to the modal, then back to the menu button on close.
 - motion: css transitions on base ui's `data-starting-style` and `data-ending-style`, wrapped in a `motion-safe:` variant. no animation library.
 
@@ -124,7 +129,8 @@ you approved the whole table (including shadcn on base ui, react-router, lucide 
 | `react`, `react-dom` | runtime | the ui | preact | 19.x, mit |
 | `react-router` | runtime | routes | tanstack router, wouter | 8.x, mit, ships types. your pick |
 | `@base-ui/react` | runtime | dialog, popover, toggle group | radix (shadcn's other base) | 1.x, mit, ships types. your pick |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | runtime | shadcn's generated components expect them | write a tiny class joiner | small, mit |
+| `class-variance-authority` | runtime | variant classes in shadcn's generated components | write the variants by hand | small, mit |
+| `cn` | runtime | class joining and tailwind conflict merging, replaces `clsx` and `tailwind-merge` | `clsx` plus `tailwind-merge` (what we had) | shadcn's own package (`shadcn-ui/cn`), mit, ships types, no dependencies, released nov 2026. you flagged it, and shadcn 4.24 itself depends on it |
 | `lucide-react` | runtime | icons (search, menu, close, chevron) | phosphor (last release May 2025, misses the release bar), inline svgs | your default and shadcn's. released this month, ships types. licence is isc, which is mit-equivalent but not literally on your list. imports are per icon so unused ones stay out of the bundle |
 | `@fontsource/inter`, `@fontsource/noto-naskh-arabic`, `@fontsource/aref-ruqaa` | runtime | self-hosted fonts | google fonts link, hand-copied woff2 | ofl fonts, mit packaging. woff2 only reaches the browser on use |
 | `vite`, `@vitejs/plugin-react` | dev | dev server and build | none seriously, stack named it | mit |
@@ -133,7 +139,8 @@ you approved the whole table (including shadcn on base ui, react-router, lucide 
 | `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom` | dev | component tests | happy-dom instead of jsdom | testing library is in your new-repo defaults |
 | `@playwright/test` | dev | e2e | | apache-2.0, your defaults |
 | `@axe-core/playwright` | dev | automated a11y checks in e2e | pa11y, lighthouse ci | your pick. mpl-2.0, outside the mit, apache, bsd list, but it is dev-only and never ships |
-| `shadcn` | dev (cli only) | generates the ui components | copy by hand | run once with `bunx`, not a project dependency if we can avoid it |
+| `shadcn` | dev | the cli that generates the ui components, and a css file some of them import | copy by hand | installed as a dev dependency instead of run via `bunx`, because the generated css imports `shadcn/tailwind.css` |
+| `tw-animate-css` | dev | the enter and exit animation classes shadcn's popover and dialog use | write the keyframes by hand | added by `shadcn init`, mit. not imported until group 4 needs it |
 
 AGENTS.md says "no runtime dependencies" for now. that line gets updated in the same change as the first install.
 

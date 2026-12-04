@@ -16,3 +16,9 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build:app
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run e2e

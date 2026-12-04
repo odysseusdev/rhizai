@@ -13,10 +13,6 @@ const tokensCss: string = readFileSync(
   new URL("./tokens.css", import.meta.url),
   "utf8",
 );
-const indexCss: string = readFileSync(
-  new URL("./index.css", import.meta.url),
-  "utf8",
-);
 const blocks: Record<string, TokenBlock> = parseTokenBlocks(tokensCss);
 const baseBlock: TokenBlock = blocks[":root"] ?? {};
 const themes: Record<string, TokenBlock> = {
@@ -115,26 +111,5 @@ describe.each(["light", "dark"])("%s theme", (themeName) => {
         `ring on ${surface} is ${ratio.toFixed(2)}`,
       ).toBeGreaterThanOrEqual(3);
     }
-  });
-});
-
-describe("arabic size floors", () => {
-  const sizeTokens: [name: string, floorPixels: number][] = [
-    ["arabic-hero", 22],
-    ["arabic-row", 22],
-    ["arabic-ui", 22],
-    ["arabic-inline", 19],
-  ];
-
-  test.each(sizeTokens)("--text-%s is at least %ipx", (name, floorPixels) => {
-    const declaration: RegExpMatchArray | null = new RegExp(
-      `--text-${name}:\\s*var\\(--size-(\\d+)\\)`,
-    ).exec(indexCss);
-    expect(declaration, `--text-${name} is declared`).not.toBeNull();
-    const pixels: number = Number(declaration?.[1]);
-    expect(pixels).toBeGreaterThanOrEqual(floorPixels);
-    // the primitive really is that many pixels at a 16px root
-    const rem: string | undefined = baseBlock[`size-${pixels}`];
-    expect(Number.parseFloat(rem ?? "0") * 16).toBeCloseTo(pixels, 5);
   });
 });

@@ -13,11 +13,11 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - lint: `bun run lint` (format and autofix: `bun run format`)
 - typecheck: `bun run typecheck`
 - unit tests: `bun run test`
-- e2e tests: `TODO` (playwright arrives with the app shell)
+- e2e tests: `bun run e2e` (playwright, chromium only, in `e2e/`. it builds and previews the app itself. first time on a machine: `bunx playwright install chromium`)
 
 ## structure
 - `src/lib/` shared pure code, imported by both the pipeline and the app (normalisation, schema types). nothing in here touches node or the dom.
-- `src/app/` the react app (entry, routes, components, `components/ui/` shadcn output, state, styles). the only place that touches the dom. may import from `src/lib/`, never the other way round.
+- `src/app/` the react app (entry, routes, components, `components/ui/` shadcn output, state, styles). use shadcn components (then base ui primitives) for anything interactive, never hand-rolled inputs or buttons. `components/ui/` stays close to upstream: edits get a comment at the top of the file, and it is exempt from the jsdoc and explicit-type rules. the only place that touches the dom. may import from `src/lib/`, never the other way round.
 - `pipeline/` build-time code, never shipped to the browser. `fetch`, `build`, `stream`, plus `extract/`, `infer/`, `patterns/`, `emit/`.
 - `data/curated/` hand-written inputs. `data/generated/` committed pipeline output, never edit by hand.
 - `.cache/` the wiktionary dump, gitignored, never committed.

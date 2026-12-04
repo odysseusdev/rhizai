@@ -1,6 +1,6 @@
 /*
  * design tokens, two tiers.
- * tier 1 (primitives): the palette and the type scale. nothing in src/app uses these directly.
+ * tier 1 (primitives): the palette. nothing in src/app uses these directly.
  * tier 2 (semantic): roles from the design handoff, named like shadcn's. light under :root, dark under .dark.
  * components only ever use tier 2.
  */
@@ -48,17 +48,6 @@
   --black-soft: oklch(0% 0 0 / 0.08);
   --black-medium: oklch(0% 0 0 / 0.5);
   --black-strong: oklch(0% 0 0 / 0.4);
-
-  /* type scale */
-  --size-13: 0.8125rem;
-  --size-14: 0.875rem;
-  --size-15: 0.9375rem;
-  --size-19: 1.1875rem;
-  --size-24: 1.5rem;
-  --size-28: 1.75rem;
-  --size-30: 1.875rem;
-  --size-44: 2.75rem;
-  --size-56: 3.5rem;
 
   /* semantic: light theme */
   --background: var(--neutral-50);

@@ -10,6 +10,7 @@
     "includes": [
       "src/**",
       "pipeline/**",
+      "e2e/**",
       "data/curated/**",
       "*.ts",
       "*.json",
@@ -52,5 +53,18 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/app/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off",
+            "useKeyWithClickEvents": "off"
+          }
+        }
+      }
+    }
+  ]
 }
