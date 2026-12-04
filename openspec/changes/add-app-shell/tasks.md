@@ -38,7 +38,7 @@ branch `feat/add-app-shell`. each group is one commit (scope `app` unless noted)
 
 ## 6. Data version check
 
-- [ ] 6.1 Add `checkSchemaVersion` in `src/lib/` with unit tests, and the full-screen mismatch error with what happened and what to do. verify unit tests for match and mismatch, and a component test that renders the screen from a fake manifest, shows no frame and no raw error.
+- [x] 6.1 Add `checkSchemaVersion` in `src/lib/` with unit tests, and the full-screen mismatch error with what happened and what to do. verify unit tests for match and mismatch, and a component test that renders the screen from a fake manifest, shows no frame and no raw error.
 - [ ] 6.2 Run the whole app by hand and with e2e at 320px, a phone width and desktop in both themes and all three reading modes. verify lint, typecheck, unit tests, build and e2e pass, and note anything odd (keyboard and bottom bar behaviour especially) for `add-word-lookup`.
 
 ## Workflow follow-up
