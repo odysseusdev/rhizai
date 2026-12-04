@@ -13,8 +13,8 @@ branch `feat/add-view-motion` (stacked on the archive pr until it merges, then r
 
 ## 3. Swipe
 
-- [ ] 3.1 Add `classifySwipe` in `src/lib/` (distance, sideways ratio, edge guard, no-view-in-that-direction) and a `useViewSwipe` hook with `touch-action: pan-y` on the entry area, used on narrow only. verify unit tests for each scenario in the spec: forward, back, no further view, scrolling not a swipe, edge start, sideways-scrolling content, the search pill, and a missing segment skipped.
-- [ ] 3.2 Add Playwright checks with touch: a swipe changes the view and the strip follows, a vertical scroll does not, an edge swipe does not, and wide screens ignore it. verify they pass.
+- [x] 3.1 Add `classifySwipe` in `src/lib/` (distance, sideways ratio, edge guard, no-view-in-that-direction) and a `useViewSwipe` hook with `touch-action: pan-y` on the entry area, used on narrow only. verify unit tests for each scenario in the spec: forward, back, no further view, scrolling not a swipe, edge start, sideways-scrolling content, the search pill, and a missing segment skipped.
+- [x] 3.2 Add Playwright checks with touch: a swipe changes the view and the strip follows, a vertical scroll does not, an edge swipe does not, and wide screens ignore it. verify they pass.
 
 ## 4. Focus and scroll
 

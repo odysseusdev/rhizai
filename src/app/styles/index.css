@@ -155,3 +155,28 @@
     animation: none;
   }
 }
+
+/* the wordmark, bottom bar and its fade do not change between views, so only the new snapshot shows.
+   crossfading two copies of them stacks their shadows and translucent edges, which shows as ghosting under the sliding content. */
+::view-transition-old(site-header),
+::view-transition-old(bottom-bar),
+::view-transition-old(bottom-fade) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(bottom-bar),
+::view-transition-new(bottom-fade) {
+  animation: none;
+}
+
+/* the browser stacks groups with the entering view last, so it would slide over the bar. these groups are positioned by the browser, so z-index lifts them above it. */
+::view-transition-group(site-header) {
+  z-index: 8;
+}
+::view-transition-group(bottom-fade) {
+  z-index: 9;
+}
+::view-transition-group(bottom-bar),
+::view-transition-group(view-strip) {
+  z-index: 10;
+}

@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
+import { useViewSwipe } from "@/state/use-view-swipe";
 import {
+  adjacentView,
   type EntryView,
   navigationDirection,
 } from "../../lib/navigation-direction";
@@ -50,17 +52,10 @@ export function ViewStrip({
     strip.patternId === undefined ? undefined : data.patterns[strip.patternId];
 
   /**
-   * opens the view for a segment.
-   * @param value the segment chosen
+   * opens a view.
+   * @param target the view to open
    */
-  function open(value: unknown): void {
-    const target: EntryView | undefined =
-      value === "word" || value === "root" || value === "pattern"
-        ? value
-        : undefined;
-    if (target === undefined) {
-      return;
-    }
+  function openView(target: EntryView): void {
     directedNavigate(navigationDirection(current, target), () => {
       if (target === "word" && strip.lemmaId !== undefined) {
         navigate(wordPath(strip.lemmaId, searchText));
@@ -72,6 +67,37 @@ export function ViewStrip({
     });
   }
 
+  /**
+   * opens the view for a segment.
+   * @param value the segment chosen
+   */
+  function open(value: unknown): void {
+    if (value === "word" || value === "root" || value === "pattern") {
+      openView(value);
+    }
+  }
+
+  // a sideways swipe goes to the next or previous view that applies, if there is one
+  const swipeArea = useRef<HTMLDivElement>(null);
+  const available: EntryView[] = [
+    ...(lemma === undefined ? [] : (["word"] as const)),
+    ...(root === undefined ? [] : (["root"] as const)),
+    ...(pattern === undefined ? [] : (["pattern"] as const)),
+  ];
+  useViewSwipe({
+    area: swipeArea,
+    onSwipe: (direction) => {
+      const target: EntryView | undefined = adjacentView(
+        current,
+        direction,
+        available,
+      );
+      if (target !== undefined) {
+        openView(target);
+      }
+    },
+  });
+
   // one segment would only repeat the view under it, so the strip is left out
   const segmentCount: number = [lemma, root, pattern].filter(
     (segment) => segment !== undefined,
@@ -81,38 +107,41 @@ export function ViewStrip({
   }
 
   return (
-    <Tabs value={current} onValueChange={open} className="gap-0">
-      <TabsList
-        aria-label="Views of this entry"
-        // named so the strip stays put while the view under it slides
-        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto [view-transition-name:view-strip]"
-      >
-        {lemma !== undefined && (
-          <TabsTrigger
-            value="word"
-            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-          >
-            <TabSegment label="Word" arabic={lemma.headword} />
-          </TabsTrigger>
-        )}
-        {root !== undefined && (
-          <TabsTrigger
-            value="root"
-            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-          >
-            <TabSegment label="Root" arabic={root.letters} />
-          </TabsTrigger>
-        )}
-        {pattern !== undefined && (
-          <TabsTrigger
-            value="pattern"
-            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-          >
-            <TabSegment label="Pattern" arabic={pattern.template} />
-          </TabsTrigger>
-        )}
-      </TabsList>
-      <TabsContent value={current}>{children}</TabsContent>
-    </Tabs>
+    // pan-y leaves vertical scrolling to the browser and hands sideways movement to the swipe
+    <div ref={swipeArea} className="touch-pan-y">
+      <Tabs value={current} onValueChange={open} className="gap-0">
+        <TabsList
+          aria-label="Views of this entry"
+          // named so the strip stays put while the view under it slides
+          className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto [view-transition-name:view-strip]"
+        >
+          {lemma !== undefined && (
+            <TabsTrigger
+              value="word"
+              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+            >
+              <TabSegment label="Word" arabic={lemma.headword} />
+            </TabsTrigger>
+          )}
+          {root !== undefined && (
+            <TabsTrigger
+              value="root"
+              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+            >
+              <TabSegment label="Root" arabic={root.letters} />
+            </TabsTrigger>
+          )}
+          {pattern !== undefined && (
+            <TabsTrigger
+              value="pattern"
+              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+            >
+              <TabSegment label="Pattern" arabic={pattern.template} />
+            </TabsTrigger>
+          )}
+        </TabsList>
+        <TabsContent value={current}>{children}</TabsContent>
+      </Tabs>
+    </div>
   );
 }
