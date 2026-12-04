@@ -3,12 +3,10 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { DataVersionGate } from "@/components/data-version-gate";
 import { Frame } from "@/components/frame";
 import { DictionaryProvider } from "@/data/dictionary-provider";
+import { EntryRoute } from "@/routes/entry-route";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
-import { PatternScreen } from "@/routes/pattern";
-import { RootScreen } from "@/routes/root";
 import { SearchResultsScreen } from "@/routes/search-results";
-import { WordScreen } from "@/routes/word";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
@@ -25,9 +23,12 @@ export function AppRoutes(): React.JSX.Element {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/search" element={<SearchResultsScreen />} />
-      <Route path="/word/:lemmaId" element={<WordScreen />} />
-      <Route path="/root/:rootId" element={<RootScreen />} />
-      <Route path="/pattern/:patternId" element={<PatternScreen />} />
+      <Route path="/word/:lemmaId" element={<EntryRoute kind="word" />} />
+      <Route path="/root/:rootId" element={<EntryRoute kind="root" />} />
+      <Route
+        path="/pattern/:patternId"
+        element={<EntryRoute kind="pattern" />}
+      />
       <Route
         path="*"
         element={

@@ -128,7 +128,8 @@ export function EntryScreen({
   // the whole frame slides (a transition inside it never fires, as each route mounts its own frame).
   // the wordmark and bottom bar are named in the frame so they stay still.
   return (
-    <SlideTransition>
+    // keyed on the view, so changing view mounts a fresh frame and the slide has something to leave and something to enter
+    <SlideTransition key={entry.view}>
       <Frame>
         <ViewStrip
           data={data}
