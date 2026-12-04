@@ -12,6 +12,7 @@ import { Frame } from "./frame";
 import { LoadState } from "./load-state";
 import { PatternView } from "./pattern-view";
 import { RootView } from "./root-view";
+import { SlideTransition } from "./slide-transition";
 import { ViewStrip } from "./view-strip";
 import { WideTabs } from "./wide-tabs";
 import { WordView } from "./word-view";
@@ -124,16 +125,20 @@ export function EntryScreen({
       </Frame>
     );
   }
+  // the whole frame slides (a transition inside it never fires, as each route mounts its own frame).
+  // the wordmark and bottom bar are named in the frame so they stay still.
   return (
-    <Frame>
-      <ViewStrip
-        data={data}
-        current={entry.view}
-        strip={entry.strip}
-        searchText={searchText}
-      >
-        {viewFor(data, target, entry, searchText)}
-      </ViewStrip>
-    </Frame>
+    <SlideTransition>
+      <Frame>
+        <ViewStrip
+          data={data}
+          current={entry.view}
+          strip={entry.strip}
+          searchText={searchText}
+        >
+          {viewFor(data, target, entry, searchText)}
+        </ViewStrip>
+      </Frame>
+    </SlideTransition>
   );
 }

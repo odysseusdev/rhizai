@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import { useDirectedNavigate } from "@/state/use-directed-navigate";
+import {
+  type EntryView,
+  navigationDirection,
+} from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
 import { TabSegment } from "./tab-segment";
@@ -36,6 +41,7 @@ export function ViewStrip({
   children,
 }: ViewStripProps): React.JSX.Element {
   const navigate = useNavigate();
+  const directedNavigate = useDirectedNavigate();
   const lemma =
     strip.lemmaId === undefined ? undefined : data.lemmas[strip.lemmaId];
   const root =
@@ -48,13 +54,22 @@ export function ViewStrip({
    * @param value the segment chosen
    */
   function open(value: unknown): void {
-    if (value === "word" && strip.lemmaId !== undefined) {
-      navigate(wordPath(strip.lemmaId, searchText));
-    } else if (value === "root" && strip.rootId !== undefined) {
-      navigate(rootPath(strip.rootId, searchText, strip.lemmaId));
-    } else if (value === "pattern" && strip.patternId !== undefined) {
-      navigate(patternPath(strip.patternId, searchText, strip.lemmaId));
+    const target: EntryView | undefined =
+      value === "word" || value === "root" || value === "pattern"
+        ? value
+        : undefined;
+    if (target === undefined) {
+      return;
     }
+    directedNavigate(navigationDirection(current, target), () => {
+      if (target === "word" && strip.lemmaId !== undefined) {
+        navigate(wordPath(strip.lemmaId, searchText));
+      } else if (target === "root" && strip.rootId !== undefined) {
+        navigate(rootPath(strip.rootId, searchText, strip.lemmaId));
+      } else if (target === "pattern" && strip.patternId !== undefined) {
+        navigate(patternPath(strip.patternId, searchText, strip.lemmaId));
+      }
+    });
   }
 
   // one segment would only repeat the view under it, so the strip is left out
@@ -69,7 +84,8 @@ export function ViewStrip({
     <Tabs value={current} onValueChange={open} className="gap-0">
       <TabsList
         aria-label="Views of this entry"
-        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
+        // named so the strip stays put while the view under it slides
+        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto [view-transition-name:view-strip]"
       >
         {lemma !== undefined && (
           <TabsTrigger

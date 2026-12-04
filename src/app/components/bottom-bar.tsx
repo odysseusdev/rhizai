@@ -18,9 +18,9 @@ export function BottomBar(): React.JSX.Element {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 h-28 bg-linear-to-t from-background to-transparent"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-28 bg-linear-to-t from-background to-transparent [view-transition-name:bottom-fade]"
       />
-      <div className="fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center">
+      <div className="fixed inset-x-0 bottom-0 [view-transition-name:bottom-bar] flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center">
         <ReadingModeButton />
         <UrlSearchPill
           floating

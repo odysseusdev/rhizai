@@ -1,10 +1,13 @@
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { wordPath } from "@/routes/entry-paths";
+import { useDirectedNavigate } from "@/state/use-directed-navigate";
+import { navigationDirection } from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
 import { PatternView } from "./pattern-view";
 import { RootView } from "./root-view";
+import { SlideTransition } from "./slide-transition";
 import { TabSegment } from "./tab-segment";
 
 type WideTabsProps = {
@@ -32,6 +35,7 @@ export function WideTabs({
   searchText,
 }: WideTabsProps): React.JSX.Element | null {
   const navigate = useNavigate();
+  const directedNavigate = useDirectedNavigate();
   const root = tabs.rootId === undefined ? undefined : data.roots[tabs.rootId];
   const pattern =
     tabs.patternId === undefined ? undefined : data.patterns[tabs.patternId];
@@ -70,7 +74,9 @@ export function WideTabs({
       value={tabs.active}
       onValueChange={(value: unknown) => {
         if (value === "root" || value === "pattern") {
-          navigate(wordPath(lemmaId, searchText, value));
+          directedNavigate(navigationDirection(tabs.active, value), () =>
+            navigate(wordPath(lemmaId, searchText, value)),
+          );
         }
       }}
       className="gap-0"
@@ -96,30 +102,30 @@ export function WideTabs({
           </TabsTrigger>
         )}
       </TabsList>
-      <TabsContent value="root">
-        {tabs.rootId !== undefined && (
-          <RootView
-            embedded
-            keepTab
-            data={data}
-            rootId={tabs.rootId}
-            searchText={searchText}
-            currentLemmaId={lemmaId}
-          />
-        )}
-      </TabsContent>
-      <TabsContent value="pattern">
-        {tabs.patternId !== undefined && (
-          <PatternView
-            embedded
-            keepTab
-            data={data}
-            patternId={tabs.patternId}
-            searchText={searchText}
-            currentLemmaId={lemmaId}
-          />
-        )}
-      </TabsContent>
+      <SlideTransition key={tabs.active}>
+        <TabsContent value={tabs.active}>
+          {tabs.active === "root" && tabs.rootId !== undefined && (
+            <RootView
+              embedded
+              keepTab
+              data={data}
+              rootId={tabs.rootId}
+              searchText={searchText}
+              currentLemmaId={lemmaId}
+            />
+          )}
+          {tabs.active === "pattern" && tabs.patternId !== undefined && (
+            <PatternView
+              embedded
+              keepTab
+              data={data}
+              patternId={tabs.patternId}
+              searchText={searchText}
+              currentLemmaId={lemmaId}
+            />
+          )}
+        </TabsContent>
+      </SlideTransition>
     </Tabs>
   );
 }

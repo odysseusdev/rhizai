@@ -95,3 +95,63 @@
     scroll-behavior: auto;
   }
 }
+
+/* slides between views. react tags the elements with a class for the direction (see use-directed-navigate).
+   the leading side is the left, since the app chrome is ltr. */
+@keyframes slide-in-from-trailing {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-in-from-leading {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-out-to-leading {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-out-to-trailing {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* a navigation with no direction stays instant, so the browser's default crossfade of the page is switched off */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* the slide is clipped to the box of the element that slides, so on wide screens it stays inside its pane, behind the divider */
+::view-transition-group(.slide-in-forward),
+::view-transition-group(.slide-out-forward),
+::view-transition-group(.slide-in-back),
+::view-transition-group(.slide-out-back) {
+  overflow: clip;
+}
+
+::view-transition-new(.slide-in-forward) {
+  animation: 280ms ease-out both slide-in-from-trailing;
+}
+::view-transition-old(.slide-out-forward) {
+  animation: 280ms ease-out both slide-out-to-leading;
+}
+::view-transition-new(.slide-in-back) {
+  animation: 280ms ease-out both slide-in-from-leading;
+}
+::view-transition-old(.slide-out-back) {
+  animation: 280ms ease-out both slide-out-to-trailing;
+}
+
+/* reduced motion: no view transition animates at all */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
