@@ -130,6 +130,14 @@ the only additions are typescript, vitest and biome as dev dependencies, plus bu
 
 first change, nothing to migrate. refresh procedure is in decision 7. rollback is reverting the data commit, since the app and data are bundled at deploy time.
 
+## Spot-check result (task 12.4)
+
+jimmy checked 50 inferred roots, 10 from each of the five inference methods (seed 1, `bun pipeline/spot-check.ts`), by eye against each word's wiktionary page. result: 50 right, 0 wrong, 0 unsure. read it with its limits in mind:
+- it is a visual check by a beginner of arabic, using the page's root box, its conjugation header and category line, or the verb a noun comes from. it is not a linguist's review.
+- wiktionary is also the source the rules were built and scored on, so this is a consistency check, not an independent one. the sources in the next section are the independent route.
+- 50 words with none wrong only says the true error rate is probably under about 6% (the rule of three, 3 in 50). it does not confirm the 95% to 99% leave-one-out scores, and 10 per method is too few to say anything about one method alone.
+- the sample is random across each method's inferred lemmas, so it is not weighted towards common words.
+
 ## Cross-check sources (task 12.3)
 
 independent sources that could check inferred roots and pattern meanings. nothing here is used yet, jimmy decides first. licences come from search results and docs pages, not the repos, so each needs a look at the actual files before anything is built on it. the shipped data is cc by-sa 4.0.

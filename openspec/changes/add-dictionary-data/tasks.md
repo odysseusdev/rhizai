@@ -68,7 +68,7 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 - [x] 12.1 Run `fetch` and `build` on the real dump, confirm every enabled method clears its bar, the size is under budget, and a second run produces identical files. verify the printed scores and a clean `git status` after the second run.
 - [x] 12.2 Commit the generated data. verify `data/generated/` is reported as generated and the manifest holds `2026.10.30`.
 - [x] 12.3 Research independent sources that could cross-check inferred roots and pattern meanings (coverage, licence, whether usable for validation only or also for shipping). report findings and let Jimmy decide before any is used. verify the findings are written into design.md with sources linked.
-- [ ] 12.4 Spot-check: Jimmy reviews about 50 random inferred roots (a script prints a list) and we record the result. verify the count of wrong ones is written into design as the real-world check on the 95 to 97% figure.
+- [x] 12.4 Spot-check: Jimmy reviews about 50 random inferred roots (a script prints a list) and we record the result. verify the count of wrong ones is written into design as the real-world check on the 95 to 97% figure.
 - [x] 12.5 Run `openspec validate add-dictionary-data --strict`. verify it passes.
 
 ## Workflow follow-up
