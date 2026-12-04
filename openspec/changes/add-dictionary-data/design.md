@@ -59,6 +59,8 @@ order matters for output, so it is fixed: explicit, verb form rules, verbal noun
 
 weak-slot attestation is in the permitted list because it scored 95%. the non-past-vowel rule scored 84% overall and is not in the list. the clear-vowel subset (ū gives و, ī gives ي) was not scored on its own, so it is a candidate to try in tasks and enable only if it clears the bar.
 
+verb form rules, ported (task 6.2): the real dump scores 2126 of 2171 answered (97.9%) on the 6,715 lemmas with an explicit root, against the spike's 2156 of 2224 (96.9%). the rule reads the form tag on the canonical headword and the vocalised past tense, and gives no answer when a stem letter is alef or alef maqsura, or the stem is not three letters. most of the 45 misses are a final ي where wiktionary has و (`بَلِيَ`), which the weak-slot method in group 9 is meant to settle, so they are left for it. a few are wrong explicit roots in the dump (`جَذَرَ` listed as `ج د ر`).
+
 ### 4. data shape
 
 ```

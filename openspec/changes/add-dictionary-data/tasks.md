@@ -34,8 +34,8 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 6. Inference engine and accuracy check, with verb form rules
 
-- [ ] 6.1 Build the method registry, leave-one-out scoring harness and bar config, and make the build fail when an enabled method is under its bar. verify tests with a stub method above and below its bar.
-- [ ] 6.2 Implement the verb form rules for forms I to X as the first method, recording provenance. verify unit tests per form, and that scored on the real dump it lands near 2156 of 2224 (parity target, within a few points).
+- [x] 6.1 Build the method registry, leave-one-out scoring harness and bar config, and make the build fail when an enabled method is under its bar. verify tests with a stub method above and below its bar.
+- [x] 6.2 Implement the verb form rules for forms I to X as the first method, recording provenance. verify unit tests per form, and that scored on the real dump it lands near 2156 of 2224 (parity target, within a few points).
 
 ## 7. Verbal noun and participle inheritance
 
