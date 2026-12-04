@@ -29,9 +29,9 @@ each group is a slice that works and is testable on its own. start from `main` o
 
 ## 5. Whole-app checks and docs
 
-- [ ] 5.1 Run axe and the 320px check on the landing and search screens with a list, and on an entry with the copy button, in both themes. verify they pass in CI.
-- [ ] 5.2 Update `AGENTS.md` for the new pieces (the shortcut rule and the recent searches storage), and the handoff's "open / later" only if it lists any of these. verify `openspec validate add-learner-conveniences --strict` passes.
-- [ ] 5.3 Run lint, typecheck, unit tests, the app build and e2e, as CI does. verify all pass.
+- [x] 5.1 Run axe and the 320px check on the landing and search screens with a list, and on an entry with the copy button, in both themes. verify they pass in CI.
+- [x] 5.2 Update `AGENTS.md` for the new pieces (the shortcut rule and the recent searches storage), and the handoff's "open / later" only if it lists any of these. verify `openspec validate add-learner-conveniences --strict` passes.
+- [x] 5.3 Run lint, typecheck, unit tests, the app build and e2e, as CI does. verify all pass.
 
 ## Workflow follow-up
 

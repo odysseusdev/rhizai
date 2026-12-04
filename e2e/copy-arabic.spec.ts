@@ -16,7 +16,8 @@ async function openWord(page: Page): Promise<void> {
     .first()
     .click();
   await expect(page).toHaveURL(/\/word\/\d+/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // the results screen has a level-one heading too, so wait for the one that has focus: the opened entry's
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 }
 
 /**
@@ -82,4 +83,28 @@ test("the button is a 44px target and passes axe, with and without a message", a
   await expectNoAxeViolations(page);
   await button.click();
   await expectNoAxeViolations(page);
+});
+
+test("an entry with the copy button passes axe and fits 320px wide, in both themes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await openWord(page);
+    await expectNoAxeViolations(page);
+    // the failure message is the longest, so it is the one most likely to push the page sideways
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+    });
+    await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
+    await expect(page.getByText("Couldn't copy.")).toBeVisible();
+    await expectNoAxeViolations(page);
+    const overflow: boolean = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    );
+    expect(overflow, theme).toBe(false);
+  }
 });
