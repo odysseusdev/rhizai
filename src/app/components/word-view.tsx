@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { patternPath, rootPath } from "@/routes/entry-paths";
 import type { DictionaryData } from "../../lib/schema";
+import { splitGlosses } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { FormulaLine } from "./formula-line";
@@ -38,22 +39,35 @@ export function WordView({
   const pattern =
     lemma.patternId === undefined ? undefined : data.patterns[lemma.patternId];
 
+  // the meaning goes in the pill. notes like "verbal noun of ..." sit under it, so they do not bury the meaning
+  const { meanings, notes } = splitGlosses(lemma.glosses);
+  const shownMeanings: string[] = meanings.length > 0 ? meanings : notes;
+  const shownNotes: string[] = meanings.length > 0 ? notes : [];
+
   return (
-    <article className="flex flex-col gap-4 pb-4">
+    <article className="flex flex-col gap-6 pb-4">
       <title>{`${lemma.headword} · rhizai`}</title>
       <EntryHeader
         label={partOfSpeechName(lemma.partOfSpeech)}
         arabic={lemma.headword}
         transliteration={lemma.transliteration}
-        pill={lemma.glosses.length > 0 ? lemma.glosses.join(", ") : undefined}
-      />
+        pill={shownMeanings.length > 0 ? shownMeanings.join(", ") : undefined}
+      >
+        {shownNotes.length > 0 && (
+          <ul className="mt-3 flex flex-col gap-1 text-center text-sm text-muted-foreground">
+            {shownNotes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
+      </EntryHeader>
       {root?.gloss !== undefined && pattern !== undefined && (
         <FormulaLine
           rootLetters={root.letters}
           rootGloss={root.gloss}
           patternTemplate={pattern.template}
           patternMeaning={pattern.meaning}
-          meaning={lemma.glosses[0] ?? lemma.headword}
+          meaning={meanings[0] ?? lemma.glosses[0] ?? lemma.headword}
         />
       )}
       <SearchedFormCallout

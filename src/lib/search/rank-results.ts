@@ -18,6 +18,8 @@ export type RankedWord = {
   rank: number;
   /** how long the word's own spelling is, so shorter words come first */
   length: number;
+  /** whether the query is exactly this word: its spelling or an inflected form, or its whole meaning or transliteration */
+  isExact?: boolean;
 };
 
 /**

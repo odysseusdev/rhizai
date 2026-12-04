@@ -58,7 +58,7 @@ For a query in Latin letters the app SHALL match the English glosses and the tra
 
 ### Requirement: Grouped results
 
-Results SHALL be grouped as words, roots and patterns, each group with its own heading and count, and a line above them SHALL give the total and the query. A root SHALL match on its letters for an Arabic query. A pattern SHALL match on its template, and when no pattern matches directly the patterns group SHALL show the patterns of the matched words, labelled as coming from these results.
+Results SHALL be grouped as words, roots and patterns, each group with its own heading and count, and the total and the query SHALL be announced to assistive technology without taking space on screen. A root SHALL match on its letters for an Arabic query. A pattern SHALL match on its template, and when no pattern matches directly the patterns group SHALL show the patterns of the matched words, labelled as coming from these results.
 
 #### Scenario: all three groups
 - **WHEN** a query matches words, a root and patterns
@@ -151,3 +151,21 @@ On wide screens the results screen SHALL give the three groups the full width as
 #### Scenario: page title
 - **WHEN** results are shown for a query
 - **THEN** the page title names the query
+
+### Requirement: Word rows show the meaning that matched
+For an English search, a word's row SHALL show the first meaning that holds every word typed, so the reader can see why the word matched. When no single meaning fits, or the search is Arabic, the row SHALL show the word's first plain meaning. A note that only points at another word or form, such as "verbal noun of ...", is not a plain meaning and SHALL NOT be shown in a row unless the word has nothing else.
+
+#### Scenario: a later meaning matched
+- **WHEN** a user searches `book` and a word's first meaning is "verbal noun of ..." with "book" as a later meaning
+- **THEN** its row shows "book"
+
+### Requirement: Enter opens an exact match
+Pressing Enter in the search box SHALL open the best word that is exactly what was typed: its spelling, an inflected form, or its whole meaning or transliteration. When there is no exact word, Enter SHALL leave the results as they are.
+
+#### Scenario: an exact word
+- **WHEN** a user types `writer` and presses Enter
+- **THEN** the word for "writer" opens
+
+#### Scenario: only the start of a word
+- **WHEN** a user types `writ` and presses Enter
+- **THEN** the results stay on screen

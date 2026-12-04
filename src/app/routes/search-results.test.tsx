@@ -10,6 +10,7 @@ import {
   expect,
   test,
 } from "vitest";
+import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
@@ -118,6 +119,46 @@ describe("fetching and history", () => {
     await user.click(screen.getByRole("button", { name: "go back" }));
     expect(await screen.findByText(/3 results for/)).toBeInTheDocument();
     expect(searchBox()).toHaveValue("كتب");
+  });
+});
+
+describe("row meanings", () => {
+  test("an arabic search shows the plain meaning, not a verbal noun note", async () => {
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 3
+            ? { ...lemma, glosses: ["verbal noun of كَتَبَ (kataba)", "book"] }
+            : lemma,
+        ),
+      ),
+    );
+    renderAt(`/search?q=${encodeURIComponent("كتاب")}`);
+    expect(
+      await screen.findByRole("link", { name: /book/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/verbal noun of/)).toBeNull();
+  });
+});
+
+describe("pressing Enter", () => {
+  test("opens the word when what was typed is exactly one", async () => {
+    const user = renderAt("/search?q=writer");
+    await screen.findByText(/results? for/);
+    await user.click(searchBox());
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "كَاتِب" }),
+    ).toBeInTheDocument();
+  });
+
+  test("does nothing when only the beginning of a word was typed", async () => {
+    const user = renderAt("/search?q=writ");
+    await screen.findByText(/results? for/);
+    await user.click(searchBox());
+    await user.keyboard("{Enter}");
+    expect(screen.getByText(/results? for/)).toBeInTheDocument();
   });
 });
 

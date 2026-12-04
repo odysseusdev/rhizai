@@ -79,3 +79,10 @@ At the end of the word view the app SHALL show a source line crediting Wiktionar
 #### Scenario: no page title
 - **WHEN** a word has no page title
 - **THEN** the source line shows the credit and licence without a link
+
+### Requirement: Meanings are kept apart from notes
+The word view SHALL show a word's plain meanings in the meaning pill, and any notes that only point at another word or form, such as "verbal noun of ...", SHALL be listed under it in smaller, muted text. When a word has only notes, they SHALL be shown in the pill.
+
+#### Scenario: a word with a meaning and notes
+- **WHEN** a word has the glosses "verbal noun of ..." and "book"
+- **THEN** the pill says "book" and the note is listed under it

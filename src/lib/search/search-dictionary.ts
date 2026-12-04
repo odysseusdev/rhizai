@@ -41,6 +41,8 @@ export type SearchResults = {
   patternTotal: number;
   /** whether the patterns came from the query itself or from the words that matched */
   patternsFrom: "query" | "words";
+  /** the best word that is exactly what was typed, if any, so Enter can open it */
+  exactLemmaId?: number;
   /** true when a very short query hit the read limit, so the totals are at least these numbers */
   totalsAreLowerBounds: boolean;
 };
@@ -178,6 +180,7 @@ function matchArabicWords(
         lemmaId,
         rank,
         length: headwordKey.length,
+        isExact: rank <= MATCH_RANK.exactForm,
       };
       if (!isOwnSpelling) {
         match.matchedForm = { form: formKey };
@@ -315,8 +318,13 @@ function matchEnglish(
     index.lemmaTokens,
     queryTokens,
   )) {
-    const glosses: string[] = data.lemmas[lemmaId]?.glosses ?? [];
+    const lemma = data.lemmas[lemmaId];
+    const glosses: string[] = lemma?.glosses ?? [];
+    const wholeQuery: string = queryTokens.join(" ");
     words.push({
+      isExact:
+        glosses.some((gloss) => latinTokens(gloss).join(" ") === wholeQuery) ||
+        latinTokens(lemma?.transliteration ?? "").join(" ") === wholeQuery,
       lemmaId,
       // a closer word match first, then how good the best matching gloss is
       rank: closeness * GLOSS_RANK_SPAN + bestGlossRank(glosses, queryTokens),
@@ -430,8 +438,12 @@ export function searchDictionary(
     patterns = fromWords.slice(0, SEARCH_LIMITS.patterns);
   }
 
+  const exactWord: RankedWord | undefined = rankedWords.find(
+    (word) => word.isExact === true,
+  );
   return {
     query,
+    ...(exactWord === undefined ? {} : { exactLemmaId: exactWord.lemmaId }),
     words,
     wordTotal: rankedWords.length,
     roots: rootIds.slice(0, SEARCH_LIMITS.roots).map((rootId) => ({ rootId })),

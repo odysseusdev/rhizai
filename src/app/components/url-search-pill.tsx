@@ -1,7 +1,12 @@
 import { type ComponentProps, useEffect, useState } from "react";
-import { useLocation } from "react-router";
-import { useRequestDictionary } from "@/data/dictionary-provider";
+import { useLocation, useNavigate } from "react-router";
+import {
+  useRequestDictionary,
+  useRequiredDictionary,
+} from "@/data/dictionary-provider";
+import { wordPath } from "@/routes/entry-paths";
 import { useSearchText, wantsSearchFocus } from "@/state/use-search-text";
+import { searchDictionary } from "../../lib/search/search-dictionary";
 import { SearchPill } from "./search-pill";
 
 type UrlSearchPillProps = Omit<
@@ -19,6 +24,8 @@ type UrlSearchPillProps = Omit<
 export function UrlSearchPill(props: UrlSearchPillProps): React.JSX.Element {
   const { text, setText } = useSearchText();
   const requestDictionary = useRequestDictionary();
+  const dictionary = useRequiredDictionary();
+  const navigate = useNavigate();
   const { state } = useLocation();
   const [draft, setDraft] = useState<string>(text);
 
@@ -32,6 +39,26 @@ export function UrlSearchPill(props: UrlSearchPillProps): React.JSX.Element {
       value={draft}
       focusOnMount={wantsSearchFocus(state)}
       onFocus={requestDictionary}
+      onKeyDown={(event) => {
+        // Enter opens the word when what was typed is exactly one. with no exact word it does nothing, and the results stay.
+        if (
+          event.key !== "Enter" ||
+          event.nativeEvent.isComposing ||
+          dictionary.status !== "ready" ||
+          draft.trim() === ""
+        ) {
+          return;
+        }
+        const exactLemmaId: number | undefined = searchDictionary(
+          dictionary.data,
+          dictionary.index,
+          draft,
+        ).exactLemmaId;
+        if (exactLemmaId !== undefined) {
+          event.currentTarget.blur();
+          navigate(wordPath(exactLemmaId, draft.trim()));
+        }
+      }}
       onValueChange={(next) => {
         setDraft(next);
         requestDictionary();

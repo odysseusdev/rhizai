@@ -5,6 +5,7 @@ import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
 import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import type { Lemma, Pattern, Root } from "../../lib/schema";
+import { glossForQuery } from "../../lib/search/gloss-for-query";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
 import { partOfSpeechName } from "./part-of-speech";
@@ -90,7 +91,7 @@ type WordResultRowProps = {
 };
 
 /**
- * a row for a word: its first meaning, its transliteration and part of speech (or the form searched), and its arabic.
+ * a row for a word: the meaning that matched the search (or its first), its transliteration and part of speech (or the form searched), and its arabic.
  * @param props the row props
  * @param props.lemma the word
  * @param props.lemmaId the word's id
@@ -108,7 +109,7 @@ export function WordResultRow({
   return (
     <ResultRow
       to={wordPath(lemmaId, searchText)}
-      title={lemma.glosses[0] ?? lemma.headword}
+      title={glossForQuery(lemma.glosses, searchText) ?? lemma.headword}
       subtitle={[
         showsTransliteration(mode) ? lemma.transliteration : undefined,
         formLabel ?? partOfSpeechName(lemma.partOfSpeech),

@@ -116,8 +116,9 @@ export function ResultsView({
   const countText: string = `${total}${results.totalsAreLowerBounds ? "+" : ""} ${total === 1 && !results.totalsAreLowerBounds ? "result" : "results"} for`;
 
   return (
-    <div className="flex flex-col gap-6 px-4 pb-4 md:px-12">
-      <p role="status" className="pt-6 text-base text-muted-foreground">
+    <div className="flex flex-col gap-6 px-4 pt-6 pb-4 md:px-12">
+      {/* announced to screen readers but not shown, so the results keep the screen */}
+      <p role="status" className="sr-only">
         {countText} <QueryText query={results.query} />
       </p>
       <div className="flex flex-col gap-6 md:grid md:grid-cols-3 md:items-start md:gap-6">

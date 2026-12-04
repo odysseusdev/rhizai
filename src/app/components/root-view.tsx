@@ -5,6 +5,7 @@ import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import type { DictionaryData } from "../../lib/schema";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
+import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { ResultRow } from "./result-row";
@@ -57,7 +58,7 @@ export function RootView({
   const hasMore: boolean = root.memberIds.length > ROOT_WORDS_SHOWN;
 
   return (
-    <article className="flex flex-col gap-4 pb-4">
+    <article className="flex flex-col gap-6 pb-4">
       {!embedded && <title>{`${root.letters} · rhizai`}</title>}
       <EntryHeader
         label="Root"
@@ -100,7 +101,7 @@ export function RootView({
               <ResultRow
                 key={lemmaId}
                 to={wordPath(lemmaId, searchText, keepTab ? "root" : undefined)}
-                title={lemma.glosses[0] ?? lemma.headword}
+                title={plainGloss(lemma.glosses) ?? lemma.headword}
                 subtitle={[
                   showsTransliteration(mode)
                     ? lemma.transliteration

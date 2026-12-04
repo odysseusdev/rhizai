@@ -70,6 +70,24 @@ describe("word header", () => {
     expect(await screen.findByText("writer, author")).toBeInTheDocument();
   });
 
+  test("keeps the meaning in the pill and puts notes like verbal noun of under it", async () => {
+    const note: string = "verbal noun of كَتَبَ (kataba) (form I)";
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 3 ? { ...lemma, glosses: [note, "book"] } : lemma,
+        ),
+      ),
+    );
+    renderAt("/word/3");
+    const pane = await entryPane();
+    expect(within(pane).getByText("book")).toBeInTheDocument();
+    const notes = within(pane).getByRole("list");
+    expect(notes).toHaveTextContent(note);
+    expect(notes).not.toHaveTextContent("book");
+  });
+
   test("leaves out the transliteration line when there is none", async () => {
     dictionaryServer.use(
       fileHandler(

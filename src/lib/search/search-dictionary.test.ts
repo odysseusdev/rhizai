@@ -101,6 +101,24 @@ describe("english matching", () => {
   });
 });
 
+describe("exact match", () => {
+  it("is set when the query is a word's spelling or an inflected form", () => {
+    expect(search("كاتب").exactLemmaId).toBeDefined();
+    expect(search("كاتبون").exactLemmaId).toBe(search("كاتب").exactLemmaId);
+  });
+
+  it("is set when the query is a whole meaning or transliteration", () => {
+    expect(search("writer").exactLemmaId).toBe(search("katib").exactLemmaId);
+    expect(search("to write").exactLemmaId).toBeDefined();
+  });
+
+  it("is not set for a beginning of a word, or no match", () => {
+    expect(search("writ").exactLemmaId).toBeUndefined();
+    expect(search("كات").exactLemmaId).toBeUndefined();
+    expect(search("zzz").exactLemmaId).toBeUndefined();
+  });
+});
+
 describe("grouping", () => {
   it("finds a root by its letters", () => {
     expect(search("كتب").roots).toEqual([{ rootId: 0 }]);

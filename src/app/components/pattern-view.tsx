@@ -2,6 +2,7 @@ import { wordPath } from "@/routes/entry-paths";
 import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import type { DictionaryData } from "../../lib/schema";
+import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { ResultRow } from "./result-row";
@@ -45,7 +46,7 @@ export function PatternView({
     return null;
   }
   return (
-    <article className="flex flex-col gap-4 pb-4">
+    <article className="flex flex-col gap-6 pb-4">
       {!embedded && <title>{`${pattern.template} · rhizai`}</title>}
       <EntryHeader
         label="Pattern"
@@ -77,7 +78,7 @@ export function PatternView({
                   searchText,
                   keepTab ? "pattern" : undefined,
                 )}
-                title={lemma.glosses[0] ?? lemma.headword}
+                title={plainGloss(lemma.glosses) ?? lemma.headword}
                 subtitle={[
                   showsTransliteration(mode)
                     ? lemma.transliteration
