@@ -63,6 +63,7 @@ words, roots and forms come from wiktionary contributors, through the kaikki.org
 
 - [roadmap](docs/roadmap.md): what's planned next, which becomes openspec changes as each item is picked up.
 - [deployment](docs/deployment.md): vercel settings, the domain and how a release goes out.
+- [releasing](docs/releasing.md): how a release is made.
 - [data refresh](docs/data-refresh.md): rebuilding the dictionary from a new dump.
 - [openspec/](openspec): the specs and the record of each change.
 
