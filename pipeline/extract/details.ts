@@ -1,12 +1,10 @@
 import { normalise } from "../../src/lib/arabic/normalise";
+import type { LabelledForm } from "../../src/lib/schema";
 import { MAX_GLOSSES } from "./lemmas";
 import type { SourceEntry } from "./source-entry";
 
 /** the most extra meanings kept past the first three, so one very long entry cannot bloat the file */
 export const MAX_MORE_MEANINGS: number = 10;
-
-/** a form of a word with its plain label, for example `["كُتُب", "plural"]` */
-export type LabelledForm = [form: string, label: string];
 
 /** the extra detail a word can have, which the app shows in the rows on the word view */
 export type LemmaDetails = {

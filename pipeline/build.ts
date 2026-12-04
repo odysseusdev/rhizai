@@ -5,6 +5,7 @@ import { buildManifest, resolveDataVersion } from "./emit/manifest";
 import { assertWithinBudget } from "./emit/size-budget";
 import { formatSummary } from "./emit/summary";
 import { renderDataset, writeFiles } from "./emit/write-data";
+import { extractDetails, type LemmaDetails } from "./extract/details";
 import { buildFormsIndex } from "./extract/forms";
 import { extractLemmasFromDump } from "./extract/lemmas";
 import { inferRoots } from "./infer/run-inference";
@@ -58,10 +59,14 @@ export async function buildDataset(
   const rooted = buildRootEntries(inferred.lemmas, rootGlosses);
   const patterned = assignPatterns(rooted.lemmas, curatedPatterns);
   const forms = buildFormsIndex(patterned.lemmas);
+  const details: LemmaDetails[] = patterned.lemmas.map((lemma) =>
+    extractDetails(lemma.entry, lemma.headword),
+  );
 
   const files: Record<string, string> = renderDataset({
     lemmas: patterned.lemmas,
     forms,
+    details,
     roots: rooted.roots,
     patterns: patterned.patterns,
     manifest: buildManifest(options.dataVersion),
@@ -77,6 +82,18 @@ export async function buildDataset(
       rootCount: rooted.roots.length,
       patternCount: patterned.patterns.length,
       formKeyCount: Object.keys(forms.index).length,
+      details: {
+        moreMeanings: details.filter((entry) => entry.moreMeanings.length > 0)
+          .length,
+        etymology: details.filter((entry) => entry.etymology !== undefined)
+          .length,
+        forms: details.filter((entry) => entry.forms.length > 0).length,
+        verbsWithoutForms: patterned.lemmas.filter(
+          (lemma, lemmaId) =>
+            lemma.partOfSpeech === "verb" &&
+            details[lemmaId]?.forms.length === 0,
+        ).length,
+      },
       scores: inferred.scores,
       patternScores: inferred.patternScores,
       unusedGlossRoots: [...rootGlosses.keys()].filter(

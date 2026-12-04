@@ -1,5 +1,19 @@
 /** bump whenever the shape of the generated data changes. the pipeline writes it to the manifest and the app refuses data it does not understand. */
-export const SCHEMA_VERSION: number = 1;
+export const SCHEMA_VERSION: number = 2;
+
+/** which detail files hold something for a lemma, as bits of `Lemma.detailFlags`. the app shows a row for each flag set. */
+export const DETAIL_FLAGS = {
+  moreMeanings: 1,
+  etymology: 2,
+  forms: 4,
+} as const;
+
+/** the detail files and their names. each loads when its row is opened, so none is part of the search dataset. */
+export const DETAIL_FILES = {
+  moreMeanings: "more-meanings.json",
+  etymology: "etymology.json",
+  forms: "word-forms.json",
+} as const;
 
 /** where a root came from: wiktionary, or the name of the inference method */
 export type RootSource = "explicit" | (string & {});
@@ -16,7 +30,21 @@ export type Lemma = {
   patternId?: number;
   /** wiktionary page title, for source links */
   pageTitle?: string;
+  /** which detail files hold something for this word (see `DETAIL_FLAGS`). left out when there is nothing. */
+  detailFlags?: number;
 };
+
+/** a form of a word with its plain label, for example `["كُتُب", "plural"]` */
+export type LabelledForm = [form: string, label: string];
+
+/** more-meanings.json: lemma id (as a string key) to the meanings past the first three */
+export type MoreMeaningsFile = Record<string, string[]>;
+
+/** etymology.json: lemma id to the etymology text */
+export type EtymologyFile = Record<string, string>;
+
+/** word-forms.json: lemma id to the word's forms with vowels and labels */
+export type WordFormsFile = Record<string, LabelledForm[]>;
 
 /**
  * forms.json: normalised form to its candidate lemmas.

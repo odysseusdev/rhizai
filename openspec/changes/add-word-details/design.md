@@ -16,10 +16,10 @@ see proposal.md for why and what. this is how.
 | extra meanings | 3,049 of 28,507 lemmas have more than three glosses | 86 KB |
 | etymology | text on 14,604 of those lemmas (about 90% of all Arabic entries) | 480 KB |
 | every vowelled form | 128 MB raw, 3.6 MB brotli | too big on its own |
-| forms, one per label, verbs as principal parts | 25,595 lemmas, 3.6 MB raw | 421 KB |
+| forms, one per label, verbs as principal parts | 25,595 lemmas, 3.6 MB raw | 421 KB (first estimate, see below) |
 | dialects | about 300 dialect-tagged senses in total | dropped (see decisions) |
 
-the forms step by step, since the first numbers were far over: every vowelled form is 3.6 MB. dropping case and definiteness variants still left 1.9 MB, because case endings change the vowelled spelling (كِتَابٌ, كِتَابًا, كِتَابٍ), so the duplicates were not duplicates. keeping a noun or adjective's forms to one per label, and a verb's to its principal parts, gives 421 KB. the cost is that case endings and the full conjugation table are not shown.
+the forms step by step, since the first numbers were far over: every vowelled form is 3.6 MB. dropping case and definiteness variants still left 1.9 MB, because case endings change the vowelled spelling (كِتَابٌ, كِتَابًا, كِتَابٍ), so the duplicates were not duplicates. keeping a noun or adjective's forms to one per label, and a verb's to its principal parts, gave an estimate of 421 KB. the real build is smaller still (194 KB), because the dump lists the plain plural and feminine forms as their own short rows, and the rule keeps only rows whose tags are all citation tags. the cost is that case endings and the full conjugation table are not shown.
 
 ## Goals / Non-Goals
 
@@ -93,6 +93,13 @@ in AGENTS.md's voice (sentence case, plain, friendly, Australian). these are new
 | loading a row | "Loading…" with a skeleton |
 | row load error | "This didn't load. Check your connection and try again." and a "Try again" button |
 | searched form marker | "You searched this" |
+
+## Measured on the real build (task 1.3)
+
+- `lemmas.json` 0.90 MB (was 0.87), forms 1.20, roots 0.04, patterns and labels under 0.01: the search files come to 2.14 MB against the 3 MB budget. the flag cost about 30 KB.
+- detail files: `more-meanings.json` 0.09 MB (3,050 words), `etymology.json` 0.48 MB (15,296 words), `word-forms.json` 0.19 MB (17,657 words), each under its 0.60 MB limit.
+- 234 of 7,514 verbs end up with no forms, and about half of nouns and adjectives have none (the dump only lists a plain plural or feminine for some). both are logged in the build summary.
+- two builds in a row gave byte-identical files. `forms.json`, `roots.json`, `patterns.json` and `labels.json` are unchanged by this change, apart from the manifest's schema version (now 2) and pipeline version (now 1.1.0).
 
 ## Testing
 

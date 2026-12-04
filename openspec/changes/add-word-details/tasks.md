@@ -5,8 +5,8 @@ branch `feat/add-word-details`, cut from `feat/add-word-lookup` (not yet merged)
 ## 1. Data
 
 - [x] 1.1 Extend the pipeline: add `etymologyText` to `SourceEntry`, and add `pipeline/extract/details.ts` for extra meanings, etymology and the trimmed forms (design decision 4), with the tag rules and the meanings cap set from the real data. verify unit tests on the fixture dump for each case in the design's testing list, and that real verbs and nouns come out with forms.
-- [ ] 1.2 Emit the three files and the lemma flag: `SCHEMA_VERSION` to 2, `detailFlags` and its constants in `src/lib/schema.ts`, the writers (one key per line, numeric order), the manifest, and the split size budget (3 MB for the search files, 600 KB per detail file). verify tests for the writers, both budget limits passing and failing, and a rerun giving identical bytes.
-- [ ] 1.3 Regenerate `data/generated/` from the real dump and record the sizes in design.md, including how much `lemmas.json` grew. verify `bun run build` passes with the budgets, the other files differ only as the schema bump requires, and the build summary lists how many words have each kind of detail and how many verbs ended up with no forms. update `docs/data-refresh.md` for the new files and limits.
+- [x] 1.2 Emit the three files and the lemma flag: `SCHEMA_VERSION` to 2, `detailFlags` and its constants in `src/lib/schema.ts`, the writers (one key per line, numeric order), the manifest, and the split size budget (3 MB for the search files, 600 KB per detail file). verify tests for the writers, both budget limits passing and failing, and a rerun giving identical bytes.
+- [x] 1.3 Regenerate `data/generated/` from the real dump and record the sizes in design.md, including how much `lemmas.json` grew. verify `bun run build` passes with the budgets, the other files differ only as the schema bump requires, and the build summary lists how many words have each kind of detail and how many verbs ended up with no forms. update `docs/data-refresh.md` for the new files and limits.
 
 ## 2. App data
 

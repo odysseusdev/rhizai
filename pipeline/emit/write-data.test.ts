@@ -6,7 +6,13 @@ import { normalise } from "../../src/lib/arabic/normalise";
 import type { FormsIndex, Lemma } from "../../src/lib/schema";
 import { buildFormsIndex } from "../extract/forms";
 import { type ExtractedLemma, extractLemmasFromDump } from "../extract/lemmas";
-import { renderLemmaAndFormFiles, writeFiles } from "./write-data";
+import {
+  detailFlagsOf,
+  renderDetailFiles,
+  renderLemmaAndFormFiles,
+  toLemma,
+  writeFiles,
+} from "./write-data";
 
 const FIXTURE_PATH: string = join(
   import.meta.dirname,
@@ -82,5 +88,55 @@ describe("lemma and forms files", () => {
     expect(lemmas.every((lemma) => typeof lemma.pageTitle === "string")).toBe(
       true,
     );
+  });
+});
+
+describe("detail flags and files", () => {
+  const NONE = { moreMeanings: [], forms: [] };
+
+  it("sets a bit for each kind of detail", () => {
+    expect(detailFlagsOf(NONE)).toBe(0);
+    expect(detailFlagsOf({ ...NONE, moreMeanings: ["x"] })).toBe(1);
+    expect(detailFlagsOf({ ...NONE, etymology: "e" })).toBe(2);
+    expect(detailFlagsOf({ ...NONE, forms: [["كُتُب", "plural"]] })).toBe(4);
+    expect(
+      detailFlagsOf({
+        moreMeanings: ["x"],
+        etymology: "e",
+        forms: [["كُتُب", "plural"]],
+      }),
+    ).toBe(7);
+  });
+
+  it("leaves the flag off a lemma with no details", async () => {
+    const lemmas = await extractLemmasFromDump(FIXTURE_PATH);
+    const lemma = lemmas[0] as ExtractedLemma;
+    expect(toLemma(lemma, NONE)).not.toHaveProperty("detailFlags");
+    expect(toLemma(lemma, { ...NONE, etymology: "e" }).detailFlags).toBe(2);
+  });
+
+  it("writes only the words that have something, keyed by lemma id in numeric order", () => {
+    const files = renderDetailFiles([
+      NONE,
+      { ...NONE, etymology: "from x" },
+      NONE,
+      { moreMeanings: ["a"], etymology: "from y", forms: [["كُتُب", "plural"]] },
+    ]);
+    expect(JSON.parse(files["etymology.json"] ?? "{}")).toEqual({
+      "1": "from x",
+      "3": "from y",
+    });
+    expect(
+      Object.keys(JSON.parse(files["more-meanings.json"] ?? "{}")),
+    ).toEqual(["3"]);
+    expect(JSON.parse(files["word-forms.json"] ?? "{}")).toEqual({
+      "3": [["كُتُب", "plural"]],
+    });
+    // one key per line, so a refresh reads as a diff
+    expect((files["etymology.json"] ?? "").split("\n")).toHaveLength(5);
+  });
+
+  it("writes an empty object when no word has the detail", () => {
+    expect(renderDetailFiles([NONE])["etymology.json"]).toBe("{}\n");
   });
 });
