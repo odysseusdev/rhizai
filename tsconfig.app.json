@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "types": ["vite/client", "@testing-library/jest-dom"],
+    "paths": { "@/*": ["./src/app/*"] }
+  },
+  "include": ["src/app", "src/lib", "data/generated/manifest.json"]
+}

@@ -4,11 +4,11 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 
 ## stack
 - typescript (strict) on bun. biome for lint and format. vitest for tests.
-- right now: a build-time data pipeline plus shared pure code. the app (vite, react, tailwind) arrives later in the `add-app-shell` change.
-- no runtime dependencies. adding any package needs a check with Jimmy first.
+- a build-time data pipeline, shared pure code, and the app (vite, react, tailwind, shadcn on base ui, react-router, lucide icons).
+- runtime dependencies are only what the app needs in the browser. adding any package needs a check with Jimmy first.
 
 ## commands
-- dev: `TODO` (no app yet)
+- dev: `bun run dev` (app build: `bun run build:app`, preview it: `bun run preview`)
 - build: `bun run build` (data from a fetched dump, see `docs/data-refresh.md`), fetch the dump first with `bun run fetch`
 - lint: `bun run lint` (format and autofix: `bun run format`)
 - typecheck: `bun run typecheck`
@@ -17,6 +17,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 
 ## structure
 - `src/lib/` shared pure code, imported by both the pipeline and the app (normalisation, schema types). nothing in here touches node or the dom.
+- `src/app/` the react app (entry, routes, components, `components/ui/` shadcn output, state, styles). the only place that touches the dom. may import from `src/lib/`, never the other way round.
 - `pipeline/` build-time code, never shipped to the browser. `fetch`, `build`, `stream`, plus `extract/`, `infer/`, `patterns/`, `emit/`.
 - `data/curated/` hand-written inputs. `data/generated/` committed pipeline output, never edit by hand.
 - `.cache/` the wiktionary dump, gitignored, never committed.
@@ -30,11 +31,12 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - file names: kebab-case everywhere.
 - names: full and descriptive, in code and in generated data keys. no single-letter names and no shortening for the sake of it. only widely known abbreviations like `id`, `url`, `api`.
 - types: declare with `type`, not `interface` (biome enforces this).
-- exports: named by default. no re-export `index.ts` files. export only what's used elsewhere.
-- comments: full JSDoc on every function, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
-- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks and use `satisfies` instead of casting. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
+- exports: named by default. default exports only where a tool requires them (e.g. vite config). no re-export `index.ts` files. export only what's used elsewhere.
+- comments: full JSDoc on every function and class, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
+- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
+- zod is not installed yet. adding it is a runtime dependency, so it needs a check with Jimmy first. until then, outside data is narrowed by hand in the validators.
 - named functions use the `function` keyword. arrow functions are fine as callbacks.
-- `const` unless reassignment is genuinely needed. prefer immutable updates over mutation.
+- `const` unless reassignment is genuinely needed. prefer immutable updates (`[...items, item]`, `{ ...object, key: value }`) over mutation.
 - es modules only, `async`/`await` over promise chains.
 - errors: never swallow them. handle them, or rethrow with useful context. the pipeline fails loudly with a clear message and writes no partial output.
 - determinism: pipeline output must be byte-identical on a rerun. stable sorts, sorted keys, no timestamps.
@@ -49,5 +51,14 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 ## ux (for the app, once it exists)
 - accessibility: WCAG 2.2 AA minimum. touch targets at least 24px, ideally 44px.
 - every async view has loading and error states. every list or collection has an empty state.
+- field errors show inline next to the field (wired with `aria-describedby`), on blur or submit, and keep the input. action results show as a toast announced to screen readers. prefer undo over a confirm dialog for destructive actions. a failed section shows an inline error with retry.
 - messages say what happened and what to do next. never show raw errors or stack traces.
-- responsive: mobile-first, no sideways scroll at 320px wide.
+- responsive: mobile-first, design system breakpoints and tokens only, no sideways scroll at 320px wide, container queries for components that sit in slots of different widths.
+
+## react (for the app, once it exists)
+- function components. props as `type XProps` extending `ComponentProps<>` (or the base component's props), destructured, `...props` passed last.
+- state, first that fits: server data stays on the server, never copied into a global store → shareable ui state in the url → `useState`/`useReducer` → context for small cross-tree things → a store only for real global client state.
+- components only use semantic tokens, never raw values or primitives.
+- tests: Testing Library, query by role first.
+- no memoising until measured. lazy-load heavy client pieces.
+- package-backed choices were decided in the `add-app-shell` change (design decision 11): icons are `lucide-react`. no forms package until a real form exists. data fetching will be TanStack Query, network mocks MSW and fetched-data validation zod, each installed in `add-word-lookup` after a fresh check. stories are deferred to `add-word-lookup`.
