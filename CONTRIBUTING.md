@@ -11,7 +11,7 @@ new behaviour is written up first as an openspec change in [openspec/changes](op
 - never commit straight to `main`. work on a branch and open a pull request.
 - branches are `<type>/<short-kebab-description>`, two to five words, verb first, like `feat/add-dictionary-data`.
 - commits use conventional commits with a scope, like `feat(data): ...` or `fix(search): ...`.
-- pull request titles follow the same format, because releases are generated from them once release automation is set up.
+- pull request titles follow the same format. pull requests are squash merged, so the title becomes the commit on `main`, and [release please](docs/releasing.md) builds the next release from those commits.
 
 ## before you open a pull request
 
