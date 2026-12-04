@@ -53,8 +53,8 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 10. Patterns and examples
 
-- [ ] 10.1 Add `data/curated/patterns.json` (about 15 to 20 patterns with plain-english meanings). draft for Jimmy to review. verify a validator test and that every entry matches a template in the matcher.
-- [ ] 10.2 Assign patterns by the spec rules: a curated pattern and a regular root only, and the form (I to X) for verbs. build `patterns.json` with example lemmas across different roots. verify fixture tests for regular, weak or quadriliteral root, and uncurated match.
+- [x] 10.1 Add `data/curated/patterns.json` (about 15 to 20 patterns with plain-english meanings). draft for Jimmy to review. verify a validator test and that every entry matches a template in the matcher.
+- [x] 10.2 Assign patterns by the spec rules: a curated pattern and a regular root only, and the form (I to X) for verbs. build `patterns.json` with example lemmas across different roots. verify fixture tests for regular, weak or quadriliteral root, and uncurated match.
 
 ## 11. Manifest, determinism, budget and refresh docs
 

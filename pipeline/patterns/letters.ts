@@ -27,3 +27,29 @@ export function toLetters(vocalised: string): Letter[] {
   }
   return letters;
 }
+
+/** the sukun, which marks "no vowel" and is often left out, so it never counts in a comparison */
+const SUKUN: string = "\u0652";
+
+/**
+ * describes how a word is vowelled: the short vowels and shadda written on each letter.
+ * the sukun is left out, and so is the last letter's marks, since those are case endings (كَاتِبٌ, كَاتِبُ).
+ * two words have the same shape when their letters line up and this is equal, whatever the letters are.
+ * @param vocalised the word with harakat
+ * @returns one string of sorted marks per letter, empty when a letter has none
+ */
+export function vowelShape(vocalised: string): string[] {
+  const marks: string[][] = [];
+  for (const character of vocalised) {
+    if (NON_LETTER_MARKS.test(character) || character === SHADDA) {
+      if (character !== SUKUN) {
+        marks[marks.length - 1]?.push(character);
+      }
+    } else {
+      marks.push([]);
+    }
+  }
+  return marks.map((letterMarks, at) =>
+    at === marks.length - 1 ? "" : [...letterMarks].sort().join(""),
+  );
+}

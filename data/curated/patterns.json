@@ -1,0 +1,92 @@
+[
+  {
+    "template": "فَعَلَ",
+    "verbForm": "form-i",
+    "meaning": "the basic verb: to do the action"
+  },
+  {
+    "template": "فَعَّلَ",
+    "verbForm": "form-ii",
+    "meaning": "to make something happen, or do it a lot"
+  },
+  {
+    "template": "فَاعَلَ",
+    "verbForm": "form-iii",
+    "meaning": "to do it with or towards someone"
+  },
+  {
+    "template": "أَفْعَلَ",
+    "verbForm": "form-iv",
+    "meaning": "to cause something, or bring it about"
+  },
+  {
+    "template": "تَفَعَّلَ",
+    "verbForm": "form-v",
+    "meaning": "to do it to yourself, or come to be"
+  },
+  {
+    "template": "تَفَاعَلَ",
+    "verbForm": "form-vi",
+    "meaning": "to do it with each other, or pretend to"
+  },
+  {
+    "template": "اِنْفَعَلَ",
+    "verbForm": "form-vii",
+    "meaning": "to get done, as if it happened by itself"
+  },
+  {
+    "template": "اِفْتَعَلَ",
+    "verbForm": "form-viii",
+    "meaning": "to do it for yourself, or to yourself"
+  },
+  {
+    "template": "اِسْتَفْعَلَ",
+    "verbForm": "form-x",
+    "meaning": "to ask for it, or try to get it"
+  },
+  {
+    "template": "فَاعِل",
+    "nounTemplate": "فاعل",
+    "meaning": "the one who does it"
+  },
+  {
+    "template": "مَفْعُول",
+    "nounTemplate": "مفعول",
+    "meaning": "the thing that is done to"
+  },
+  {
+    "template": "مَفْعَل",
+    "nounTemplate": "مفعل",
+    "meaning": "the place or time of the action"
+  },
+  {
+    "template": "فَعِيل",
+    "nounTemplate": "فعيل",
+    "meaning": "having the quality, or the thing done"
+  },
+  {
+    "template": "أَفْعَل",
+    "nounTemplate": "أفعل",
+    "meaning": "more of it, or a colour or defect"
+  },
+  {
+    "template": "تَفْعِيل",
+    "nounTemplate": "تفعيل",
+    "meaning": "the act of making it happen"
+  },
+  {
+    "template": "فَعَّال",
+    "nounTemplate": "فعّال",
+    "meaning": "someone who does it a lot, or by trade"
+  },
+  {
+    "template": "مُفَعِّل",
+    "nounTemplate": "مفعّل",
+    "meaning": "the one who makes it happen"
+  },
+  {
+    "template": "فِعَالَة",
+    "nounTemplate": "فعالة",
+    "meaning": "a trade, craft or activity"
+  }
+]
