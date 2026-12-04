@@ -1,20 +1,9 @@
 import type { ExtractedLemma } from "../extract/lemmas";
+import { HAMZA_SEATS, type Letter, toLetters } from "../patterns/letters";
 import type { InferenceMethod } from "./registry";
 
 /** the method name recorded as `rootSource` */
 export const VERB_FORMS_METHOD_NAME: string = "verb-forms";
-
-/** one letter of a vocalised word, with whether it carries a shadda (doubling mark) */
-type Letter = { character: string; doubled: boolean };
-
-/** the shadda mark, which doubles the letter before it */
-const SHADDA: string = "ّ";
-
-/** harakat, dagger alef and tatweel, which are not letters of the skeleton */
-const NON_LETTER_MARKS: RegExp = /[ً-ِْ-ٰٟـ]/;
-
-/** hamza written on alef, waw or yeh, which all stand for the root letter hamza */
-const HAMZA_SEATS: RegExp = /[أإآؤئ]/;
 
 /** alef and alef maqsura in a radical slot could be waw, yeh or hamza, so the form rules cannot say which */
 const AMBIGUOUS_RADICALS: RegExp = /[اى]/;
@@ -93,24 +82,6 @@ const FORM_RULES: Readonly<Record<string, FormRule>> = {
     affixPositions: [0, 1, 2],
   },
 };
-
-/**
- * splits a vocalised word into letters, folding each shadda into the letter before it.
- * @param vocalised the word with harakat
- * @returns its letters in order
- */
-function toLetters(vocalised: string): Letter[] {
-  const letters: Letter[] = [];
-  for (const character of vocalised) {
-    const previous: Letter | undefined = letters.at(-1);
-    if (character === SHADDA && previous !== undefined) {
-      letters[letters.length - 1] = { ...previous, doubled: true };
-    } else if (!NON_LETTER_MARKS.test(character) && character !== SHADDA) {
-      letters.push({ character, doubled: false });
-    }
-  }
-  return letters;
-}
 
 /**
  * finds which of forms I to X the lemma is, from the tag on its vocalised headword.

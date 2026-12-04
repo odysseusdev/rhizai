@@ -43,7 +43,7 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 8. Noun patterns
 
-- [ ] 8.1 Add the noun pattern template table and the matcher in `pipeline/patterns/`. verify unit tests per template, including shadda doubling and long-vowel letters.
+- [x] 8.1 Add the noun pattern template table and the matcher in `pipeline/patterns/`. verify unit tests per template, including shadda doubling and long-vowel letters.
 - [ ] 8.2 Implement noun pattern inference with the attestation rule, the loanword exclusion and the ambiguity rule, and per-pattern scoring with the 90% and 8-example gate. verify fixture tests for each spec scenario, and a real-dump score near 1330 of 1377 gated.
 
 ## 9. Weak-slot attestation
