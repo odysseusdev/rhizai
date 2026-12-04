@@ -151,6 +151,13 @@ no new voice is needed. the rules in AGENTS.md apply: sentence case, proper noun
 - the forms keys in the real file are already in code-unit order, so prefix search needs no sort. five of 31,321 lemmas are not in the forms index under their own spelling (none matter for search).
 - vite inlined `patterns.json` (2 kB) as a data url. `assetsInlineLimit` now keeps json as real files, and the built output has all five as hashed assets.
 
+## Checked at the end
+
+- the border contrast gap the shell change noted (wcag 1.4.11) is now measured, in `tokens.node.test.ts`. the input border on the page background is 1.34:1 in the light theme and 1.56:1 in the dark theme, and the card and row borders are 1.2 to 1.4:1. these are soft on purpose in the handoff and are under 3:1. the search pill is identified by its icon, its placeholder and its label, and rows and cards by their text, so the borders are not the only thing that identifies them. this is flagged for Jimmy to decide, since darkening them changes the design. the test keeps a floor so they cannot get worse unnoticed. the new text pairs (root and pattern colours on the page, cards and the highlighted row, and the highlight marker) all pass, at 6.5:1 or better.
+- the playwright specs for this change (`e2e/lookup.spec.ts`, `e2e/search.spec.ts`) are written but were not run on the machine that built this, since browser runs are not done there unless asked. ci runs them. the tab panel pattern (shadcn tabs over a route-driven view) is the part most likely to need a fix once axe has looked at it.
+- the real phone check (task 7.3: focus and the on-screen keyboard across the landing to results switch) was not done, since it needs a phone. it is the one open risk from decision 7. the shared-layout fallback is not built.
+- the ui copy in the table above is what the app uses. it has not been approved by Jimmy yet.
+
 ## Risks / Trade-offs
 
 - [parsing 17 MB of json on a phone is slow and blocks the main thread] → load in the background from the first focus, show loading, and measure: the tasks record parse and validation time on a throttled cpu and set a budget. if it is too slow, move parsing and index building into a web worker as its own follow-up change.
