@@ -110,11 +110,44 @@ test.describe("swipe on a phone", () => {
 test.describe("swipe on a wide screen", () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
 
-  test("is ignored, since the tabs sit beside the word", async ({ page }) => {
+  test("is ignored on the left pane, which only ever holds one entry", async ({
+    page,
+  }) => {
     await openWordWithRoot(page);
     const address: string = page.url();
     await swipe(page, { x: 400, y: 400 }, { x: 150, y: 400 });
     await page.waitForTimeout(300);
     expect(page.url()).toBe(address);
+  });
+
+  test("on the right pane it moves between root and pattern, and the word stays", async ({
+    page,
+  }) => {
+    await openWordWithRoot(page);
+    const wordAddress: string = new URL(page.url()).pathname;
+    const rootTab = page.getByRole("tab", { name: /Root/ });
+    const patternTab = page.getByRole("tab", { name: /Pattern/ });
+    await expect(rootTab).toHaveAttribute("aria-selected", "true");
+
+    await swipe(page, { x: 1000, y: 500 }, { x: 750, y: 505 });
+    await expect(patternTab).toHaveAttribute("aria-selected", "true");
+    expect(new URL(page.url()).pathname).toBe(wordAddress);
+
+    // touches go nowhere while the slide plays
+    await page.waitForTimeout(400);
+    await swipe(page, { x: 750, y: 500 }, { x: 1000, y: 500 });
+    await expect(rootTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("on the right pane a vertical scroll does not change the tab", async ({
+    page,
+  }) => {
+    await openWordWithRoot(page);
+    await swipe(page, { x: 900, y: 650 }, { x: 890, y: 250 });
+    await page.waitForTimeout(300);
+    await expect(page.getByRole("tab", { name: /Root/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 });
