@@ -57,8 +57,8 @@ export function SearchPill({
           spellCheck={false}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          // typed text stays at text-2xl (the arabic floor, and md: because the stock input drops to text-sm from md up). the english placeholder is only text-base, so the empty pill is not oversized.
-          className="field-sizing-content h-full min-w-40 font-field text-2xl placeholder-shown:text-base md:text-2xl md:placeholder-shown:text-base dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
+          // text-xl, and md: because the stock input drops to text-sm from md up. typed arabic reaches the 22px floor through the font-field face, which scales naskh up. the english placeholder is text-base.
+          className="h-full min-w-0 font-field text-xl placeholder-shown:text-base md:text-xl md:placeholder-shown:text-base dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
           {...props}
         />
         {value !== "" && (

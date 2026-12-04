@@ -28,7 +28,7 @@ export function BottomBar(): React.JSX.Element {
           value={searchText}
           onValueChange={setSearchText}
           placeholder="Search Arabic or English"
-          className="min-w-0 flex-1 md:flex-none"
+          className="min-w-0 flex-1 md:w-96 md:flex-none"
         />
         <MenuPopover
           triggerReference={menuButtonReference}

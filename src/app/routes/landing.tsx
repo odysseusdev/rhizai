@@ -28,7 +28,7 @@ export function Landing(): React.JSX.Element {
           value={searchText}
           onValueChange={setSearchText}
           placeholder="Search Arabic or English"
-          className="mt-2 max-w-full"
+          className="mt-2 w-80 max-w-full"
         />
       </div>
     </main>

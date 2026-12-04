@@ -2,7 +2,7 @@
 
 ### Requirement: Landing screen
 
-The app SHALL open on a landing screen showing the name, tagline, a one-line description and a search pill, centred horizontally and vertically as one group. It SHALL NOT show the reading-mode or menu buttons. The search pill SHALL be sized to its placeholder, not full width, and carry no shadow.
+The app SHALL open on a landing screen showing the name, tagline, a one-line description and a search pill, centred horizontally and vertically as one group. It SHALL NOT show the reading-mode or menu buttons. The search pill SHALL have a fixed width that fits its placeholder, not full width, and carry no shadow.
 
 #### Scenario: opening the app
 - **WHEN** a user opens the root url

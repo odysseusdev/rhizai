@@ -38,10 +38,21 @@
   /* font roles: wordmark only, english text, arabic text. fallbacks keep text readable while fonts load */
   --font-display: "Aref Ruqaa", ui-serif, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  /* the search field: latin typed in it uses inter, arabic falls through to naskh */
+  /* the search field: latin typed in it uses inter, arabic uses naskh scaled up (see the font face below) */
   --font-field:
-    "Inter", "Noto Naskh Arabic", ui-sans-serif, system-ui, sans-serif;
+    "Inter", "Noto Naskh Arabic Field", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", ui-serif, serif;
+}
+
+/* naskh at 110% for the search field only. the field is text-xl (20px) so english is not oversized, and this lifts typed arabic to 22px, the standalone floor. same file as fonts.css, so no new download. */
+@font-face {
+  font-family: "Noto Naskh Arabic Field";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 110%;
+  src: url("../../../node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2")
+    format("woff2");
 }
 
 @layer base {
