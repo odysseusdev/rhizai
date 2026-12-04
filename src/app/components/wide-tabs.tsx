@@ -1,0 +1,125 @@
+import { useNavigate } from "react-router";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { wordPath } from "@/routes/entry-paths";
+import type { DictionaryData } from "../../lib/schema";
+import type { ResolvedEntry } from "../../lib/search/resolve-entry";
+import { PatternView } from "./pattern-view";
+import { RootView } from "./root-view";
+import { TabSegment } from "./tab-segment";
+
+type WideTabsProps = {
+  data: DictionaryData;
+  /** the word on the left */
+  lemmaId: number;
+  tabs: ResolvedEntry["tabs"];
+  searchText: string;
+};
+
+/**
+ * the right-hand pane on wide screens: root and pattern tabs for the word on the left, only those that apply.
+ * choosing a word in a list loads it on the left and keeps the same tab open. choosing a tab keeps the word.
+ * @param props the tabs props
+ * @param props.data the dictionary
+ * @param props.lemmaId the word on the left
+ * @param props.tabs which tabs apply and which is open
+ * @param props.searchText what was searched
+ * @returns the tabs, or null when neither tab applies
+ */
+export function WideTabs({
+  data,
+  lemmaId,
+  tabs,
+  searchText,
+}: WideTabsProps): React.JSX.Element | null {
+  const navigate = useNavigate();
+  const root = tabs.rootId === undefined ? undefined : data.roots[tabs.rootId];
+  const pattern =
+    tabs.patternId === undefined ? undefined : data.patterns[tabs.patternId];
+  if (
+    tabs.active === undefined ||
+    (root === undefined && pattern === undefined)
+  ) {
+    return null;
+  }
+
+  // a lone tab would only repeat the heading of the view under it, so it is left out
+  if (root === undefined || pattern === undefined) {
+    return tabs.rootId !== undefined && root !== undefined ? (
+      <RootView
+        embedded
+        keepTab
+        data={data}
+        rootId={tabs.rootId}
+        searchText={searchText}
+        currentLemmaId={lemmaId}
+      />
+    ) : tabs.patternId !== undefined ? (
+      <PatternView
+        embedded
+        keepTab
+        data={data}
+        patternId={tabs.patternId}
+        searchText={searchText}
+        currentLemmaId={lemmaId}
+      />
+    ) : null;
+  }
+
+  return (
+    <Tabs
+      value={tabs.active}
+      onValueChange={(value: unknown) => {
+        if (value === "root" || value === "pattern") {
+          navigate(wordPath(lemmaId, searchText, value));
+        }
+      }}
+      className="gap-0"
+    >
+      <TabsList
+        aria-label="Root and pattern"
+        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
+      >
+        {root !== undefined && (
+          <TabsTrigger
+            value="root"
+            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+          >
+            <TabSegment label="Root" arabic={root.letters} />
+          </TabsTrigger>
+        )}
+        {pattern !== undefined && (
+          <TabsTrigger
+            value="pattern"
+            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+          >
+            <TabSegment label="Pattern" arabic={pattern.template} />
+          </TabsTrigger>
+        )}
+      </TabsList>
+      <TabsContent value="root">
+        {tabs.rootId !== undefined && (
+          <RootView
+            embedded
+            keepTab
+            data={data}
+            rootId={tabs.rootId}
+            searchText={searchText}
+            currentLemmaId={lemmaId}
+          />
+        )}
+      </TabsContent>
+      <TabsContent value="pattern">
+        {tabs.patternId !== undefined && (
+          <PatternView
+            embedded
+            keepTab
+            data={data}
+            patternId={tabs.patternId}
+            searchText={searchText}
+            currentLemmaId={lemmaId}
+          />
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}

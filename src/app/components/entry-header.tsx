@@ -1,0 +1,77 @@
+import { cn } from "cn";
+import type { ReactNode } from "react";
+import { Arabic } from "./arabic";
+import { Transliteration } from "./transliteration";
+
+type EntryHeaderProps = {
+  /** the small label on top, such as "Noun" or "Root". it is shown in capitals. */
+  label: string;
+  /** the arabic at hero size */
+  arabic: string;
+  /** the transliteration under it. left out when there is none. */
+  transliteration?: string;
+  /** the pill under it. leave it out for no pill. */
+  pill?: ReactNode;
+  /** which colours the pill uses: neutral for words, root, or pattern */
+  pillTone?: "neutral" | "root" | "pattern";
+  /** extra lines under the pill, such as notes on the word. */
+  children?: ReactNode;
+  /** the arabic is the page's h1. when a second entry shares the page (the wide right pane) it is an h2. */
+  headingLevel?: 1 | 2;
+};
+
+const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
+  neutral: "bg-secondary text-secondary-foreground",
+  root: "bg-root text-root-foreground",
+  pattern: "bg-pattern text-pattern-foreground",
+};
+
+/**
+ * the top of a word, root or pattern view: a small label, the arabic at hero size, the transliteration, and one pill with the meaning.
+ * @param props the header props
+ * @param props.children extra lines under the pill
+ * @param props.label the small label
+ * @param props.arabic the arabic text
+ * @param props.transliteration the transliteration, if any
+ * @param props.pill the pill content, if any
+ * @param props.pillTone the pill's colours
+ * @param props.headingLevel 1 for the main entry, 2 for one beside it
+ * @returns the header element
+ */
+export function EntryHeader({
+  label,
+  arabic,
+  transliteration,
+  pill,
+  pillTone = "neutral",
+  headingLevel = 1,
+  children,
+}: EntryHeaderProps): React.JSX.Element {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+  return (
+    <header className="flex flex-col items-center gap-1 px-4 pt-7 text-center">
+      <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        {label}
+      </p>
+      <Heading className="mt-3">
+        <Arabic size="hero">{arabic}</Arabic>
+      </Heading>
+      {transliteration !== undefined && (
+        <Transliteration className="text-base text-foreground">
+          {transliteration}
+        </Transliteration>
+      )}
+      {pill !== undefined && (
+        <p
+          className={cn(
+            "mt-3 max-w-prose rounded-2xl px-4 py-2 text-base",
+            PILL_TONES[pillTone],
+          )}
+        >
+          {pill}
+        </p>
+      )}
+      {children}
+    </header>
+  );
+}

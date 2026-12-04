@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { SearchPill } from "@/components/search-pill";
+import { UrlSearchPill } from "@/components/url-search-pill";
 import { Wordmark } from "@/components/wordmark";
 
 /**
@@ -8,8 +7,6 @@ import { Wordmark } from "@/components/wordmark";
  * @returns the landing screen
  */
 export function Landing(): React.JSX.Element {
-  const [searchText, setSearchText] = useState<string>("");
-
   return (
     <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center px-4 py-8">
       <title>rhizai</title>
@@ -24,9 +21,7 @@ export function Landing(): React.JSX.Element {
           Look up any word to see the root it grows from and the pattern that
           shaped it.
         </p>
-        <SearchPill
-          value={searchText}
-          onValueChange={setSearchText}
+        <UrlSearchPill
           placeholder="Search Arabic or English"
           className="mt-2 w-80 max-w-full"
         />

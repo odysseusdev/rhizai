@@ -1,0 +1,105 @@
+## Purpose
+
+defines the addresses of words, roots and patterns, how a user moves between them on narrow and wide screens, and what happens when an address is wrong.
+
+## ADDED Requirements
+
+### Requirement: Entry addresses
+
+Every word, root and pattern SHALL have its own address that opens it directly, works after a reload and can be shared. The address SHALL be part of the page's history, so back and forward move between entries.
+
+#### Scenario: opening an address
+- **WHEN** a user opens the address of a word
+- **THEN** that word is shown in the frame
+
+#### Scenario: moving between entries
+- **WHEN** a user opens a word, then its root, then goes back
+- **THEN** the word is shown again
+
+#### Scenario: page title
+- **WHEN** an entry is shown
+- **THEN** the page title names the entry
+
+### Requirement: Entry that does not exist
+
+An address for a word, root or pattern that is not in the dictionary SHALL show a message inside the frame saying it could not be found, with a link back to the start. It SHALL NOT be blank and SHALL NOT crash.
+
+#### Scenario: unknown id
+- **WHEN** a user opens an address with an id the data does not have
+- **THEN** a not-found message with a link back to the start is shown inside the frame
+
+#### Scenario: id that is not a number
+- **WHEN** the id in the address is not a valid id
+- **THEN** the same message is shown
+
+### Requirement: View strip on narrow screens
+
+On narrow screens an entry SHALL show a strip at the top with word, root and pattern segments, each with its English label over its Arabic. Only the segments that apply to the entry SHALL be shown, and when only one applies the strip SHALL be left out, since it would only repeat the view under it. The current segment SHALL be marked as selected for assistive technology, and choosing a segment SHALL open that view.
+
+#### Scenario: word with root and pattern
+- **WHEN** a word with both is opened on a narrow screen
+- **THEN** the strip has word, root and pattern segments with the word selected
+
+#### Scenario: word with no pattern
+- **WHEN** a word has no pattern
+- **THEN** the strip has no pattern segment
+
+#### Scenario: choosing a segment
+- **WHEN** a user chooses the root segment
+- **THEN** the root view opens and the root segment is selected
+
+### Requirement: Root and pattern tabs on wide screens
+
+On wide screens the left pane SHALL show the word and the right pane SHALL show tabs for root and pattern, with only the tabs that apply, and no tab strip when only one applies, since a lone tab would repeat the view under it. Choosing a word in the right pane SHALL load it in the left pane and keep the same tab open. The right pane SHALL show the empty state when the entry has neither.
+
+#### Scenario: word opened on wide
+- **WHEN** a word is opened on a wide screen
+- **THEN** the word is on the left and the root tab is open on the right
+
+#### Scenario: picking a word from the root list
+- **WHEN** a user picks a word in the right pane's root list
+- **THEN** that word loads on the left and the root tab stays open with that word highlighted
+
+#### Scenario: word with neither root nor pattern
+- **WHEN** a word has no root and no pattern
+- **THEN** the right pane shows its empty state
+
+### Requirement: Opening a result
+
+Choosing a word result SHALL open its word view. On narrow screens, choosing a root or pattern result SHALL open that root or pattern view. On wide screens it SHALL load the root's base word (its simplest verb, meaning the one with the fewest letters, otherwise its first listed word) or the pattern's first example on the left, and open the matching tab on the right.
+
+#### Scenario: word result
+- **WHEN** a user chooses a word result
+- **THEN** the word view opens
+
+#### Scenario: root result on narrow
+- **WHEN** a user chooses a root result on a narrow screen
+- **THEN** the root view opens
+
+#### Scenario: root result on wide
+- **WHEN** a user chooses a root result on a wide screen
+- **THEN** the root's base word is on the left and the root tab is open on the right
+
+### Requirement: Resizing with an entry open
+
+Resizing across the wide breakpoint with an entry open SHALL keep the same entry on screen in the layout that fits, without losing the search text or reloading the data.
+
+#### Scenario: widening
+- **WHEN** a user widens the window while a root view is open
+- **THEN** the root tab opens on the right with its base word on the left
+
+#### Scenario: narrowing
+- **WHEN** a user narrows the window while a word and its root tab are open
+- **THEN** the word view is shown with its view strip
+
+### Requirement: Entry state in the address
+
+The address of an entry MAY carry the search text, the word the user came from, and on wide screens the open tab. These SHALL only change what is highlighted, which word is on the left and which tab is open. A word that does not belong to the root or pattern in the address SHALL be ignored.
+
+#### Scenario: word from another root
+- **WHEN** a root's address names a word that is not one of its members
+- **THEN** the word is ignored and the root opens on its base word on wide screens
+
+#### Scenario: tab that does not apply
+- **WHEN** a word's address asks for a tab the word has no content for
+- **THEN** the tab that does apply opens instead

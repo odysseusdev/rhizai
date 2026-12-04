@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { AppRoutes } from "./app";
 import { ReadingModeProvider } from "./state/reading-mode-provider";
 import { ThemeProvider } from "./state/theme-provider";
+import { DictionaryProviders } from "./test-utils/dictionary-wrapper";
 
 /**
  * renders the screens at an address.
@@ -14,11 +15,13 @@ import { ThemeProvider } from "./state/theme-provider";
 function renderAt(path: string): ReturnType<typeof render> {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <ThemeProvider>
-        <ReadingModeProvider>
-          <AppRoutes />
-        </ReadingModeProvider>
-      </ThemeProvider>
+      <DictionaryProviders>
+        <ThemeProvider>
+          <ReadingModeProvider>
+            <AppRoutes />
+          </ReadingModeProvider>
+        </ThemeProvider>
+      </DictionaryProviders>
     </MemoryRouter>,
   );
 }
@@ -55,14 +58,16 @@ describe("landing screen", () => {
     expect(document.title).toBe("rhizai");
   });
 
-  test("typing keeps the text and nothing else happens", async () => {
+  test("the pill follows the direction of what is typed", async () => {
     const user = userEvent.setup();
     renderAt("/");
     const box = screen.getByRole("searchbox", { name: "Search" });
-    await user.type(box, "كتب");
-    expect(box).toHaveValue("كتب");
     expect(box).toHaveAttribute("dir", "auto");
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    await user.type(box, "ك");
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveAttribute(
+      "dir",
+      "auto",
+    );
   });
 });
 

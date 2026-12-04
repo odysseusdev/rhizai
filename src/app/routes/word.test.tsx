@@ -1,0 +1,257 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+} from "vitest";
+import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
+import { AppRoutes } from "../app";
+import { ReadingModeProvider } from "../state/reading-mode-provider";
+import { ThemeProvider } from "../state/theme-provider";
+import {
+  dictionaryServer,
+  fileHandler,
+  resetRequestCounts,
+} from "../test-utils/dictionary-server";
+import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+
+beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
+afterEach(() => dictionaryServer.resetHandlers());
+afterAll(() => dictionaryServer.close());
+beforeEach(() => {
+  resetRequestCounts();
+  window.localStorage.clear();
+});
+
+/**
+ * renders the screens at an address with the fixture dictionary behind them.
+ * @param path the address to start on
+ * @returns a user to click with
+ */
+function renderAt(path: string): ReturnType<typeof userEvent.setup> {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <DictionaryProviders>
+        <ThemeProvider>
+          <ReadingModeProvider>
+            <AppRoutes />
+          </ReadingModeProvider>
+        </ThemeProvider>
+      </DictionaryProviders>
+    </MemoryRouter>,
+  );
+  return userEvent.setup();
+}
+
+/** @returns the entry pane, once the word has loaded */
+async function entryPane(): Promise<HTMLElement> {
+  await screen.findByRole("heading", { level: 1 });
+  return screen.getByRole("region", { name: "Entry" });
+}
+
+describe("word header", () => {
+  test("shows the type, the arabic, the transliteration and the meaning pill", async () => {
+    renderAt("/word/0");
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("verb");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("كَتَبَ");
+    expect(pane).toHaveTextContent("kataba");
+    expect(pane).toHaveTextContent("to write");
+  });
+
+  test("shows several meanings in one pill, separated by commas", async () => {
+    renderAt("/word/2");
+    expect(await screen.findByText("writer, author")).toBeInTheDocument();
+  });
+
+  test("keeps the meaning in the pill and puts notes like verbal noun of under it", async () => {
+    const note: string = "verbal noun of كَتَبَ (kataba) (form I)";
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 3 ? { ...lemma, glosses: [note, "book"] } : lemma,
+        ),
+      ),
+    );
+    renderAt("/word/3");
+    const pane = await entryPane();
+    expect(within(pane).getByText("book")).toBeInTheDocument();
+    const notes = within(pane).getByRole("list");
+    expect(notes).toHaveTextContent(note);
+    expect(notes).not.toHaveTextContent("book");
+  });
+
+  test("leaves out the transliteration line when there is none", async () => {
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 5 ? { ...lemma, transliteration: undefined } : lemma,
+        ),
+      ),
+    );
+    renderAt("/word/5");
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("tea");
+    expect(pane).not.toHaveTextContent("shāy");
+  });
+
+  test("names the page after the word", async () => {
+    renderAt("/word/2");
+    await entryPane();
+    expect(document.title).toBe("كَاتِب · rhizai");
+  });
+});
+
+describe("entry that does not exist", () => {
+  test.each(["/word/999", "/word/abc", "/word/-1", "/word/1.5"])(
+    "%s shows a message and a way back, inside the frame",
+    async (path) => {
+      renderAt(path);
+      expect(
+        await screen.findByRole("heading", {
+          name: "We couldn't find that entry",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "Back to the start" }),
+      ).toHaveAttribute("href", "/");
+      expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+    },
+  );
+});
+
+describe("formula line", () => {
+  test("shows root, pattern and meaning when both parts are known", async () => {
+    renderAt("/word/2");
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("(writing)");
+    expect(pane).toHaveTextContent("(the doer)");
+    expect(
+      within(pane).getByText("writer", { selector: "strong" }),
+    ).toBeInTheDocument();
+  });
+
+  test.each([
+    ["no pattern", "/word/3"],
+    ["a root with no core idea", "/word/7"],
+    ["no root and no pattern", "/word/5"],
+  ])(
+    "is left out for a word with %s, and never half shown",
+    async (_name, path) => {
+      renderAt(path);
+      const pane = await entryPane();
+      expect(pane).not.toHaveTextContent("(writing)");
+      expect(pane).not.toHaveTextContent("(the doer)");
+      expect(pane.querySelector("strong")).toBeNull();
+    },
+  );
+});
+
+describe("root and pattern links", () => {
+  test("link to the root and the pattern", async () => {
+    renderAt("/word/0");
+    await entryPane();
+    expect(screen.getByRole("link", { name: /Root/ })).toHaveAttribute(
+      "href",
+      "/root/0?word=0",
+    );
+    expect(screen.getByRole("link", { name: /Pattern/ })).toHaveAttribute(
+      "href",
+      "/pattern/0?word=0",
+    );
+  });
+
+  test("a word with no root or pattern shows neither and says nothing about it", async () => {
+    renderAt("/word/5");
+    const pane = await entryPane();
+    expect(within(pane).queryByRole("link", { name: /Root/ })).toBeNull();
+    expect(within(pane).queryByRole("link", { name: /Pattern/ })).toBeNull();
+    expect(pane).not.toHaveTextContent(/no root|no pattern|unknown/i);
+  });
+
+  test("a word with a root but no pattern shows only the root", async () => {
+    renderAt("/word/3");
+    const pane = await entryPane();
+    expect(
+      within(pane).getByRole("link", { name: /Root/ }),
+    ).toBeInTheDocument();
+    expect(within(pane).queryByRole("link", { name: /Pattern/ })).toBeNull();
+  });
+});
+
+describe("searched form callout", () => {
+  test("names a labelled form", async () => {
+    renderAt(`/word/2?q=${encodeURIComponent("كاتبون")}`);
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("You searched كاتبون, the plural.");
+  });
+
+  test("says it is a form of the word when the form has no label", async () => {
+    dictionaryServer.use(
+      fileHandler("forms", { ...FIXTURE_DICTIONARY.forms, كاتبان: [[2]] }),
+    );
+    renderAt(`/word/2?q=${encodeURIComponent("كاتبان")}`);
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("You searched كاتبان, a form of this word.");
+  });
+
+  test("is not shown when the search was the word itself", async () => {
+    renderAt(`/word/2?q=${encodeURIComponent("كاتب")}`);
+    expect(await entryPane()).not.toHaveTextContent("You searched");
+  });
+
+  test("is not shown when the word was opened without a search", async () => {
+    renderAt("/word/2");
+    expect(await entryPane()).not.toHaveTextContent("You searched");
+  });
+
+  test("is not shown for an english search", async () => {
+    renderAt("/word/2?q=writer");
+    expect(await entryPane()).not.toHaveTextContent("You searched");
+  });
+
+  test("shows after choosing a result from a search for an inflected form", async () => {
+    const user = renderAt(`/search?q=${encodeURIComponent("كاتبون")}`);
+    await user.click(await screen.findByRole("link", { name: /writer/ }));
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("You searched كاتبون, the plural.");
+  });
+});
+
+describe("source line", () => {
+  test("links to the exact wiktionary page", async () => {
+    renderAt("/word/0");
+    const pane = await entryPane();
+    const link = within(pane).getByRole("link", { name: /Wiktionary/ });
+    expect(link).toHaveAttribute(
+      "href",
+      `https://en.wiktionary.org/wiki/${encodeURIComponent("كتب")}`,
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(pane).toHaveTextContent("CC BY-SA 4.0");
+  });
+
+  test("shows the credit with no link when the word has no page title", async () => {
+    renderAt("/word/5");
+    const pane = await entryPane();
+    expect(pane).toHaveTextContent("Source: Wiktionary · CC BY-SA 4.0");
+    expect(within(pane).queryByRole("link", { name: /Wiktionary/ })).toBeNull();
+  });
+});
+
+describe("loading", () => {
+  test("shows the loading state while the files arrive", () => {
+    renderAt("/word/0");
+    expect(
+      within(screen.getByRole("region", { name: "Entry" })).getByRole("status"),
+    ).toHaveTextContent("Loading the dictionary…");
+  });
+});

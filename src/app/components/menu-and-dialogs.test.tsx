@@ -7,17 +7,20 @@ import { version as appVersion } from "../../../package.json";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { THEME_STORAGE_KEY } from "../state/theme";
 import { ThemeProvider } from "../state/theme-provider";
+import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
 import { Frame } from "./frame";
 
 /** @returns the frame, with the providers it needs, ready to use */
 function renderFrame(): ReturnType<typeof userEvent.setup> {
   render(
     <MemoryRouter>
-      <ThemeProvider>
-        <ReadingModeProvider>
-          <Frame />
-        </ReadingModeProvider>
-      </ThemeProvider>
+      <DictionaryProviders>
+        <ThemeProvider>
+          <ReadingModeProvider>
+            <Frame />
+          </ReadingModeProvider>
+        </ThemeProvider>
+      </DictionaryProviders>
     </MemoryRouter>,
   );
   return userEvent.setup();

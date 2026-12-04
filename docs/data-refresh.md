@@ -47,6 +47,10 @@ when you want newer wiktionary data, or after changing a pipeline rule or a cura
 - **over the size budget**: the error shows the size per file. see the fallback in the design notes (shorter keys on disk, fewer form labels).
 - **no data version**: run `bun run fetch`, or pass `--data-version`.
 
+## links to words, roots and patterns
+
+the app's addresses use a word, root or pattern's position in the generated files (`/word/22867`). a refresh can move things around, so a link someone saved or shared before a refresh can open a different entry afterwards, or the not-found message. there is nothing to do about it in a refresh, but it is worth saying in the pr when a lot of entries move. stable ids would need a schema change.
+
 ## two runs must match
 
 the same dump and pipeline version give identical files. after a build, run it again and `git status` should show no further change.

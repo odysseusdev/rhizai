@@ -36,6 +36,15 @@ const textPairs: [foreground: string, surface: string][] = [
   ["primary", "background"],
   ["primary", "card"],
   ["foreground", "accent"],
+  // the root and pattern colours are also used as text on the page, cards and the highlighted row
+  ["root-foreground", "background"],
+  ["root-foreground", "card"],
+  ["root-foreground", "accent"],
+  ["pattern-foreground", "background"],
+  ["pattern-foreground", "card"],
+  ["pattern-foreground", "accent"],
+  ["muted-foreground", "accent"],
+  ["secondary-foreground", "background"],
 ];
 
 /**
@@ -112,4 +121,50 @@ describe.each(["light", "dark"])("%s theme", (themeName) => {
       ).toBeGreaterThanOrEqual(3);
     }
   });
+
+  test("the marker on the highlighted row stands out from its background (3:1)", () => {
+    const ratio: number = contrastRatio(
+      colourIn("primary", themeName),
+      colourIn("accent", themeName),
+    );
+    expect(
+      ratio,
+      `primary on accent is ${ratio.toFixed(2)}`,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  // wcag 1.4.11 asks 3:1 for the part of a control that is needed to identify it, so the border of the search pill and the
+  // outlined buttons meets it, on the page and on the card fill inside the pill.
+  test.each([
+    ["input", "background"],
+    ["input", "card"],
+  ])("the %s border on %s meets 3:1", (border, surface) => {
+    const ratio: number = contrastRatio(
+      colourIn(border, themeName),
+      colourIn(surface, themeName),
+    );
+    expect(
+      ratio,
+      `${border} on ${surface} is ${ratio.toFixed(2)}`,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  // card and row borders are soft dividers. the rows and cards are identified by their text, so 3:1 is not needed there,
+  // but they keep a visible edge.
+  test.each([
+    ["border", "background"],
+    ["border", "card"],
+  ])(
+    "the %s border on %s keeps a visible edge (1.15:1 at least)",
+    (border, surface) => {
+      const ratio: number = contrastRatio(
+        colourIn(border, themeName),
+        colourIn(surface, themeName),
+      );
+      expect(
+        ratio,
+        `${border} on ${surface} is ${ratio.toFixed(2)}`,
+      ).toBeGreaterThanOrEqual(1.15);
+    },
+  );
 });

@@ -12,6 +12,7 @@ const TAILWIND_TEXT_PX: Record<string, number> = {
   "text-3xl": 30,
   "text-4xl": 36,
   "text-5xl": 48,
+  "text-6xl": 60,
 };
 
 const VOWELLED = "كَاتِب";

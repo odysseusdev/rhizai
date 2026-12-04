@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Search, X } from "lucide-react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -16,6 +16,8 @@ type SearchPillProps = Omit<
   onValueChange: (value: string) => void;
   /** floating pills (in the bottom bar) get a shadow, the landing one does not */
   floating?: boolean;
+  /** take focus when first shown, with the caret at the end. used when typing on landing moves to the results screen. */
+  focusOnMount?: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ type SearchPillProps = Omit<
  * @param props.value the current text
  * @param props.onValueChange called with the new text on every change
  * @param props.floating whether it floats over content and gets a shadow
+ * @param props.focusOnMount whether to take focus, caret at the end, when first shown
  * @param props.className extra classes for the search wrapper
  * @returns the pill element
  */
@@ -32,10 +35,19 @@ export function SearchPill({
   value,
   onValueChange,
   floating = false,
+  focusOnMount = false,
   className,
   ...props
 }: SearchPillProps): React.JSX.Element {
   const inputReference = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const input: HTMLInputElement | null = inputReference.current;
+    if (focusOnMount && input !== null) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }, [focusOnMount]);
 
   return (
     <search className={className}>
@@ -45,7 +57,7 @@ export function SearchPill({
           floating && "h-14 shadow-float",
         )}
       >
-        <InputGroupAddon align="inline-start" className="ps-4">
+        <InputGroupAddon align="inline-start" className="pl-4">
           <Search aria-hidden="true" className="size-5" />
         </InputGroupAddon>
         <InputGroupInput
@@ -58,7 +70,11 @@ export function SearchPill({
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           // text-xl, and md: because the stock input drops to text-sm from md up. typed arabic reaches the 22px floor through the font-field face, which scales naskh up. the english placeholder is text-base.
-          className="h-full min-w-0 font-field text-xl placeholder-shown:text-base md:text-xl md:placeholder-shown:text-base dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
+          // the floating pill shares its row with two buttons, so its placeholder is one size down on narrow screens and ends in an ellipsis rather than being cut off.
+          className={cn(
+            "h-full min-w-0 font-field text-xl text-ellipsis placeholder-shown:text-base md:text-xl md:placeholder-shown:text-base dark:bg-transparent [&::-webkit-search-cancel-button]:hidden",
+            floating && "max-md:placeholder-shown:text-sm",
+          )}
           {...props}
         />
         {value !== "" && (
