@@ -11,14 +11,16 @@ import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import { useScrollRestoration } from "@/state/use-scroll-restoration";
+import { useSearchShortcut } from "@/state/use-search-shortcut";
 import manifest from "../../data/generated/manifest.json";
 
 /**
- * the screens. landing stands alone, everything else sits in the frame.
+ * the screens. landing stands alone, everything else sits in the frame. the page-wide search shortcut is mounted here.
  * @returns the routes element
  */
 export function AppRoutes(): React.JSX.Element {
   useScrollRestoration();
+  useSearchShortcut();
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

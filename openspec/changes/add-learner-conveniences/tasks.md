@@ -11,9 +11,9 @@ each group is a slice that works and is testable on its own. start from `main` o
 
 ## 2. Keyboard shortcuts
 
-- [ ] 2.1 Add `use-search-shortcut.ts` and mount it once in the app shell: Ctrl or Cmd plus K focuses the pill (id `search-input`) on wide screens, with the guards for composing, open modals and popovers and narrow screens, and no plain `/`. verify unit tests for each scenario in the spec, including that `/` does nothing.
-- [ ] 2.2 Handle Escape in `url-search-pill.tsx` on wide screens: clear the draft and blur, ignoring composing keys. add `aria-keyshortcuts` on wide. verify component tests for Escape with and without text and for the attribute on wide and narrow.
-- [ ] 2.3 Playwright check on a wide viewport: Cmd or Ctrl plus K focuses the pill from the entry and landing screens, Escape clears and leaves, and a narrow viewport does nothing. verify `bun run e2e` passes for it.
+- [x] 2.1 Add `use-search-shortcut.ts` and mount it once in the app shell: Ctrl or Cmd plus K focuses the pill (id `search-input`) on wide screens, with the guards for composing, open modals and popovers and narrow screens, and no plain `/`. verify unit tests for each scenario in the spec, including that `/` does nothing.
+- [x] 2.2 Handle Escape in `url-search-pill.tsx` on wide screens: clear the draft and blur, ignoring composing keys. add `aria-keyshortcuts` on wide. verify component tests for Escape with and without text and for the attribute on wide and narrow.
+- [x] 2.3 Playwright check on a wide viewport: Cmd or Ctrl plus K focuses the pill from the entry and landing screens, Escape clears and leaves, and a narrow viewport does nothing. verify `bun run e2e` passes for it.
 
 ## 3. Recent searches
 

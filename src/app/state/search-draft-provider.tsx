@@ -8,13 +8,13 @@ import {
 } from "react";
 import { useLocation } from "react-router";
 import { startFirstSearchMotion } from "./first-search-motion";
-import { useSearchText } from "./use-search-text";
+import { type SetTextOptions, useSearchText } from "./use-search-text";
 
 type SearchDraftContextValue = {
   /** the text as typed so far, which can be ahead of the address while the screen is changing */
   draft: string;
-  /** changes the text, and the address with it */
-  setDraft: (next: string) => void;
+  /** changes the text, and the address with it. pass `keepFocus: false` when the pill should not take focus after, as Escape does. */
+  setDraft: (next: string, options?: SetTextOptions) => void;
 };
 
 const SearchDraftContext = createContext<SearchDraftContextValue | null>(null);
@@ -59,8 +59,9 @@ export function SearchDraftProvider({
   /**
    * changes the text everywhere: the draft now, the address too.
    * @param next the new text
+   * @param options whether the pill keeps focus after the change
    */
-  function setDraft(next: string): void {
+  function setDraft(next: string, options?: SetTextOptions): void {
     latestDraft.current = next;
     inFlight.current.add(next);
     setDraftState(next);
@@ -68,7 +69,7 @@ export function SearchDraftProvider({
     if (pathname === "/" && next !== "") {
       startFirstSearchMotion();
     }
-    setText(next);
+    setText(next, options);
   }
 
   return (

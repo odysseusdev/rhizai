@@ -15,6 +15,12 @@ export function searchPath(text: string): string {
     : `${SEARCH_PATH}?q=${encodeURIComponent(text)}`;
 }
 
+/** options for changing the search text */
+export type SetTextOptions = {
+  /** whether the pill should take focus after the change. true by default, which is what typing and the clear button want. */
+  keepFocus?: boolean;
+};
+
 /**
  * the search text lives in the address (`?q=`), so a search can be reloaded, shared and reached with the back button.
  * from any other screen, typing opens the results screen and adds one history entry. once on it, each change replaces
@@ -23,7 +29,7 @@ export function searchPath(text: string): string {
  */
 export function useSearchText(): {
   text: string;
-  setText: (next: string) => void;
+  setText: (next: string, options?: SetTextOptions) => void;
 } {
   const [parameters] = useSearchParams();
   const navigate = useNavigate();
@@ -40,16 +46,16 @@ export function useSearchText(): {
   }, [pathname]);
 
   const setText = useCallback(
-    (next: string): void => {
+    (next: string, { keepFocus = true }: SetTextOptions = {}): void => {
       if (pathname === SEARCH_PATH || hasPushed.current) {
         navigate(searchPath(next), {
           replace: true,
-          state: { keepFocus: true },
+          state: { keepFocus },
         });
       } else {
         hasPushed.current = true;
         // the pill on the results screen is a new element, so it needs to know to take focus
-        navigate(searchPath(next), { state: { keepFocus: true } });
+        navigate(searchPath(next), { state: { keepFocus } });
       }
     },
     [pathname, navigate],

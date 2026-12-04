@@ -7,6 +7,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { SEARCH_INPUT_ID } from "@/state/use-search-shortcut";
 
 type SearchPillProps = Omit<
   ComponentProps<"input">,
@@ -64,6 +65,7 @@ export function SearchPill({
         </InputGroupAddon>
         <InputGroupInput
           ref={inputReference}
+          id={SEARCH_INPUT_ID}
           type="search"
           dir="auto"
           aria-label="Search"
