@@ -4,6 +4,7 @@ import { LoadState } from "@/components/load-state";
 import { ResultsView } from "@/components/results-view";
 import { useRequiredDictionary } from "@/data/dictionary-provider";
 import { useSearchText } from "@/state/use-search-text";
+import { useSettledText } from "@/state/use-settled-text";
 import {
   type SearchResults,
   searchDictionary,
@@ -15,13 +16,14 @@ import {
  */
 export function SearchResultsScreen(): React.JSX.Element {
   const { text } = useSearchText();
+  const settledText: string = useSettledText(text);
   const dictionary = useRequiredDictionary();
   const results: SearchResults | undefined = useMemo(
     () =>
-      dictionary.status === "ready" && text.trim() !== ""
-        ? searchDictionary(dictionary.data, dictionary.index, text)
+      dictionary.status === "ready" && settledText.trim() !== ""
+        ? searchDictionary(dictionary.data, dictionary.index, settledText)
         : undefined,
-    [dictionary, text],
+    [dictionary, settledText],
   );
 
   // one tree for both cases, so the frame and the pill in it stay mounted when the text is cleared
