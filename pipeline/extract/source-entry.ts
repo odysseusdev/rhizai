@@ -27,6 +27,8 @@ export type SourceEntry = {
   partOfSpeech: string;
   senses: SourceSense[];
   forms: SourceForm[];
+  /** the etymology as wiktionary words it, left out when the entry has none */
+  etymologyText?: string;
   etymologyTemplates: SourceTemplate[];
   headTemplates: SourceTemplate[];
   /** the 1-based line of the dump this came from, used for stable ordering */
@@ -147,11 +149,17 @@ export function parseSourceEntry(
     }
   }
 
+  const etymologyText: string =
+    typeof record.etymology_text === "string"
+      ? record.etymology_text.trim()
+      : "";
+
   return {
     word: record.word,
     partOfSpeech: record.pos,
     senses,
     forms,
+    ...(etymologyText === "" ? {} : { etymologyText }),
     etymologyTemplates: parseTemplates(record.etymology_templates),
     headTemplates: parseTemplates(record.head_templates),
     sourceLine: lineNumber,
