@@ -1,4 +1,4 @@
-// shadcn output (base ui). local edits: the default size is 44px tall for touch targets, and the base text is text-base (the handoff's 15px rounds up to 16px).
+// shadcn output (base ui). local edits: the default size is 44px tall for touch targets, and the base text is text-base (the original design's 15px rounds up to 16px).
 "use client";
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";

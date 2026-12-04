@@ -1,4 +1,4 @@
-// shadcn output (base ui). local edits: 44px touch-target sizes, the outline variant uses the handoff's card colours, and the base text is text-base (the handoff's 15px rounds up to 16px).
+// shadcn output (base ui). local edits: 44px touch-target sizes, the outline variant uses the original design's card colours, and the base text is text-base (the original design's 15px rounds up to 16px).
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";

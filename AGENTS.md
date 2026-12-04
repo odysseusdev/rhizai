@@ -22,7 +22,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - `src/app/data/` fetching and checking the dictionary files at runtime (TanStack Query, zod), including the three word detail files, which load only when a row on the word view is opened. `src/lib/search/` is the pure search code, shared like the rest of `src/lib/`.
 - `data/curated/` hand-written inputs. `data/generated/` committed pipeline output, never edit by hand.
 - `.cache/` the wiktionary dump, gitignored, never committed.
-- `openspec/` specs and changes. `docs/` design handoff and refresh docs.
+- `openspec/` specs and changes. `docs/` the roadmap (`docs/roadmap.md`), deployment and data refresh docs.
 - dependencies point toward the base: `src/lib/` never imports from `pipeline/`.
 - keep together what changes together: unit tests sit next to the code as `*.test.ts`. e2e tests go in a top-level `e2e/` once they exist.
 - the root holds only config and docs.
@@ -52,12 +52,12 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - new packages: ask first. say what it's for, one or two alternatives, and how it meets the bar (maintained, permissive licence, ships types, small if it reaches the browser).
 
 ## ui copy
-- the app's voice comes from the mockups in `docs/design/` (the `cover-*.png` and `unfolded-*.png` files), not from the docs tone above. where the handoff text and the mockups differ, the mockups win.
+- the app's voice is the copy already in the app, not the docs tone above. read the strings next to where you are working in `src/app/` and match them.
 - tone: a learner's dictionary. plain, clear, friendly, no slang or jokes. explain what something is rather than assume dictionary jargon.
 - case: normal sentence case with proper punctuation. proper nouns keep their capitals (Arabic, Egyptian, Wiktionary). only the wordmark `rhizai` is lowercase.
-- spelling: australian english, matching the mockups ("Attributions & licence").
-- examples from the mockups: "A root-first Arabic dictionary", "Search Arabic or English", "More meanings", "You searched ... the plural: writers".
-- applies to every user-facing string: labels, buttons, headings, messages, placeholders, page titles and accessible names. new strings follow it, and a change that needs a voice the mockups don't show proposes the wording for approval first.
+- spelling: australian english, as in the app ("Attributions & licence").
+- examples from the app: "A root-first Arabic dictionary", "Search Arabic or English", "More meanings", "You searched ... the plural: writers".
+- applies to every user-facing string: labels, buttons, headings, messages, placeholders, page titles and accessible names. new strings follow it, and a change that needs a voice the app doesn't show yet proposes the wording for approval first.
 
 ## testing
 - tests exist, so keep them current. always test logic with no ui (normalisation, extraction, inference, validators), and write a failing repro test first for bug fixes.

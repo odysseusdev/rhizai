@@ -1,7 +1,7 @@
 /*
  * design tokens, two tiers.
  * tier 1 (primitives): the palette. nothing in src/app uses these directly.
- * tier 2 (semantic): roles from the design handoff, named like shadcn's. light under :root, dark under .dark.
+ * tier 2 (semantic): the colour roles, named like shadcn's. light under :root, dark under .dark.
  * components only ever use tier 2.
  */
 

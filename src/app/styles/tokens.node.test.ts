@@ -136,7 +136,7 @@ describe.each(["light", "dark"])("%s theme", (themeName) => {
   // wcag 1.4.11 asks 3:1 only for the part of a control that is needed to identify it. the search pill and the round buttons
   // are identified by what is inside them (the search icon and the typed text or placeholder, the icon or "Full" label),
   // all of which are muted-foreground or foreground and pass the text pairs above at 4.5:1. so their border is a soft edge
-  // like the handoff, with the same floor as the card borders, and the floating shadow separates them from the page.
+  // like the original design, with the same floor as the card borders, and the floating shadow separates them from the page.
   test.each([
     ["input", "background"],
     ["input", "card"],
