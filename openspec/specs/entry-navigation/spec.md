@@ -130,8 +130,39 @@ On narrow screens a horizontal swipe on an entry SHALL move to the next or previ
 - **THEN** the view changes as before
 
 #### Scenario: wide screens
-- **WHEN** the screen is wide
-- **THEN** swiping does nothing, since the tabs are beside the word
+- **WHEN** the screen is wide and the swipe is on the left pane, where the word is
+- **THEN** swiping does nothing, since the word is the only entry there
+
+### Requirement: Swipe between root and pattern on the split layout
+On the two-pane layout, a horizontal swipe on the right pane SHALL move between its root and pattern tabs, in tab order, the same way choosing the tab does (the same slide and the same address). It SHALL only apply when both tabs apply, and it SHALL work for touch and pen only. The tabs and their arrow keys SHALL remain. The left pane SHALL NOT respond to swipes.
+
+#### Scenario: swipe forward to pattern
+- **WHEN** the root tab is open and a user swipes the right pane toward the leading side
+- **THEN** the pattern tab opens and the left pane keeps its word
+
+#### Scenario: swipe back to root
+- **WHEN** the pattern tab is open and a user swipes the right pane toward the trailing side
+- **THEN** the root tab opens
+
+#### Scenario: no further tab
+- **WHEN** a user swipes forward on the pattern tab or back on the root tab
+- **THEN** nothing happens
+
+#### Scenario: only one tab applies
+- **WHEN** the word has a root but no pattern, or the other way round
+- **THEN** swiping the right pane does nothing
+
+#### Scenario: mouse drag
+- **WHEN** a user drags with a mouse on the right pane
+- **THEN** the tab does not change
+
+#### Scenario: left pane
+- **WHEN** a user swipes the left pane
+- **THEN** nothing changes
+
+#### Scenario: a deliberate swipe only
+- **WHEN** a user scrolls the right pane mostly up or down, or starts a swipe at the screen edge
+- **THEN** the tab does not change
 
 ### Requirement: A swipe must be deliberate
 A swipe SHALL need a clear sideways movement, more sideways than vertical and past a minimum distance, so scrolling and taps are not mistaken for it. It SHALL be ignored when it starts at the screen edge (so the phone's own back gesture works), on content that scrolls sideways, and in the search pill.

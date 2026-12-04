@@ -7,7 +7,7 @@ lets a learner copy the Arabic word at the top of a word, root or pattern view i
 ## Requirements
 
 ### Requirement: Copy button on entry headings
-The heading of a word, root or pattern view SHALL have a copy button next to the Arabic. Its accessible name SHALL name what it copies, and it SHALL be a real button with a touch target of at least 44px. A heading beside another entry (the wide right pane) SHALL have its own button for its own Arabic.
+The heading of a word, root or pattern view SHALL have a copy button in the top corner of its header, out of the way so the Arabic and the lines under it stay centred. Its accessible name SHALL name what it copies, and it SHALL be a real button with a touch target of at least 44px. A heading beside another entry (the wide right pane) SHALL have its own button for its own Arabic.
 
 #### Scenario: a button on every entry heading
 - **WHEN** a word, root or pattern view is open
@@ -33,20 +33,28 @@ The button SHALL copy the heading's Arabic exactly as the reading mode shows it.
 - **THEN** the clipboard follows the new mode
 
 ### Requirement: Feedback
-After a copy the app SHALL confirm it in text that a screen reader announces politely, and show it for a short time. If the copy fails (the clipboard is blocked or unavailable) the app SHALL say so and say what to do instead, and SHALL NOT throw or show a raw error.
+After a copy the app SHALL confirm it with a short message in a floating chip that rises from behind the search pill, without moving the page content, and that a screen reader announces politely. The copy button SHALL show a done icon while the confirmation shows. If the copy fails (the clipboard is blocked or unavailable) the chip SHALL say so and say what to do instead, and the app SHALL NOT throw or show a raw error. With reduced motion the chip SHALL fade in and out and not move.
 
 #### Scenario: success
 - **WHEN** a copy succeeds
-- **THEN** the button shows a done icon and a polite status says "Copied", then both go back after a couple of seconds (the failure message stays a little longer, about six, since it asks the person to do something)
+- **THEN** the button shows a done icon, the chip says "Copied" and a screen reader hears it, then both go back after a couple of seconds
+
+#### Scenario: no layout shift
+- **WHEN** the chip appears or goes
+- **THEN** nothing on the page moves
 
 #### Scenario: repeated presses
-- **WHEN** the user presses the button again before the status has gone
-- **THEN** the status restarts and the word is copied again
+- **WHEN** the user presses the button again before the chip has gone
+- **THEN** the chip stays and its time restarts, and the word is copied again
 
 #### Scenario: failure
 - **WHEN** the browser refuses the clipboard write
-- **THEN** the status says the copy did not work and that the word can be selected and copied by hand, and the page is otherwise unchanged
+- **THEN** the chip says the copy did not work and that the word can be selected and copied by hand, stays about six seconds, and the page is otherwise unchanged
 
 #### Scenario: moving to another entry
-- **WHEN** the user opens another entry while a status is showing
-- **THEN** the status is gone and does not carry over to the new heading
+- **WHEN** the user opens another entry while the chip is showing
+- **THEN** the chip is gone and does not carry over
+
+#### Scenario: reduced motion
+- **WHEN** the user prefers reduced motion
+- **THEN** the chip appears and goes without sliding
