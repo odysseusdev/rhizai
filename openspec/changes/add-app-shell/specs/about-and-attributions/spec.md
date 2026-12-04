@@ -14,7 +14,7 @@ The menu button SHALL open a popover anchored above it, holding a theme control 
 
 #### Scenario: theme control state
 - **WHEN** the popover is open
-- **THEN** the current theme option is exposed as selected
+- **THEN** the current theme option is exposed as pressed (`aria-pressed`)
 
 ### Requirement: About modal
 

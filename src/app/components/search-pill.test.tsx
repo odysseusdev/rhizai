@@ -49,4 +49,12 @@ describe("SearchPill", () => {
       container.querySelector('[data-slot="input-group"]'),
     ).not.toHaveClass("shadow-float");
   });
+
+  test("lets the text pick its own direction, so Arabic and English both read naturally", () => {
+    render(<StatefulPill />);
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveAttribute(
+      "dir",
+      "auto",
+    );
+  });
 });
