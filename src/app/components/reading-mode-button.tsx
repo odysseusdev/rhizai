@@ -38,6 +38,7 @@ export function ReadingModeButton(): React.JSX.Element {
         variant="outline"
         size="icon-lg"
         aria-label={describeMode(mode)}
+        data-round-button=""
         onClick={handleClick}
         className="size-14 flex-col gap-0 rounded-full shadow-float"
       >

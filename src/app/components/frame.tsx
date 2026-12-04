@@ -45,7 +45,10 @@ export function Frame({
       )}
     >
       <header
-        className={cn("flex justify-center py-7", isResults && "md:hidden")}
+        className={cn(
+          "flex justify-center py-7 [view-transition-name:site-header]",
+          isResults && "md:hidden",
+        )}
       >
         <Link to="/" aria-label="rhizai, back to the start">
           <Wordmark size="header" />

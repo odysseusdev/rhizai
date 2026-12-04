@@ -49,6 +49,7 @@ export function PatternView({
     <article className="flex flex-col gap-6 pb-4">
       {!embedded && <title>{`${pattern.template} · rhizai`}</title>}
       <EntryHeader
+        entryKey={`pattern:${patternId}`}
         label="Pattern"
         arabic={pattern.template}
         pill={pattern.meaning}

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Frame } from "@/components/frame";
 import { LoadState } from "@/components/load-state";
+import { ResultsSkeleton } from "@/components/results-skeleton";
 import { ResultsView } from "@/components/results-view";
 import { useRequiredDictionary } from "@/data/dictionary-provider";
 import { useSearchText } from "@/state/use-search-text";
@@ -34,12 +35,14 @@ export function SearchResultsScreen(): React.JSX.Element {
       <Frame layout={isEmpty ? "panes" : "results"}>
         {isEmpty ? undefined : dictionary.status === "ready" &&
           results !== undefined ? (
-          <ResultsView results={results} data={dictionary.data} />
+          // keyed on the query, so each new list fades in from part way, with no blank frame. see `results-in` in the styles.
+          <div key={results.query} className="results-in">
+            <ResultsView results={results} data={dictionary.data} />
+          </div>
+        ) : dictionary.status === "error" ? (
+          <LoadState status="error" onRetry={dictionary.retry} />
         ) : (
-          <LoadState
-            status={dictionary.status === "error" ? "error" : "loading"}
-            onRetry={dictionary.retry}
-          />
+          <ResultsSkeleton />
         )}
       </Frame>
     </>

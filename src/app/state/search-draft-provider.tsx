@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLocation } from "react-router";
+import { startFirstSearchMotion } from "./first-search-motion";
 import { useSearchText } from "./use-search-text";
 
 type SearchDraftContextValue = {
@@ -36,6 +38,7 @@ export function SearchDraftProvider({
   children,
 }: SearchDraftProviderProps): React.JSX.Element {
   const { text, setText } = useSearchText();
+  const { pathname } = useLocation();
   const [draft, setDraftState] = useState<string>(text);
   const latestDraft = useRef<string>(text);
   // the texts we have written to the address that it may not have caught up with yet
@@ -61,6 +64,10 @@ export function SearchDraftProvider({
     latestDraft.current = next;
     inFlight.current.add(next);
     setDraftState(next);
+    // the first letter on the landing screen moves to the results, with a short animation. later letters do not.
+    if (pathname === "/" && next !== "") {
+      startFirstSearchMotion();
+    }
     setText(next);
   }
 

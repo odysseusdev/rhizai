@@ -95,3 +95,99 @@
     scroll-behavior: auto;
   }
 }
+
+/* slides between views. react tags the elements with a class for the direction (see use-directed-navigate).
+   the leading side is the left, since the app chrome is ltr. */
+@keyframes slide-in-from-trailing {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-in-from-leading {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-out-to-leading {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-out-to-trailing {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* a navigation with no direction stays instant, so the browser's default crossfade of the page is switched off */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* the slide is clipped to the box of the element that slides, so on wide screens it stays inside its pane, behind the divider */
+::view-transition-group(.slide-in-forward),
+::view-transition-group(.slide-out-forward),
+::view-transition-group(.slide-in-back),
+::view-transition-group(.slide-out-back) {
+  overflow: clip;
+}
+
+::view-transition-new(.slide-in-forward) {
+  animation: 280ms ease-out both slide-in-from-trailing;
+}
+::view-transition-old(.slide-out-forward) {
+  animation: 280ms ease-out both slide-out-to-leading;
+}
+::view-transition-new(.slide-in-back) {
+  animation: 280ms ease-out both slide-in-from-leading;
+}
+::view-transition-old(.slide-out-back) {
+  animation: 280ms ease-out both slide-out-to-trailing;
+}
+
+/* reduced motion: no view transition animates at all */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/* the wordmark, bottom bar and its fade do not change between views, so only the new snapshot shows.
+   crossfading two copies of them stacks their shadows and translucent edges, which shows as ghosting under the sliding content. */
+::view-transition-old(site-header),
+::view-transition-old(bottom-bar),
+::view-transition-old(bottom-fade) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(bottom-bar),
+::view-transition-new(bottom-fade) {
+  animation: none;
+}
+
+/* the browser stacks groups with the entering view last, so it would slide over the bar. these groups are positioned by the browser, so z-index lifts them above it. */
+::view-transition-group(site-header) {
+  z-index: 8;
+}
+::view-transition-group(bottom-fade) {
+  z-index: 9;
+}
+::view-transition-group(bottom-bar),
+::view-transition-group(view-strip) {
+  z-index: 10;
+}
+
+/* a new list of results fades in from part way, in 150ms. it is a plain animation and not a view transition on purpose:
+   a view transition pauses the page while it starts, and keys typed then reached the input but not React, so letters were lost. */
+@keyframes results-in {
+  from {
+    opacity: 0.4;
+  }
+}
+.results-in {
+  animation: results-in 150ms ease-out;
+}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import {
@@ -354,5 +354,39 @@ describe("detail rows", () => {
     const panelId: string | null = row.getAttribute("aria-controls");
     expect(panelId).not.toBeNull();
     expect(document.getElementById(panelId ?? "")).not.toBeNull();
+  });
+});
+
+describe("focus on opening a word", () => {
+  test("a reload leaves focus alone", async () => {
+    renderAt("/word/0");
+    await entryPane();
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
+  });
+
+  test("opening another word moves focus to its heading", async () => {
+    const user = renderAt("/word/0");
+    await entryPane();
+    await user.click(screen.getByRole("button", { name: "open word 3" }));
+    const heading: HTMLElement = await screen.findByRole("heading", {
+      level: 1,
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+});
+
+describe("root and pattern chips", () => {
+  test("dim under the pointer and when pressed, and keep their focus ring", async () => {
+    renderAt("/word/0");
+    await entryPane();
+    for (const name of [/^Root/, /^Pattern/]) {
+      const chip: HTMLElement = await screen.findByRole("link", { name });
+      expect(chip).toHaveClass(
+        "hover:opacity-80",
+        "active:opacity-70",
+        "transition-opacity",
+        "focus-visible:ring-3",
+      );
+    }
   });
 });

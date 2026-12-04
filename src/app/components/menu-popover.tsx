@@ -55,6 +55,7 @@ export function MenuPopover({
             variant="outline"
             size="icon-lg"
             aria-label="Menu"
+            data-round-button=""
             className="size-14 rounded-full shadow-float"
           />
         }
