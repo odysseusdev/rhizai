@@ -13,10 +13,10 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 2. Search engine
 
-- [ ] 2.1 Add `src/lib/search/fold-latin.ts` and `latin-root-letters.ts` with tests: case and accent folding (`kātib` and `katib`), and root letters to Latin (`ك ت ب` to `k-t-b`, including hamza and ayn). verify the tests pass in the node project.
-- [ ] 2.2 Add `build-search-index.ts` (gloss word and folded transliteration to lemma ids, root-gloss words to root ids). verify tests on a small fixture, and that building from the real files finishes within the budget set in 1.5.
-- [ ] 2.3 Add `search-dictionary.ts` and `rank-results.ts`: Arabic path (exact, prefix by binary search over sorted form keys), English path (all words must match, last word as prefix), roots, patterns, patterns from words, ordering and caps. verify tests for each scenario in the `dictionary-search` spec on a fixture, including a one-letter query hitting the caps.
-- [ ] 2.4 Confirm the real `forms.json` keys are in code-unit order (a test, and sort once at load if not). add the base-word function for a root (fewest-letter verb, else first member). verify a test against the real files for `كاتبون`, `كتب` (words `كَتَبَ` and `كُتُب`, root `ك ت ب`), `كَاتِب` with harakat, `katib`, `writer`, `to write`, and the base word of `ك ت ب` being `كَتَبَ`. measure search time per query with the real index and record it in design.md.
+- [x] 2.1 Add `src/lib/search/fold-latin.ts` and `latin-root-letters.ts` with tests: case and accent folding (`kātib` and `katib`), and root letters to Latin (`ك ت ب` to `k-t-b`, including hamza and ayn). verify the tests pass in the node project.
+- [x] 2.2 Add `build-search-index.ts` (gloss word and folded transliteration to lemma ids, root-gloss words to root ids). verify tests on a small fixture, and that building from the real files finishes within the budget set in 1.5.
+- [x] 2.3 Add `search-dictionary.ts` and `rank-results.ts`: Arabic path (exact, prefix by binary search over sorted form keys), English path (all words must match, last word as prefix), roots, patterns, patterns from words, ordering and caps. verify tests for each scenario in the `dictionary-search` spec on a fixture, including a one-letter query hitting the caps.
+- [x] 2.4 Confirm the real `forms.json` keys are in code-unit order (a test, and sort once at load if not). add the base-word function for a root (fewest-letter verb, else first member). verify a test against the real files for `كاتبون`, `كتب` (words `كَتَبَ` and `كُتُب`, root `ك ت ب`), `كَاتِب` with harakat, `katib`, `writer`, `to write`, and the base word of `ك ت ب` being `كَتَبَ`. measure search time per query with the real index and record it in design.md.
 
 ## 3. Search results
 

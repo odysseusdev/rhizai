@@ -146,6 +146,8 @@ no new voice is needed. the rules in AGENTS.md apply: sentence case, proper noun
 
 - built size of the browser packages, standalone and minified then gzipped: `@tanstack/react-query` about 11 kB, `zod` classic about 91 kB, `zod/mini` about 7 kB. the whole app's js went from 181.5 kB to 160.8 kB gzipped when the schemas moved to `zod/mini`, so that is what the app uses. the schemas are typed against `src/lib/schema.ts`.
 - fetch, parse and validate for the real files, measured in bun on a desktop (the cpu could not be throttled without a browser run): `forms.json` parse 77 ms and validate 151 ms, `lemmas.json` 15 ms and 17 ms, the rest under 5 ms. about 270 ms in total, so about 1.1 s on a cpu four times slower. the budget is 400 ms on desktop, which this meets, and the phone check in 7.3 confirms it on a real device.
+- search on the real data, in bun on a desktop: building the search index 112 ms (once, after the files load), then 0 to 10 ms a query, the slowest being the one-letter `a` over 12,517 words. so the load budget holds: about 270 ms to fetch-parse-validate plus 112 ms to index is about 380 ms against the 400 ms budget. it is tight, and the phone check in 7.3 is where it is confirmed.
+- the forms keys in the real file are already in code-unit order, so prefix search needs no sort. five of 31,321 lemmas are not in the forms index under their own spelling (none matter for search).
 - vite inlined `patterns.json` (2 kB) as a data url. `assetsInlineLimit` now keeps json as real files, and the built output has all five as hashed assets.
 
 ## Risks / Trade-offs

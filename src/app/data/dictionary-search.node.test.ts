@@ -1,0 +1,121 @@
+import { readFile } from "node:fs/promises";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { DictionaryData } from "../../lib/schema";
+import { baseWordOfRoot } from "../../lib/search/base-word-of-root";
+import {
+  buildSearchIndex,
+  type SearchIndex,
+} from "../../lib/search/build-search-index";
+import {
+  type SearchResults,
+  searchDictionary,
+} from "../../lib/search/search-dictionary";
+import { parseDictionaryFile } from "./dictionary-schemas";
+
+/** the real generated files, so a pipeline change that breaks search fails here */
+let data: DictionaryData;
+let index: SearchIndex;
+
+beforeAll(async () => {
+  const load = async (name: string): Promise<unknown> =>
+    JSON.parse(
+      await readFile(
+        new URL(`../../../data/generated/${name}.json`, import.meta.url),
+        "utf8",
+      ),
+    );
+  data = {
+    lemmas: parseDictionaryFile("lemmas", await load("lemmas")),
+    roots: parseDictionaryFile("roots", await load("roots")),
+    patterns: parseDictionaryFile("patterns", await load("patterns")),
+    labels: parseDictionaryFile("labels", await load("labels")),
+    forms: parseDictionaryFile("forms", await load("forms")),
+  };
+  index = buildSearchIndex(data);
+}, 30_000);
+
+/**
+ * searches the real data.
+ * @param query what the user typed
+ * @returns the results
+ */
+function search(query: string): SearchResults {
+  return searchDictionary(data, index, query);
+}
+
+/**
+ * the headwords of the listed words.
+ * @param results search results
+ * @returns the headwords in order
+ */
+function headwords(results: SearchResults): string[] {
+  return results.words.map((word) => data.lemmas[word.lemmaId]?.headword ?? "");
+}
+
+describe("search on the real data", () => {
+  it("keeps the form keys in order, so prefix search needs no sorting", () => {
+    expect(index.formKeys).toEqual(Object.keys(data.forms));
+  });
+
+  it("finds كَاتِب from the plural كاتبون and says it is a plural", () => {
+    const results: SearchResults = search("كاتبون");
+    expect(headwords(results)).toContain("كَاتِب");
+    const labelled = results.words.find(
+      (word) => word.matchedForm?.labelId !== undefined,
+    );
+    expect(data.labels[labelled?.matchedForm?.labelId ?? -1]).toMatch(/plural/);
+  });
+
+  it("returns كَتَبَ and the root ك ت ب for كتب, with patterns from the words", () => {
+    const results: SearchResults = search("كتب");
+    expect(headwords(results)).toContain("كَتَبَ");
+    expect(
+      results.roots.map((root) => data.roots[root.rootId]?.letters),
+    ).toContain("ك ت ب");
+    expect(results.patternsFrom).toBe("words");
+    expect(results.patterns.length).toBeGreaterThan(0);
+  });
+
+  it("ignores harakat", () => {
+    expect(headwords(search("كَاتِب"))).toContain("كَاتِب");
+  });
+
+  it("finds كَاتِب from the transliteration katib without accents", () => {
+    expect(headwords(search("katib")).slice(0, 10)).toContain("كَاتِب");
+  });
+
+  it("finds words glossed writer, and the root for writing", () => {
+    const writer: SearchResults = search("writer");
+    expect(
+      writer.words.some((word) =>
+        data.lemmas[word.lemmaId]?.glosses.some((gloss) =>
+          gloss.includes("writer"),
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      search("writing").roots.map((root) => data.roots[root.rootId]?.letters),
+    ).toContain("ك ت ب");
+  });
+
+  it("finds كَتَبَ for the english to write", () => {
+    expect(headwords(search("to write"))).toContain("كَتَبَ");
+  });
+
+  it("opens the root ك ت ب on the verb كَتَبَ", () => {
+    const rootId: number = data.roots.findIndex(
+      (root) => root.letters === "ك ت ب",
+    );
+    const base: number | undefined = baseWordOfRoot(data, rootId);
+    expect(data.lemmas[base ?? -1]?.headword).toBe("كَتَبَ");
+  });
+
+  it("stays quick on one-letter queries", () => {
+    for (const query of ["ك", "a", "ا"]) {
+      const started: number = performance.now();
+      const results: SearchResults = search(query);
+      expect(performance.now() - started).toBeLessThan(100);
+      expect(results.words.length).toBeLessThanOrEqual(30);
+    }
+  });
+});
