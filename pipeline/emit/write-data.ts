@@ -76,7 +76,7 @@ export function renderDetailFiles(
   return {
     [DETAIL_FILES.moreMeanings]: formatObjectLines(moreMeanings),
     [DETAIL_FILES.etymology]: formatObjectLines(etymology),
-    [DETAIL_FILES.forms]: formatObjectLines(forms),
+    [DETAIL_FILES.wordForms]: formatObjectLines(forms),
   };
 }
 

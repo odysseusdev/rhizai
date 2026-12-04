@@ -10,7 +10,7 @@ branch `feat/add-word-details`, cut from `feat/add-word-lookup` (not yet merged)
 
 ## 2. App data
 
-- [ ] 2.1 Add the zod schemas for the three files, the `?url` imports, and one lazy query per file (enabled on demand, retry off, kept for the visit), plus the manifest schema check for version 2. verify tests for each schema (good and malformed), a test against the real files, and component tests with MSW that nothing is requested until a row is enabled, and a failed file retries alone.
+- [x] 2.1 Add the zod schemas for the three files, the `?url` imports, and one lazy query per file (enabled on demand, retry off, kept for the visit), plus the manifest schema check for version 2. verify tests for each schema (good and malformed), a test against the real files, and component tests with MSW that nothing is requested until a row is enabled, and a failed file retries alone.
 
 ## 3. Word view rows
 

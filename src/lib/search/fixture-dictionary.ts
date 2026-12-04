@@ -1,4 +1,11 @@
-import type { DictionaryData, FormCandidate } from "../schema";
+import {
+  DETAIL_FLAGS,
+  type DictionaryData,
+  type EtymologyFile,
+  type FormCandidate,
+  type MoreMeaningsFile,
+  type WordFormsFile,
+} from "../schema";
 
 /** forms keys are kept in code-unit order, like the real file, so prefix search can binary search them */
 function sortedForms(
@@ -25,6 +32,7 @@ export const FIXTURE_DICTIONARY: DictionaryData = {
       rootId: 0,
       patternId: 0,
       pageTitle: "كتب",
+      detailFlags: DETAIL_FLAGS.etymology | DETAIL_FLAGS.forms,
     },
     {
       headword: "كُتُب",
@@ -43,6 +51,7 @@ export const FIXTURE_DICTIONARY: DictionaryData = {
       rootId: 0,
       patternId: 2,
       pageTitle: "كاتب",
+      detailFlags: DETAIL_FLAGS.moreMeanings,
     },
     {
       headword: "كِتَاب",
@@ -51,6 +60,7 @@ export const FIXTURE_DICTIONARY: DictionaryData = {
       transliteration: "kitāb",
       rootId: 0,
       pageTitle: "كتاب",
+      detailFlags: DETAIL_FLAGS.etymology | DETAIL_FLAGS.forms,
     },
     {
       headword: "مَكْتَب",
@@ -107,4 +117,25 @@ export const FIXTURE_DICTIONARY: DictionaryData = {
     درس: [[6]],
     دارس: [[7]],
   }),
+};
+
+/** the detail files for the fixture words, keyed by lemma id like the real files */
+export const FIXTURE_DETAILS: {
+  moreMeanings: MoreMeaningsFile;
+  etymology: EtymologyFile;
+  wordForms: WordFormsFile;
+} = {
+  moreMeanings: { "2": ["scribe", "secretary of state"] },
+  etymology: {
+    "0": "From Proto-Semitic *katab- <b>to write</b>.",
+    "3": "From the verb كَتَبَ (kataba).",
+  },
+  wordForms: {
+    "0": [
+      ["يَكْتُبُ", "present, he"],
+      ["اُكْتُبْ", "command, you (masculine)"],
+      ["كِتَابَة", "verbal noun"],
+    ],
+    "3": [["كُتُب", "plural"]],
+  },
 };

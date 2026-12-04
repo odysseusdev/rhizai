@@ -12,7 +12,7 @@ export const DETAIL_FLAGS = {
 export const DETAIL_FILES = {
   moreMeanings: "more-meanings.json",
   etymology: "etymology.json",
-  forms: "word-forms.json",
+  wordForms: "word-forms.json",
 } as const;
 
 /** where a root came from: wiktionary, or the name of the inference method */
@@ -80,6 +80,13 @@ export type Manifest = {
   schemaVersion: number;
   source: string;
   licence: string;
+};
+
+/** the detail files, one key per file. each loads on its own when its row is opened. */
+export type DetailData = {
+  moreMeanings: MoreMeaningsFile;
+  etymology: EtymologyFile;
+  wordForms: WordFormsFile;
 };
 
 /** everything the app holds once every dictionary file has loaded, one key per file */
