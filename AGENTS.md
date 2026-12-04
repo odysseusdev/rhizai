@@ -75,5 +75,6 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - state, first that fits: server data stays on the server, never copied into a global store → shareable ui state in the url → `useState`/`useReducer` → context for small cross-tree things → a store only for real global client state.
 - components only use semantic tokens, never raw values or primitives.
 - tests: Testing Library, query by role first.
+- arabic and transliteration in the app go through `<Arabic>` and `<Transliteration>` (`src/app/components/`), never raw text, so the reading mode applies everywhere. `<Arabic>` takes a `size` (hero, row, ui, inline) that maps to a default tailwind size at or above the floors.
 - no memoising until measured. lazy-load heavy client pieces.
 - package-backed choices were decided in the `add-app-shell` change (design decision 11): icons are `lucide-react`. no forms package until a real form exists. data fetching will be TanStack Query, network mocks MSW and fetched-data validation zod, each installed in `add-word-lookup` after a fresh check. stories are deferred to `add-word-lookup`.

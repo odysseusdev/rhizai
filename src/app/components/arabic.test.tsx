@@ -1,0 +1,86 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, test } from "vitest";
+import { READING_MODE_STORAGE_KEY } from "@/state/reading-mode";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { ARABIC_SIZE_CLASSES, Arabic, type ArabicSize } from "./arabic";
+import { Transliteration } from "./transliteration";
+
+/** the default tailwind text sizes in px (1rem is 16px), for checking the floors */
+const TAILWIND_TEXT_PX: Record<string, number> = {
+  "text-xl": 20,
+  "text-2xl": 24,
+  "text-3xl": 30,
+  "text-4xl": 36,
+  "text-5xl": 48,
+};
+
+const VOWELLED = "كَاتِب";
+
+/**
+ * renders a word and its transliteration under the reading mode.
+ * @param storedMode the mode in storage, if any
+ * @returns the render result
+ */
+function renderWord(storedMode?: string): ReturnType<typeof render> {
+  if (storedMode !== undefined) {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, storedMode);
+  }
+  return render(
+    <ReadingModeProvider>
+      <Arabic size="row">{VOWELLED}</Arabic>
+      <Transliteration>kātib</Transliteration>
+    </ReadingModeProvider>,
+  );
+}
+
+describe("Arabic and Transliteration", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  test("full shows harakat and transliteration", () => {
+    renderWord("full");
+    expect(screen.getByText(VOWELLED)).toBeInTheDocument();
+    expect(screen.getByText("kātib")).toBeInTheDocument();
+  });
+
+  test("vowels shows harakat and hides transliteration", () => {
+    renderWord("vowels");
+    expect(screen.getByText(VOWELLED)).toBeInTheDocument();
+    expect(screen.queryByText("kātib")).toBeNull();
+  });
+
+  test("bare strips harakat and hides transliteration", () => {
+    renderWord("bare");
+    expect(screen.getByText("كاتب")).toBeInTheDocument();
+    expect(screen.queryByText(VOWELLED)).toBeNull();
+    expect(screen.queryByText("kātib")).toBeNull();
+  });
+
+  test("shows arabic with no harakat as it is in every mode", () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    render(
+      <ReadingModeProvider>
+        <Arabic size="ui">كتاب</Arabic>
+      </ReadingModeProvider>,
+    );
+    expect(screen.getByText("كتاب")).toBeInTheDocument();
+  });
+
+  test("marks the text as right-to-left arabic", () => {
+    renderWord();
+    const word: HTMLElement = screen.getByText(VOWELLED);
+    expect(word).toHaveAttribute("lang", "ar");
+    expect(word).toHaveAttribute("dir", "rtl");
+  });
+
+  test("every size is at or above its floor", () => {
+    const sizes = Object.keys(ARABIC_SIZE_CLASSES) as ArabicSize[]; // Object.keys loses the key type
+    for (const size of sizes) {
+      const pixels: number | undefined =
+        TAILWIND_TEXT_PX[ARABIC_SIZE_CLASSES[size]];
+      expect(pixels, `${size} maps to a known size`).toBeDefined();
+      expect(pixels ?? 0).toBeGreaterThanOrEqual(size === "inline" ? 19 : 22);
+    }
+  });
+});

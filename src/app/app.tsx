@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { Frame } from "@/components/frame";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 
 /**
@@ -25,15 +26,17 @@ export function AppRoutes(): React.JSX.Element {
 }
 
 /**
- * the app root: theme, router and screens.
+ * the app root: theme, reading mode, router and screens.
  * @returns the app element
  */
 export function App(): React.JSX.Element {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <ReadingModeProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </ReadingModeProvider>
     </ThemeProvider>
   );
 }
