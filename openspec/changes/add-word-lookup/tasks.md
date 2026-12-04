@@ -41,10 +41,10 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 6. Navigation on narrow and wide
 
-- [ ] 6.1 Add `<ViewStrip>` (shadcn tabs), with only the segments that apply and the selected state from the route. verify tests for all three segments, no pattern segment when there is no pattern, and choosing a segment navigating.
-- [ ] 6.2 Add `use-is-wide.ts` and make the `/root/:id` and `/pattern/:id` routes put the base word or first example on the left and the matching tab on the right on wide. verify tests for the hook (including reacting to a change) and for each route on both widths.
-- [ ] 6.3 Add `<WideTabs>`: root and pattern tabs, only those that apply, `?tab=` kept when a word is picked from a list, the shell's empty state when there is neither. verify tests for picking a word keeping the tab and highlight, and a word with neither root nor pattern.
-- [ ] 6.4 Resizing across the breakpoint keeps the entry, the search text and the loaded data. verify a component test that widens and narrows with a root view open and with a word and tab open.
+- [x] 6.1 Add `<ViewStrip>` (shadcn tabs), with only the segments that apply and the selected state from the route. verify tests for all three segments, no pattern segment when there is no pattern, and choosing a segment navigating.
+- [x] 6.2 Add `use-is-wide.ts` and make the `/root/:id` and `/pattern/:id` routes put the base word or first example on the left and the matching tab on the right on wide. verify tests for the hook (including reacting to a change) and for each route on both widths.
+- [x] 6.3 Add `<WideTabs>`: root and pattern tabs, only those that apply, `?tab=` kept when a word is picked from a list, the shell's empty state when there is neither. verify tests for picking a word keeping the tab and highlight, and a word with neither root nor pattern.
+- [x] 6.4 Resizing across the breakpoint keeps the entry, the search text and the loaded data. verify a component test that widens and narrows with a root view open and with a word and tab open.
 
 ## 7. Whole-app checks and docs
 

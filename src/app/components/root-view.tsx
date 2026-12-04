@@ -21,6 +21,8 @@ type RootViewProps = {
   currentLemmaId?: number;
   /** on wide screens the word list picks keep the root tab open */
   keepTab?: boolean;
+  /** shown beside a word on a wide screen: no page title of its own, and its heading is one level down */
+  embedded?: boolean;
 };
 
 /**
@@ -31,6 +33,7 @@ type RootViewProps = {
  * @param props.rootId the root's id
  * @param props.searchText what was searched
  * @param props.currentLemmaId the word to highlight
+ * @param props.embedded whether it sits beside a word, so it leaves the page title and top heading to the word
  * @param props.keepTab whether picking a word keeps the root tab open (wide screens)
  * @returns the root view, or null when the id is not a root
  */
@@ -40,6 +43,7 @@ export function RootView({
   searchText,
   currentLemmaId,
   keepTab = false,
+  embedded = false,
 }: RootViewProps): React.JSX.Element | null {
   const { mode } = useReadingMode();
   const [showAll, setShowAll] = useState<boolean>(false);
@@ -54,13 +58,14 @@ export function RootView({
 
   return (
     <article className="flex flex-col gap-4 pb-4">
-      <title>{`${root.letters} · rhizai`}</title>
+      {!embedded && <title>{`${root.letters} · rhizai`}</title>}
       <EntryHeader
         label="Root"
         arabic={root.letters}
         transliteration={latinRootLetters(root.letters)}
         pill={root.gloss}
         pillTone="root"
+        headingLevel={embedded ? 2 : 1}
       />
       <section
         aria-labelledby="root-words"

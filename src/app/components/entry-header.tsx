@@ -14,6 +14,8 @@ type EntryHeaderProps = {
   pill?: ReactNode;
   /** which colours the pill uses: neutral for words, root, or pattern */
   pillTone?: "neutral" | "root" | "pattern";
+  /** the arabic is the page's h1. when a second entry shares the page (the wide right pane) it is an h2. */
+  headingLevel?: 1 | 2;
 };
 
 const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
@@ -30,6 +32,7 @@ const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
  * @param props.transliteration the transliteration, if any
  * @param props.pill the pill content, if any
  * @param props.pillTone the pill's colours
+ * @param props.headingLevel 1 for the main entry, 2 for one beside it
  * @returns the header element
  */
 export function EntryHeader({
@@ -38,15 +41,17 @@ export function EntryHeader({
   transliteration,
   pill,
   pillTone = "neutral",
+  headingLevel = 1,
 }: EntryHeaderProps): React.JSX.Element {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <header className="flex flex-col items-center gap-1 pt-7 pb-6 text-center">
       <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {label}
       </p>
-      <h1>
+      <Heading>
         <Arabic size="hero">{arabic}</Arabic>
-      </h1>
+      </Heading>
       {transliteration !== undefined && (
         <Transliteration className="text-base text-foreground">
           {transliteration}

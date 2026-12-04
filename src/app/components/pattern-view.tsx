@@ -15,6 +15,8 @@ type PatternViewProps = {
   currentLemmaId?: number;
   /** on wide screens the word list picks keep the pattern tab open */
   keepTab?: boolean;
+  /** shown beside a word on a wide screen: no page title of its own, and its heading is one level down */
+  embedded?: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ type PatternViewProps = {
  * @param props.patternId the pattern's id
  * @param props.searchText what was searched
  * @param props.currentLemmaId the word to highlight
+ * @param props.embedded whether it sits beside a word, so it leaves the page title and top heading to the word
  * @param props.keepTab whether picking a word keeps the pattern tab open (wide screens)
  * @returns the pattern view, or null when the id is not a pattern
  */
@@ -34,6 +37,7 @@ export function PatternView({
   searchText,
   currentLemmaId,
   keepTab = false,
+  embedded = false,
 }: PatternViewProps): React.JSX.Element | null {
   const { mode } = useReadingMode();
   const pattern = data.patterns[patternId];
@@ -42,12 +46,13 @@ export function PatternView({
   }
   return (
     <article className="flex flex-col gap-4 pb-4">
-      <title>{`${pattern.template} · rhizai`}</title>
+      {!embedded && <title>{`${pattern.template} · rhizai`}</title>}
       <EntryHeader
         label="Pattern"
         arabic={pattern.template}
         pill={pattern.meaning}
         pillTone="pattern"
+        headingLevel={embedded ? 2 : 1}
       />
       <section
         aria-labelledby="pattern-examples"
