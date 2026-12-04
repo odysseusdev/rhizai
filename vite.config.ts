@@ -8,6 +8,21 @@ export default defineConfig({
   // the logo and other static assets live in assets/ at the root
   publicDir: "assets",
   build: {
+    rolldownOptions: {
+      output: {
+        // the libraries change rarely and the app code often, so they get their own files and stay cached across releases.
+        // it also keeps every chunk under vite's 500 kB warning, which one combined bundle (about 555 kB) went over.
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor-react",
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+            { name: "vendor", test: /node_modules/ },
+          ],
+        },
+      },
+    },
     // the small dictionary files (patterns.json) must stay real files, so the app fetches every dictionary file the same way
     assetsInlineLimit: (filePath: string): boolean | undefined =>
       filePath.endsWith(".json") ? false : undefined,
