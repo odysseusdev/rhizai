@@ -36,12 +36,12 @@ export function AboutDialog({
         <DialogHeader>
           <DialogTitle>About</DialogTitle>
           <DialogDescription>
-            A root-first Arabic dictionary. Look up any word to see the root it
-            grows from and the pattern that shaped it.
+            rhizai is a root-first Arabic dictionary for learners. Look up a
+            word and see the root it comes from and the pattern that shaped it.
           </DialogDescription>
         </DialogHeader>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-muted-foreground">
-          <dt>App version</dt>
+          <dt>Version</dt>
           <dd className="text-foreground">{appVersion}</dd>
           <dt>Dictionary data</dt>
           <dd className="text-foreground">{manifest.dataVersion}</dd>

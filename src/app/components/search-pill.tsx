@@ -42,7 +42,7 @@ export function SearchPill({
       <InputGroup
         className={cn(
           "h-12 rounded-full border-input bg-card text-card-foreground dark:bg-card",
-          floating && "shadow-float",
+          floating && "h-14 shadow-float",
         )}
       >
         <InputGroupAddon align="inline-start" className="ps-4">

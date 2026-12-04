@@ -28,7 +28,7 @@ describe("ReadingModeButton", () => {
       name: "Reading mode: Full",
     });
     expect(button).toHaveTextContent("Full");
-    expect(button).toHaveClass("size-12");
+    expect(button).toHaveClass("size-14");
   });
 
   test("cycles full, vowels, bare and back, renaming itself each time", async () => {

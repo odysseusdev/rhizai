@@ -58,7 +58,7 @@ Outside the landing screen the app SHALL show a bottom bar with a reading-mode b
 
 ### Requirement: Empty panes
 
-Until an entry is loaded, the frame SHALL show an empty state in its content area (both panes on wide), saying there is nothing to show yet.
+Until an entry is loaded, the frame SHALL show an empty state in its content area (both panes on wide), saying there is nothing to show yet ("Nothing here yet" with a hint to search, and "No root or pattern yet" in the second pane).
 
 #### Scenario: frame with no entry
 - **WHEN** the frame is shown with no entry
@@ -66,7 +66,7 @@ Until an entry is loaded, the frame SHALL show an empty state in its content are
 
 ### Requirement: Not found
 
-The app SHALL show a not-found screen inside the frame for any url it has no screen for, with a link back to the landing screen.
+The app SHALL show a not-found screen inside the frame for any url it has no screen for, with a link back to the landing screen. the copy is "Page not found", "There's nothing at this address." and "Back to the start".
 
 #### Scenario: unknown url
 - **WHEN** a user opens a url the app does not recognise
@@ -78,7 +78,7 @@ The app SHALL show a not-found screen inside the frame for any url it has no scr
 
 ### Requirement: Data version check
 
-On start the app SHALL compare the dataset manifest's schema version with the one it understands. If they differ, it SHALL show a full-screen error saying the dictionary data is not one this version of the app can read and to reload or update, and it SHALL NOT show the frame or landing.
+On start the app SHALL compare the dataset manifest's schema version with the one it understands. If they differ, it SHALL show a full-screen error saying the dictionary data is not one this version of the app can read and to reload or update, and it SHALL NOT show the frame or landing. the screen reads "This version of rhizai can't read the dictionary data", tells the user to reload and then update the app if that fails, and has a "Reload" button.
 
 #### Scenario: matching schema version
 - **WHEN** the manifest schema version equals the app's

@@ -39,7 +39,7 @@ export function ReadingModeButton(): React.JSX.Element {
         size="icon-lg"
         aria-label={describeMode(mode)}
         onClick={handleClick}
-        className="flex-col gap-0 rounded-full shadow-float"
+        className="size-14 flex-col gap-0 rounded-full shadow-float"
       >
         {/* the glyph is drawn by css so the only visible text is the label, which the name contains */}
         <span

@@ -18,7 +18,7 @@ The menu button SHALL open a popover anchored above it, holding a theme control 
 
 ### Requirement: About modal
 
-Choosing "About" SHALL open a modal with a one-paragraph description, the app version, the dictionary data version from the manifest, `© 2026 odysseusdev` linked to github, and the sentence that dictionary content is by Wiktionary contributors under CC BY-SA 4.0. The modal SHALL have a title and a close button, and SHALL close on the close button, a scrim tap or escape.
+Choosing "About" SHALL open a modal with a one-paragraph description (as in the mockup: "rhizai is a root-first Arabic dictionary for learners. Look up a word and see the root it comes from and the pattern that shaped it."), the app version, the dictionary data version from the manifest, `© 2026 odysseusdev` linked to github, and the sentence that dictionary content is by Wiktionary contributors under CC BY-SA 4.0. The modal SHALL have a title and a close button, and SHALL close on the close button, a scrim tap or escape.
 
 #### Scenario: showing versions
 - **WHEN** the about modal opens
