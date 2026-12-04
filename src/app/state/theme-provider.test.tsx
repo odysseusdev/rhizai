@@ -59,9 +59,9 @@ describe("pure helpers", () => {
     }
   });
 
-  test("parseThemeMode falls back to system for null and unknown text", () => {
+  test("parseThemeMode falls back to light for null and unknown text", () => {
     expect(parseThemeMode(null)).toBe(DEFAULT_THEME_MODE);
-    expect(parseThemeMode("purple")).toBe("system");
+    expect(parseThemeMode("purple")).toBe("light");
   });
 
   test("isDarkTheme follows the system only in system mode", () => {
@@ -73,11 +73,47 @@ describe("pure helpers", () => {
 });
 
 describe("ThemeProvider", () => {
-  test("first visit follows the operating system", () => {
+  test("first visit is light, even on a dark device", () => {
     stubSystemTheme(true);
+    renderProbe();
+    expect(screen.getByLabelText("current theme")).toHaveTextContent("light");
+    expect(isDarkPage()).toBe(false);
+  });
+
+  test("choosing system follows the device and survives a reload", async () => {
+    const system = stubSystemTheme(true);
+    const user = userEvent.setup();
+    const first = renderProbe();
+    await user.click(screen.getByRole("button", { name: "system" }));
+    expect(isDarkPage()).toBe(true);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("system");
+    first.unmount();
+    document.documentElement.classList.remove("dark");
     renderProbe();
     expect(screen.getByLabelText("current theme")).toHaveTextContent("system");
     expect(isDarkPage()).toBe(true);
+    act(() => system.setSystemDark(false));
+    expect(isDarkPage()).toBe(false);
+  });
+
+  test("the browser theme colour follows the shown theme, not the device", async () => {
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      '<meta name="theme-color" content="light-colour" data-light="light-colour" data-dark="dark-colour">',
+    );
+    const colour = (): string | null =>
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.getAttribute("content") ?? null;
+    stubSystemTheme(false);
+    const user = userEvent.setup();
+    renderProbe();
+    expect(colour()).toBe("light-colour");
+    await user.click(screen.getByRole("button", { name: "dark" }));
+    expect(colour()).toBe("dark-colour");
+    await user.click(screen.getByRole("button", { name: "light" }));
+    expect(colour()).toBe("light-colour");
+    document.querySelector('meta[name="theme-color"]')?.remove();
   });
 
   test("choosing dark applies it and survives a reload", async () => {
@@ -95,9 +131,11 @@ describe("ThemeProvider", () => {
     expect(isDarkPage()).toBe(true);
   });
 
-  test("system mode follows the operating system while open", () => {
+  test("system mode follows the operating system while open", async () => {
     const system = stubSystemTheme(false);
+    const user = userEvent.setup();
     renderProbe();
+    await user.click(screen.getByRole("button", { name: "system" }));
     expect(isDarkPage()).toBe(false);
     act(() => system.setSystemDark(true));
     expect(isDarkPage()).toBe(true);
@@ -126,17 +164,18 @@ describe("ThemeProvider", () => {
     });
     const user = userEvent.setup();
     renderProbe();
-    expect(screen.getByLabelText("current theme")).toHaveTextContent("system");
+    expect(screen.getByLabelText("current theme")).toHaveTextContent("light");
     await user.click(screen.getByRole("button", { name: "dark" }));
     expect(screen.getByLabelText("current theme")).toHaveTextContent("dark");
     expect(isDarkPage()).toBe(true);
   });
 
-  test("an unknown stored value falls back to system", () => {
-    stubSystemTheme(false);
+  test("an unknown stored value falls back to light", () => {
+    stubSystemTheme(true);
     window.localStorage.setItem(THEME_STORAGE_KEY, "purple");
     renderProbe();
-    expect(screen.getByLabelText("current theme")).toHaveTextContent("system");
+    expect(screen.getByLabelText("current theme")).toHaveTextContent("light");
+    expect(isDarkPage()).toBe(false);
   });
 
   test("useTheme outside a provider says so", () => {
@@ -169,7 +208,9 @@ describe("no-flash script in index.html", () => {
   test("uses the same storage key and values as the provider", () => {
     expect(scriptText).toContain(`"${THEME_STORAGE_KEY}"`);
     expect(scriptText).toContain('"dark"');
-    expect(scriptText).toContain('"light"');
+    expect(scriptText).toContain('"system"');
+    expect(scriptText).toContain("data-dark");
+    expect(scriptText).toContain("data-light");
   });
 
   test("agrees with the provider's rules", () => {

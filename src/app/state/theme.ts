@@ -13,8 +13,8 @@ export const THEME_LABELS: Record<ThemeMode, string> = {
 /** local storage key for the theme choice. index.html's no-flash script reads the same key. */
 export const THEME_STORAGE_KEY = "rhizai-theme";
 
-/** the theme to use when nothing valid is stored */
-export const DEFAULT_THEME_MODE: ThemeMode = "system";
+/** the theme to use when nothing valid is stored: the paper look, whatever the device asks for */
+export const DEFAULT_THEME_MODE: ThemeMode = "light";
 
 /**
  * narrows stored text to a theme mode.

@@ -74,7 +74,7 @@ describe("head icons and manifest", () => {
 
   test("the light theme colour in the head matches the manifest", () => {
     expect(indexHtml).toContain(
-      `content="${manifest.theme_color}" media="(prefers-color-scheme: light)"`,
+      `content="${manifest.theme_color}" data-light="${manifest.theme_color}"`,
     );
   });
 });

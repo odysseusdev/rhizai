@@ -7,22 +7,25 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1C1A17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAF8" data-light="#FAFAF8" data-dark="#1C1A17" />
     <title>rhizai</title>
     <script>
-      // sets the theme before first paint so a saved dark theme never flashes light.
+      // sets the theme before first paint so a saved dark theme never flashes light. light is the default.
       // the key and values must match src/app/state/theme.ts (a test checks this).
       (function () {
         var dark = false;
         try {
           var saved = window.localStorage.getItem("rhizai-theme");
           var system = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          dark = saved === "dark" || (saved !== "light" && system);
+          dark = saved === "dark" || (saved === "system" && system);
         } catch (error) {
           dark = false;
         }
         document.documentElement.classList.toggle("dark", dark);
+        var colour = document.querySelector('meta[name="theme-color"]');
+        if (colour) {
+          colour.setAttribute("content", colour.getAttribute(dark ? "data-dark" : "data-light"));
+        }
       })();
     </script>
   </head>
