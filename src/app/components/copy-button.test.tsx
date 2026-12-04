@@ -1,16 +1,17 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { ToastProvider } from "@/state/toast-provider";
 import { CopyButton } from "./copy-button";
 
 const LABEL = "Copy Arabic: كَتَبَ";
 
-/** @returns the live region that says how the copy went */
+/** @returns the toast chip, which is the live region that says how the copy went */
 function status(): HTMLElement {
   const region: HTMLElement | null =
     document.querySelector("[aria-live=polite]");
   if (region === null) {
-    throw new Error("the copy button has no live region");
+    throw new Error("there is no toast chip");
   }
   return region;
 }
@@ -26,11 +27,19 @@ function setup(text = "كَتَبَ"): {
 } {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-  const view = render(<CopyButton text={text} label={LABEL} />);
+  const view = render(
+    <ToastProvider>
+      <CopyButton text={text} label={LABEL} />
+    </ToastProvider>,
+  );
   return {
     user,
     again: (nextText) =>
-      view.rerender(<CopyButton text={nextText} label={LABEL} />),
+      view.rerender(
+        <ToastProvider>
+          <CopyButton text={nextText} label={LABEL} />
+        </ToastProvider>,
+      ),
   };
 }
 
@@ -51,8 +60,13 @@ describe("CopyButton", () => {
     await user.click(screen.getByRole("button", { name: LABEL }));
     expect(await navigator.clipboard.readText()).toBe("كَتَبَ");
     expect(status()).toHaveTextContent("Copied");
+    expect(
+      screen
+        .getByRole("button", { name: LABEL })
+        .querySelector(".lucide-check"),
+    ).not.toBeNull();
     act(() => {
-      vi.advanceTimersByTime(2100);
+      vi.advanceTimersByTime(2400);
     });
     expect(status()).toBeEmptyDOMElement();
   });
@@ -71,7 +85,7 @@ describe("CopyButton", () => {
     // 3 seconds since the first press, but only 1.5 since the second
     expect(status()).toHaveTextContent("Copied");
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(900);
     });
     expect(status()).toBeEmptyDOMElement();
   });
@@ -109,6 +123,7 @@ describe("CopyButton", () => {
     await user.click(screen.getByRole("button", { name: LABEL }));
     expect(status()).toHaveTextContent("Copied");
     again("كُتُب");
-    expect(status()).toBeEmptyDOMElement();
+    // the chip leaves, then its text is emptied
+    await waitFor(() => expect(status()).toBeEmptyDOMElement());
   });
 });

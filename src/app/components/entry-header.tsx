@@ -33,7 +33,7 @@ const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
 };
 
 /**
- * the top of a word, root or pattern view: a small label, the arabic at hero size with a copy button beside it, the transliteration, and one pill with the meaning.
+ * the top of a word, root or pattern view: a small label, the arabic at hero size with a copy button in its top corner, the transliteration, and one pill with the meaning.
  * the button copies the arabic as the reading mode shows it, and sits outside the heading so the heading's name stays the word.
  * @param props the header props
  * @param props.children extra lines under the pill
@@ -63,19 +63,19 @@ export function EntryHeader({
   const { mode } = useReadingMode();
   const copyText: string = arabicForMode(arabic, mode);
   return (
-    <header className="flex flex-col items-center gap-1 px-4 pt-7 text-center">
+    <header className="relative flex flex-col items-center gap-1 px-4 pt-7 text-center">
       <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {label}
       </p>
-      {/* wraps, so on a narrow screen the button drops under a wide word. the copy status takes its own row under both. */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1">
-        <Heading
-          ref={heading}
-          tabIndex={-1}
-          className="scroll-mt-24 outline-none"
-        >
-          <Arabic size="hero">{arabic}</Arabic>
-        </Heading>
+      <Heading
+        ref={heading}
+        tabIndex={-1}
+        className="mt-3 scroll-mt-24 outline-none"
+      >
+        <Arabic size="hero">{arabic}</Arabic>
+      </Heading>
+      {/* in the top corner, out of the flow, so the word and the lines under it stay centred */}
+      <div className="absolute end-1 top-1">
         <CopyButton text={copyText} label={`Copy Arabic: ${copyText}`} />
       </div>
       {transliteration !== undefined && (

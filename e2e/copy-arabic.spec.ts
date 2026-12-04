@@ -63,6 +63,45 @@ test("the message goes away on its own", async ({ page }) => {
   await expect(status).toBeHidden({ timeout: 5000 });
 });
 
+test("the button sits in the header's corner and the word stays centred", async ({
+  page,
+}) => {
+  await openWord(page);
+  const header = page
+    .locator("header")
+    .filter({ has: page.getByRole("heading", { level: 1 }) });
+  const headerBox = await header.boundingBox();
+  const headingBox = await page
+    .getByRole("heading", { level: 1 })
+    .boundingBox();
+  const buttonBox = await page
+    .getByRole("button", { name: /^Copy Arabic:/ })
+    .boundingBox();
+  if (!headerBox || !headingBox || !buttonBox) {
+    throw new Error("missing boxes");
+  }
+  const headerMiddle: number = headerBox.x + headerBox.width / 2;
+  expect(
+    Math.abs(headingBox.x + headingBox.width / 2 - headerMiddle),
+  ).toBeLessThan(2);
+  // top trailing corner, clear of the heading
+  expect(buttonBox.x + buttonBox.width).toBeGreaterThan(
+    headerBox.x + headerBox.width - 16,
+  );
+  expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(headingBox.y);
+});
+
+test("showing the message does not move the heading", async ({ page }) => {
+  await openWord(page);
+  const heading = page.getByRole("heading", { level: 1 });
+  const before = await heading.boundingBox();
+  await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
+  await expect(
+    page.locator("[aria-live=polite]").filter({ hasText: "Copied" }),
+  ).toBeVisible();
+  expect(await heading.boundingBox()).toEqual(before);
+});
+
 test("says what to do when the clipboard refuses", async ({ page }) => {
   await openWord(page);
   await page.evaluate(() => {

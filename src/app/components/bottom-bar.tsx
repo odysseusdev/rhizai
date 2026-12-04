@@ -31,7 +31,7 @@ export function BottomBar(): React.JSX.Element {
       />
       <div
         ref={barReference}
-        className="fixed inset-x-0 bottom-0 [view-transition-name:bottom-bar] flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center"
+        className="fixed inset-x-0 bottom-0 z-20 [view-transition-name:bottom-bar] flex items-center justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:justify-center"
       >
         <ReadingModeButton />
         <UrlSearchPill

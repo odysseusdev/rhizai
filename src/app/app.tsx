@@ -11,6 +11,7 @@ import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
+import { ToastProvider } from "@/state/toast-provider";
 import { useScrollRestoration } from "@/state/use-scroll-restoration";
 import { useSearchShortcut } from "@/state/use-search-shortcut";
 import manifest from "../../data/generated/manifest.json";
@@ -48,7 +49,7 @@ export function AppRoutes(): React.JSX.Element {
 const queryClient: QueryClient = new QueryClient();
 
 /**
- * the app root: theme, data version check, reading mode, router, recent searches and screens.
+ * the app root: theme, data version check, reading mode, router, recent searches, the toast chip and screens.
  * @returns the app element
  */
 export function App(): React.JSX.Element {
@@ -61,7 +62,9 @@ export function App(): React.JSX.Element {
               <BrowserRouter>
                 <RecentSearchesProvider>
                   <SearchDraftProvider>
-                    <AppRoutes />
+                    <ToastProvider>
+                      <AppRoutes />
+                    </ToastProvider>
                   </SearchDraftProvider>
                 </RecentSearchesProvider>
               </BrowserRouter>
