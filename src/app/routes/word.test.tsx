@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useNavigate } from "react-router";
 import {
   afterAll,
   afterEach,
@@ -29,6 +29,16 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** a button that opens another word, for the tests that check rows reset */
+function GoToWord({ lemmaId }: { lemmaId: number }): React.JSX.Element {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(`/word/${lemmaId}`)}>
+      open word {lemmaId}
+    </button>
+  );
+}
+
 /**
  * renders the screens at an address with the fixture dictionary behind them.
  * @param path the address to start on
@@ -41,6 +51,7 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
         <ThemeProvider>
           <ReadingModeProvider>
             <AppRoutes />
+            <GoToWord lemmaId={3} />
           </ReadingModeProvider>
         </ThemeProvider>
       </DictionaryProviders>
@@ -253,5 +264,95 @@ describe("loading", () => {
     expect(
       within(screen.getByRole("region", { name: "Entry" })).getByRole("status"),
     ).toHaveTextContent("Loading the dictionary…");
+  });
+});
+
+describe("detail rows", () => {
+  test("shows only the rows the word has, all closed", async () => {
+    renderAt("/word/0");
+    const pane = await entryPane();
+    expect(
+      within(pane).getByRole("button", { name: "Etymology" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(pane).getByRole("button", { name: "Conjugation" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(pane).queryByRole("button", { name: "More meanings" }),
+    ).toBeNull();
+  });
+
+  test("shows the more meanings row for a word that has them", async () => {
+    renderAt("/word/2");
+    const pane = await entryPane();
+    expect(
+      within(pane).getByRole("button", { name: "More meanings" }),
+    ).toBeInTheDocument();
+    expect(
+      within(pane).queryByRole("button", { name: "Etymology" }),
+    ).toBeNull();
+  });
+
+  test("a word with no details shows no rows", async () => {
+    renderAt("/word/1");
+    const pane = await entryPane();
+    expect(
+      within(pane).queryByRole("button", {
+        name: /meanings|Etymology|forms|Conjugation/,
+      }),
+    ).toBeNull();
+  });
+
+  test("rows start closed again when another word opens", async () => {
+    const user = renderAt("/word/0");
+    const pane = await entryPane();
+    await user.click(within(pane).getByRole("button", { name: "Etymology" }));
+    expect(
+      within(pane).getByRole("button", { name: "Etymology" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("button", { name: "open word 3" }));
+    expect(
+      await within(pane).findByRole("button", { name: "Etymology" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("marks the searched form in the forms row", async () => {
+    const user = renderAt("/word/0?q=يكتب");
+    const pane = await entryPane();
+    await user.click(within(pane).getByRole("button", { name: "Conjugation" }));
+    expect(
+      await within(pane).findByText(/You searched this/),
+    ).toBeInTheDocument();
+  });
+
+  test("a word with only an etymology shows just that row", async () => {
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 3 ? { ...lemma, detailFlags: 2 } : lemma,
+        ),
+      ),
+    );
+    renderAt("/word/3");
+    const pane = await entryPane();
+    expect(
+      within(pane).getByRole("button", { name: "Etymology" }),
+    ).toBeInTheDocument();
+    expect(
+      within(pane).queryByRole("button", {
+        name: /meanings|forms|Conjugation/,
+      }),
+    ).toBeNull();
+  });
+
+  test("each row's button names the panel it controls once open", async () => {
+    const user = renderAt("/word/0");
+    const pane = await entryPane();
+    const row = within(pane).getByRole("button", { name: "Etymology" });
+    await user.click(row);
+    const panelId: string | null = row.getAttribute("aria-controls");
+    expect(panelId).not.toBeNull();
+    expect(document.getElementById(panelId ?? "")).not.toBeNull();
   });
 });

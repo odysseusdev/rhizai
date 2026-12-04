@@ -15,6 +15,18 @@ export const ARABIC_SIZE_CLASSES = {
   inline: "text-xl",
 } as const;
 
+/**
+ * the sizes that sit beside english text in a row, which are nudged down a little. the face's line box centres on the
+ * letter bodies, but the marks above them (hamza, fatha) pull what the eye reads as the middle upwards, so beside english the
+ * arabic looked high. 0.06em is about 2px at row size, measured from the font's metrics.
+ */
+const BESIDE_ENGLISH_NUDGE: Readonly<
+  Partial<Record<keyof typeof ARABIC_SIZE_CLASSES, string>>
+> = {
+  row: "relative top-[0.06em]",
+  ui: "relative top-[0.06em]",
+};
+
 export type ArabicSize = keyof typeof ARABIC_SIZE_CLASSES;
 
 type ArabicProps = Omit<ComponentProps<"span">, "children"> & {
@@ -41,7 +53,11 @@ export function Arabic({
     <span
       lang="ar"
       dir="rtl"
-      className={cn(ARABIC_SIZE_CLASSES[size], className)}
+      className={cn(
+        ARABIC_SIZE_CLASSES[size],
+        BESIDE_ENGLISH_NUDGE[size],
+        className,
+      )}
       {...props}
     >
       {showsHarakat(mode) ? children : stripHarakat(children)}

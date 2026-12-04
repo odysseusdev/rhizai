@@ -1,11 +1,12 @@
-import { type ComponentProps, useEffect, useState } from "react";
+import type { ComponentProps } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
   useRequestDictionary,
   useRequiredDictionary,
 } from "@/data/dictionary-provider";
 import { wordPath } from "@/routes/entry-paths";
-import { useSearchText, wantsSearchFocus } from "@/state/use-search-text";
+import { useSearchDraft } from "@/state/search-draft-provider";
+import { wantsSearchFocus } from "@/state/use-search-text";
 import { searchDictionary } from "../../lib/search/search-dictionary";
 import { SearchPill } from "./search-pill";
 
@@ -16,22 +17,17 @@ type UrlSearchPillProps = Omit<
 
 /**
  * the search pill wired to the address: its text is the `q` in the url, typing searches, and the dictionary starts
- * loading as soon as the pill takes focus. the text is kept in the pill as it is typed and only follows the address
- * when that changes from outside, such as the back button, so the caret never jumps.
+ * loading as soon as the pill takes focus. the text is the shared draft (see `SearchDraftProvider`), so it survives the swap
+ * from the landing pill to the results pill and the caret never jumps.
  * @param props the pill props
  * @returns the pill element
  */
 export function UrlSearchPill(props: UrlSearchPillProps): React.JSX.Element {
-  const { text, setText } = useSearchText();
+  const { draft, setDraft } = useSearchDraft();
   const requestDictionary = useRequestDictionary();
   const dictionary = useRequiredDictionary();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [draft, setDraft] = useState<string>(text);
-
-  useEffect(() => {
-    setDraft(text);
-  }, [text]);
 
   return (
     <SearchPill
@@ -60,9 +56,8 @@ export function UrlSearchPill(props: UrlSearchPillProps): React.JSX.Element {
         }
       }}
       onValueChange={(next) => {
-        setDraft(next);
         requestDictionary();
-        setText(next);
+        setDraft(next);
       }}
     />
   );

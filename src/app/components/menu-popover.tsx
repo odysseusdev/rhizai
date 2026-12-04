@@ -66,7 +66,7 @@ export function MenuPopover({
         side="top"
         align="end"
         sideOffset={12}
-        className="w-64 gap-2"
+        className="w-64 gap-2 rounded-3xl"
       >
         <p id={themeLabelId} className="px-1 font-medium">
           Theme

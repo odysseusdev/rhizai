@@ -1,7 +1,12 @@
 import type { ExtractedLemma } from "../extract/lemmas";
 import type { PatternScore } from "../infer/noun-patterns";
 import { formatPercent, type MethodScore } from "../infer/score";
-import { formatMegabytes, SIZE_BUDGET_BYTES } from "./size-budget";
+import {
+  DETAIL_FILE_BUDGET_BYTES,
+  formatMegabytes,
+  isDetailFile,
+  SIZE_BUDGET_BYTES,
+} from "./size-budget";
 
 /** what the build summary prints */
 export type SummaryInput = {
@@ -11,6 +16,13 @@ export type SummaryInput = {
   rootCount: number;
   patternCount: number;
   formKeyCount: number;
+  /** how many words have each kind of detail, and how many verbs have no forms (worth a look if it jumps) */
+  details: {
+    moreMeanings: number;
+    etymology: number;
+    forms: number;
+    verbsWithoutForms: number;
+  };
   scores: readonly MethodScore[];
   patternScores: readonly PatternScore[];
   /** curated root glosses whose root no lemma has, which means a typo or a root that is gone */
@@ -113,18 +125,34 @@ export function formatSummary(input: SummaryInput): string {
     );
   }
 
-  const total: number = Object.values(input.sizes).reduce(
-    (sum, bytes) => sum + bytes,
-    0,
+  lines.push(
+    "",
+    "word details",
+    `  more meanings     ${input.details.moreMeanings} words`,
+    `  etymology         ${input.details.etymology} words`,
+    `  forms             ${input.details.forms} words (${input.details.verbsWithoutForms} verbs have none)`,
   );
+
+  const searchSizes = Object.entries(input.sizes).filter(
+    ([name]) => !isDetailFile(name),
+  );
+  const detailSizes = Object.entries(input.sizes).filter(([name]) =>
+    isDetailFile(name),
+  );
+  const total: number = searchSizes.reduce((sum, [, bytes]) => sum + bytes, 0);
   lines.push("", "size after brotli");
-  for (const [name, bytes] of Object.entries(input.sizes)) {
+  for (const [name, bytes] of searchSizes) {
     lines.push(
       `  ${padRight(name, 18)}${padLeft(`${formatMegabytes(bytes)} MB`, 10)}`,
     );
   }
   lines.push(
-    `  ${padRight("total", 18)}${padLeft(`${formatMegabytes(total)} MB`, 10)}  (budget ${formatMegabytes(SIZE_BUDGET_BYTES)} MB)`,
+    `  ${padRight("search total", 18)}${padLeft(`${formatMegabytes(total)} MB`, 10)}  (budget ${formatMegabytes(SIZE_BUDGET_BYTES)} MB)`,
   );
+  for (const [name, bytes] of detailSizes) {
+    lines.push(
+      `  ${padRight(name, 18)}${padLeft(`${formatMegabytes(bytes)} MB`, 10)}  (limit ${formatMegabytes(DETAIL_FILE_BUDGET_BYTES)} MB)`,
+    );
+  }
   return `${lines.join("\n")}\n`;
 }

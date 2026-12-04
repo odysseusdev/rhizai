@@ -27,11 +27,24 @@ export type SourceEntry = {
   partOfSpeech: string;
   senses: SourceSense[];
   forms: SourceForm[];
+  /** the etymology as wiktionary words it, left out when the entry has none */
+  etymologyText?: string;
   etymologyTemplates: SourceTemplate[];
   headTemplates: SourceTemplate[];
   /** the 1-based line of the dump this came from, used for stable ordering */
   sourceLine: number;
 };
+
+/**
+ * every english gloss of an entry, in order, with a gloss that appears more than once kept only in its first place.
+ * wiktionary repeats a gloss across senses (the "female equivalent of ..." note on بِنْت appears twice), and the app shows
+ * each gloss as a line, so a repeat would show twice.
+ * @param entry a cut-down dump entry
+ * @returns the distinct glosses
+ */
+export function entryGlosses(entry: SourceEntry): string[] {
+  return [...new Set(entry.senses.flatMap((sense) => sense.glosses))];
+}
 
 /** raised when a dump line is valid json but not shaped like a dictionary entry */
 export class DumpFormatError extends Error {
@@ -147,11 +160,17 @@ export function parseSourceEntry(
     }
   }
 
+  const etymologyText: string =
+    typeof record.etymology_text === "string"
+      ? record.etymology_text.trim()
+      : "";
+
   return {
     word: record.word,
     partOfSpeech: record.pos,
     senses,
     forms,
+    ...(etymologyText === "" ? {} : { etymologyText }),
     etymologyTemplates: parseTemplates(record.etymology_templates),
     headTemplates: parseTemplates(record.head_templates),
     sourceLine: lineNumber,

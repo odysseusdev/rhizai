@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Search, X } from "lucide-react";
-import { type ComponentProps, useEffect, useRef } from "react";
+import { type ComponentProps, useLayoutEffect, useRef } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -41,7 +41,9 @@ export function SearchPill({
 }: SearchPillProps): React.JSX.Element {
   const inputReference = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // a layout effect, so focus moves in the same commit that shows this pill. with a normal effect, keys typed in the gap
+  // between the old pill leaving and this one taking focus went nowhere and the last letters were lost.
+  useLayoutEffect(() => {
     const input: HTMLInputElement | null = inputReference.current;
     if (focusOnMount && input !== null) {
       input.focus();

@@ -34,16 +34,41 @@ describe("buildDataset", () => {
   it("builds every file of the dataset from the fixture", async () => {
     const { files } = await buildDataset(OPTIONS);
     expect(Object.keys(files).sort()).toEqual([
+      "etymology.json",
       "forms.json",
       "labels.json",
       "lemmas.json",
       "manifest.json",
+      "more-meanings.json",
       "patterns.json",
       "roots.json",
+      "word-forms.json",
     ]);
     expect(JSON.parse(files["manifest.json"] ?? "{}")).toMatchObject({
       dataVersion: "2026.10.30",
     });
+  });
+
+  it("flags a word's details in lemmas.json and keys the detail files by lemma id", async () => {
+    const { files } = await buildDataset(OPTIONS);
+    const lemmas = JSON.parse(files["lemmas.json"] ?? "[]") as {
+      headword: string;
+      detailFlags?: number;
+    }[];
+    const writerId: number = lemmas.findIndex(
+      (lemma) => lemma.headword === "كَاتِب",
+    );
+    // the writer entry has a fourth gloss that is kept as a more meaning
+    expect(lemmas[writerId]?.detailFlags).toBeGreaterThan(0);
+    const moreMeanings = JSON.parse(
+      files["more-meanings.json"] ?? "{}",
+    ) as Record<string, string[]>;
+    expect(moreMeanings[String(writerId)]).toEqual([
+      "a fourth gloss that must be dropped",
+    ]);
+    // a word with nothing has no flag and no entry
+    const bare = lemmas.find((lemma) => lemma.detailFlags === undefined);
+    expect(bare).toBeDefined();
   });
 
   it("gives byte-identical files when built twice", async () => {
@@ -61,7 +86,12 @@ describe("buildDataset", () => {
     expect(summary).toMatch(/no root known\s+6\b/);
     expect(summary).toMatch(/verb-forms\s+95\.0%\s+100\.0%/);
     expect(summary).toContain("noun patterns enabled: 0 of");
-    expect(summary).toMatch(/total\s+0\.00 MB\s+\(budget 3\.00 MB\)/);
+    expect(summary).toMatch(/search total\s+0\.00 MB\s+\(budget 3\.00 MB\)/);
+    expect(summary).toContain("word details");
+    expect(summary).toMatch(/more meanings\s+1 words/);
+    expect(summary).toMatch(
+      /more-meanings\.json\s+0\.00 MB\s+\(limit 0\.60 MB\)/,
+    );
   });
 
   it("stops with an error naming the missing dump", async () => {

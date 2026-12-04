@@ -2,6 +2,7 @@ import { normalise } from "../../src/lib/arabic/normalise";
 import type { Lemma } from "../../src/lib/schema";
 import { streamDump } from "../stream";
 import {
+  entryGlosses,
   parseSourceEntry,
   type SourceEntry,
   type SourceForm,
@@ -51,7 +52,7 @@ function isFormOnly(entry: SourceEntry): boolean {
  * @returns the lemma, or null when the entry is not a lemma
  */
 export function extractLemma(entry: SourceEntry): ExtractedLemma | null {
-  const glosses: string[] = entry.senses.flatMap((sense) => sense.glosses);
+  const glosses: string[] = entryGlosses(entry);
   if (glosses.length === 0 || isFormOnly(entry)) {
     return null;
   }
