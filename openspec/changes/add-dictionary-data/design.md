@@ -63,6 +63,8 @@ verb form rules, ported (task 6.2): the real dump scores 2126 of 2171 answered (
 
 inheritance, ported (task 7.1): the dump names the source verb as a vocalised word in `form_of`, so the method looks it up by headword instead of parsing the gloss text. scored on the real dump with explicit verb roots only, it gets 436 of 437 answered (99.8%), against the spike's 304 of 317 (95.9%). with verb-form roots added it is 578 of 584 (99.0%). the build should score it with the verb-form roots included, since that is what it sees when it runs. a word whose named verbs disagree gets nothing, and a verb with no root passes nothing on. methods now run one at a time over every lemma, so a later method reads roots an earlier one found.
 
+noun patterns, ported (tasks 8.1 and 8.2): 33 templates matched on the vocalised headword's letters (long vowels and doubling count, short vowels do not). on the real dump 23 of the 33 clear the per-pattern gate (90% and at least 8 checkable examples). the method scores 1664 of 1703 answered (97.7%) against the spike's 1330 of 1377 (96.6%), and would give about 4,900 unrooted lemmas a root. a root counts as attested when another lemma has it as an explicit root. a loanword is one whose etymology has a `bor`, `bor+`, `lbor` or `slb` template with a source language that is not arabic. the plural patterns (`فعائل`, `مفاعيل`) have no examples because plurals are in the forms index, not lemmas, and `فعلاء` and `أفعال` miss the bar. nouns and adjectives only, and any root with alef, alef maqsura, waw or yeh is dropped, in line with the non-goal on weak nouns.
+
 ### 4. data shape
 
 ```
