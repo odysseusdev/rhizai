@@ -117,6 +117,7 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6 px-4 pt-6 pb-4 md:px-12">
+      <h1 className="sr-only">Search results</h1>
       {/* announced to screen readers but not shown, so the results keep the screen */}
       <p role="status" className="sr-only">
         {countText} <QueryText query={results.query} />

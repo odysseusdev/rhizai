@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 /** the address results live at */
@@ -25,21 +25,34 @@ export function useSearchText(): {
   text: string;
   setText: (next: string) => void;
 } {
-  const [parameters, setParameters] = useSearchParams();
+  const [parameters] = useSearchParams();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const text: string = parameters.get("q") ?? "";
+  // fast typing can send a second key before the screen has re-rendered on the results address, so the
+  // first push is remembered here and the keys after it replace that entry instead of pushing another
+  const hasPushed = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (pathname !== SEARCH_PATH) {
+      hasPushed.current = false;
+    }
+  }, [pathname]);
 
   const setText = useCallback(
     (next: string): void => {
-      if (pathname === SEARCH_PATH) {
-        setParameters(next === "" ? {} : { q: next }, { replace: true });
+      if (pathname === SEARCH_PATH || hasPushed.current) {
+        navigate(searchPath(next), {
+          replace: true,
+          state: { keepFocus: true },
+        });
       } else {
+        hasPushed.current = true;
         // the pill on the results screen is a new element, so it needs to know to take focus
         navigate(searchPath(next), { state: { keepFocus: true } });
       }
     },
-    [pathname, navigate, setParameters],
+    [pathname, navigate],
   );
 
   return { text, setText };

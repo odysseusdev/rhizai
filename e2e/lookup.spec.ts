@@ -153,10 +153,11 @@ test.describe("on a wide screen", () => {
         .getByRole("region", { name: "Entry" })
         .getByRole("heading", { level: 1 }),
     ).not.toHaveText(before ?? "");
+    // the right pane keeps the same view. with only one of root and pattern there is no tab strip to check
     await expect(
       page
         .getByRole("region", { name: "Root and pattern" })
-        .getByRole("tab", { selected: true }),
+        .locator('[aria-current="true"]'),
     ).toBeVisible();
   });
 
