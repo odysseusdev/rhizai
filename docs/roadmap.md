@@ -17,6 +17,10 @@ what could come after v1.0.0, as minor releases. nothing here is committed to. e
 - **shrinking header** on scroll, if the scroll-away wordmark ever feels wrong.
 - **dark and light refinements** once more real content has been read in both.
 
+## known quirks
+
+- **double "copied" on newer android.** android 13 and later show their own "copied" pill when any app writes to the clipboard, so it appears over rhizai's chip. a web page can't turn it off, and the check icon and chip still work, so it stays.
+
 ## decided against, for now
 
 - audio pronunciation and word frequency.

@@ -12,6 +12,12 @@ const manifest: { dataVersion: string } = JSON.parse(
   ),
 );
 
+const appVersion: string = (
+  JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  ) as { version: string }
+).version; // JSON.parse returns any, and package.json always has a version
+
 /** @returns whether focus is inside the open dialog */
 const focusIsInDialog = (page: Page): Promise<boolean> =>
   page.evaluate(
@@ -110,7 +116,7 @@ test("menu to about shows the data version and the app version", async ({
   const dialog = page.getByRole("dialog", { name: "About" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(manifest.dataVersion);
-  await expect(dialog).toContainText("0.1.0");
+  await expect(dialog).toContainText(appVersion);
   await expect(dialog).toContainText(
     "Dictionary content by Wiktionary contributors",
   );
