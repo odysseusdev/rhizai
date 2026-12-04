@@ -19,3 +19,6 @@ test-results/
 # os and editor noise
 .DS_Store
 *.log
+
+# vercel
+.vercel/

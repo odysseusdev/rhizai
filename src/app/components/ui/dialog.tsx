@@ -1,4 +1,4 @@
-// shadcn output (base ui). local edits: the scrim uses our scrim colour token instead of black/10, the close button is 44px with a sentence-case name, the content has p-6 so the close button's hover square clears the first line of text, the title is text-xl and the body text-base (handoff sizes round up).
+// shadcn output (base ui). local edits: the scrim uses our scrim colour token instead of black/10, the close button is 44px with a sentence-case name, the content has p-6 so the close button's hover square clears the first line of text, the title is text-xl and the body text-base (the original design's sizes round up).
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 import { XIcon } from "lucide-react";

@@ -1,4 +1,4 @@
-// shadcn output (base ui). local edit: the text is text-base (the handoff's 15px rounds up to 16px).
+// shadcn output (base ui). local edit: the text is text-base (the original design's 15px rounds up to 16px).
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "cn";
 import type * as React from "react";

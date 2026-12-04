@@ -44,7 +44,7 @@ Choosing "About" SHALL open a modal with a one-paragraph description, the app ve
 
 ### Requirement: Attributions and licence modal
 
-Choosing "Attributions & licence" SHALL open a modal, worded as in the mockup (`docs/design/cover-attributions.png`), that credits English Wiktionary contributors under the CC BY-SA 4.0 licence (linked), credits extraction by Wiktextract via kaikki.org, and says pattern meanings and root summaries are written for the app. It SHALL close the same ways as the about modal. It SHALL NOT use the Wiktionary name or logo as branding.
+Choosing "Attributions & licence" SHALL open a modal, that credits English Wiktionary contributors under the CC BY-SA 4.0 licence (linked), credits extraction by Wiktextract via kaikki.org, and says pattern meanings and root summaries are written for the app. It SHALL close the same ways as the about modal. It SHALL NOT use the Wiktionary name or logo as branding.
 
 #### Scenario: content
 - **WHEN** the attributions modal opens
