@@ -405,9 +405,8 @@ describe("copying the arabic", () => {
     const user = renderAt("/word/0");
     await entryPane();
     await user.click(screen.getByRole("button", { name: "Copy Arabic: كَتَبَ" }));
-    expect(
-      within(screen.getByRole("region", { name: "Entry" })).getByText("Copied"),
-    ).toBeInTheDocument();
+    // the chip floats above the page, outside the entry pane
+    expect(screen.getByText("Copied")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "open word 3" }));
     await waitFor(() => expect(screen.queryByText("Copied")).toBeNull());
   });

@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { DictionaryProvider } from "@/data/dictionary-provider";
 import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
+import { ToastProvider } from "@/state/toast-provider";
 
 type DictionaryProvidersProps = {
   children: ReactNode;
@@ -24,7 +25,9 @@ export function DictionaryProviders({
     <QueryClientProvider client={client}>
       <DictionaryProvider>
         <RecentSearchesProvider>
-          <SearchDraftProvider>{children}</SearchDraftProvider>
+          <SearchDraftProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </SearchDraftProvider>
         </RecentSearchesProvider>
       </DictionaryProvider>
     </QueryClientProvider>
