@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Arabic } from "@/components/arabic";
@@ -11,6 +12,8 @@ type FrameProps = {
   children?: ReactNode;
   /** the right pane on wide screens. an empty state shows when there is none. */
   secondary?: ReactNode;
+  /** `panes` is the entry layout. `results` gives the content the whole width on wide screens and hides the pinned wordmark, for search results. */
+  layout?: "panes" | "results";
 };
 
 /** keeps the last item clear of the floating bar */
@@ -23,19 +26,39 @@ const CLEAR_OF_BAR_CLASSES = "pb-[calc(8rem+env(safe-area-inset-bottom))]";
  * @param props the frame props
  * @param props.children the main pane
  * @param props.secondary the right pane
+ * @param props.layout panes for entries, results for the full-width results columns
  * @returns the frame element
  */
-export function Frame({ children, secondary }: FrameProps): React.JSX.Element {
+export function Frame({
+  children,
+  secondary,
+  layout = "panes",
+}: FrameProps): React.JSX.Element {
+  const isResults: boolean = layout === "results" && children !== undefined;
   return (
-    <div className="flex min-h-dvh flex-col md:grid md:h-dvh md:grid-rows-[auto_minmax(0,1fr)]">
-      <header className="flex justify-center py-7">
+    <div
+      className={cn(
+        "flex min-h-dvh flex-col md:grid md:h-dvh",
+        isResults
+          ? "md:grid-rows-[minmax(0,1fr)]"
+          : "md:grid-rows-[auto_minmax(0,1fr)]",
+      )}
+    >
+      <header
+        className={cn("flex justify-center py-7", isResults && "md:hidden")}
+      >
         <Link to="/" aria-label="rhizai, back to the start">
           <Wordmark size="header" />
         </Link>
       </header>
-      <main className="flex-1 md:grid md:min-h-0 md:grid-cols-2">
+      <main
+        className={cn(
+          "flex-1 md:grid md:min-h-0",
+          isResults ? "md:grid-cols-1" : "md:grid-cols-2",
+        )}
+      >
         <section
-          aria-label="Entry"
+          aria-label={isResults ? "Search results" : "Entry"}
           className={`${CLEAR_OF_BAR_CLASSES} md:min-h-0 md:overflow-y-auto`}
         >
           {children ?? (
@@ -53,17 +76,19 @@ export function Frame({ children, secondary }: FrameProps): React.JSX.Element {
             </EmptyState>
           )}
         </section>
-        <section
-          aria-label="Root and pattern"
-          className={`${CLEAR_OF_BAR_CLASSES} hidden border-border md:block md:min-h-0 md:overflow-y-auto md:border-s`}
-        >
-          {secondary ?? (
-            <EmptyState
-              title="No root or pattern yet"
-              hint="Pick a word and its root and pattern will show up here."
-            />
-          )}
-        </section>
+        {!isResults && (
+          <section
+            aria-label="Root and pattern"
+            className={`${CLEAR_OF_BAR_CLASSES} hidden border-border md:block md:min-h-0 md:overflow-y-auto md:border-s`}
+          >
+            {secondary ?? (
+              <EmptyState
+                title="No root or pattern yet"
+                hint="Pick a word and its root and pattern will show up here."
+              />
+            )}
+          </section>
+        )}
       </main>
       <BottomBar />
     </div>

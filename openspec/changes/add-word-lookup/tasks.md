@@ -20,11 +20,11 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 3. Search results
 
-- [ ] 3.1 Add the `/search` route, make the pill's text the `q` in the url (push once, then replace), and use it in both the landing pill and the bottom bar. verify component tests: typing updates the url without extra history entries, reload keeps the text, back returns to the results.
-- [ ] 3.2 Add `<ResultRow>` and the results view: count line, grouped lists with headings, row content, the form label on rows reached through an inflected form, "in these results" patterns, no-matches message, loading and error through `<LoadState>`, and the aria-live count. verify component tests for each scenario in `dictionary-search`, including a group with nothing in it.
-- [ ] 3.3 Add the wide three-column results with a muted empty column. verify a component test for the column layout and an empty column keeping its place.
-- [ ] 3.4 Landing to results: type on landing, open `/search` with the text and focus kept (navigation state). make the landing placeholder fit at 320px. verify a component test for focus and text carrying across, and a playwright check at 320px that the placeholder is not clipped.
-- [ ] 3.5 Update the `Frame` empty-pane sample so the reading-mode arabic is still seen somewhere now that `/search` with no text renders the frame empty. verify the empty main pane shows the empty state and the sample, and the sample still follows the reading mode.
+- [x] 3.1 Add the `/search` route, make the pill's text the `q` in the url (push once, then replace), and use it in both the landing pill and the bottom bar. verify component tests: typing updates the url without extra history entries, reload keeps the text, back returns to the results.
+- [x] 3.2 Add `<ResultRow>` and the results view: count line, grouped lists with headings, row content, the form label on rows reached through an inflected form, "in these results" patterns, no-matches message, loading and error through `<LoadState>`, and the aria-live count. verify component tests for each scenario in `dictionary-search`, including a group with nothing in it.
+- [x] 3.3 Add the wide three-column results with a muted empty column. verify a component test for the column layout and an empty column keeping its place.
+- [x] 3.4 Landing to results: type on landing, open `/search` with the text and focus kept (navigation state). make the landing placeholder fit at 320px. verify a component test for focus and text carrying across, and a playwright check at 320px that the placeholder is not clipped.
+- [x] 3.5 Update the `Frame` empty-pane sample so the reading-mode arabic is still seen somewhere now that `/search` with no text renders the frame empty. verify the empty main pane shows the empty state and the sample, and the sample still follows the reading mode.
 
 ## 4. Word view
 

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Search, X } from "lucide-react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -16,6 +16,8 @@ type SearchPillProps = Omit<
   onValueChange: (value: string) => void;
   /** floating pills (in the bottom bar) get a shadow, the landing one does not */
   floating?: boolean;
+  /** take focus when first shown, with the caret at the end. used when typing on landing moves to the results screen. */
+  focusOnMount?: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ type SearchPillProps = Omit<
  * @param props.value the current text
  * @param props.onValueChange called with the new text on every change
  * @param props.floating whether it floats over content and gets a shadow
+ * @param props.focusOnMount whether to take focus, caret at the end, when first shown
  * @param props.className extra classes for the search wrapper
  * @returns the pill element
  */
@@ -32,10 +35,19 @@ export function SearchPill({
   value,
   onValueChange,
   floating = false,
+  focusOnMount = false,
   className,
   ...props
 }: SearchPillProps): React.JSX.Element {
   const inputReference = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const input: HTMLInputElement | null = inputReference.current;
+    if (focusOnMount && input !== null) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }, [focusOnMount]);
 
   return (
     <search className={className}>

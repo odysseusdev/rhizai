@@ -9,6 +9,10 @@ import {
   useState,
 } from "react";
 import type { DictionaryData } from "../../lib/schema";
+import {
+  buildSearchIndex,
+  type SearchIndex,
+} from "../../lib/search/build-search-index";
 import { DICTIONARY_FILE_URLS } from "./dictionary-files";
 import {
   type DictionaryFileName,
@@ -19,7 +23,13 @@ import {
 export type DictionaryState =
   | { status: "loading"; retry: () => void }
   | { status: "error"; retry: () => void }
-  | { status: "ready"; data: DictionaryData; retry: () => void };
+  | {
+      status: "ready";
+      data: DictionaryData;
+      /** lookups search needs, built once when the files are ready */
+      index: SearchIndex;
+      retry: () => void;
+    };
 
 type DictionaryContextValue = {
   state: DictionaryState;
@@ -105,37 +115,44 @@ export function DictionaryProvider({
     }
   }, [lemmas, roots, patterns, labels, forms]);
 
-  const state: DictionaryState = useMemo(() => {
-    if (
-      lemmas.isError ||
-      roots.isError ||
-      patterns.isError ||
-      labels.isError ||
-      forms.isError
-    ) {
-      return { status: "error", retry };
-    }
-    if (
+  // built from the query data, which keeps its identity between renders, so the index is made once
+  const data: DictionaryData | undefined = useMemo(
+    () =>
       lemmas.data === undefined ||
       roots.data === undefined ||
       patterns.data === undefined ||
       labels.data === undefined ||
       forms.data === undefined
-    ) {
+        ? undefined
+        : {
+            lemmas: lemmas.data,
+            roots: roots.data,
+            patterns: patterns.data,
+            labels: labels.data,
+            forms: forms.data,
+          },
+    [lemmas.data, roots.data, patterns.data, labels.data, forms.data],
+  );
+  const index: SearchIndex | undefined = useMemo(
+    () => (data === undefined ? undefined : buildSearchIndex(data)),
+    [data],
+  );
+
+  const hasError: boolean =
+    lemmas.isError ||
+    roots.isError ||
+    patterns.isError ||
+    labels.isError ||
+    forms.isError;
+  const state: DictionaryState = useMemo(() => {
+    if (hasError) {
+      return { status: "error", retry };
+    }
+    if (data === undefined || index === undefined) {
       return { status: "loading", retry };
     }
-    return {
-      status: "ready",
-      retry,
-      data: {
-        lemmas: lemmas.data,
-        roots: roots.data,
-        patterns: patterns.data,
-        labels: labels.data,
-        forms: forms.data,
-      },
-    };
-  }, [lemmas, roots, patterns, labels, forms, retry]);
+    return { status: "ready", retry, data, index };
+  }, [hasError, data, index, retry]);
 
   const value: DictionaryContextValue = useMemo(
     () => ({ state, request }),

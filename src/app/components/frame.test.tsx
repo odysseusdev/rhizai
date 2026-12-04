@@ -4,17 +4,20 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
+import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
 import { Frame } from "./frame";
 
 describe("Frame", () => {
   test("shows an empty state in both panes when there is no entry", () => {
     render(
       <MemoryRouter>
-        <ThemeProvider>
-          <ReadingModeProvider>
-            <Frame />
-          </ReadingModeProvider>
-        </ThemeProvider>
+        <DictionaryProviders>
+          <ThemeProvider>
+            <ReadingModeProvider>
+              <Frame />
+            </ReadingModeProvider>
+          </ThemeProvider>
+        </DictionaryProviders>
       </MemoryRouter>,
     );
     const entryPane = screen.getByRole("region", { name: "Entry" });
@@ -26,13 +29,15 @@ describe("Frame", () => {
   test("shows what it is given instead of the empty states", () => {
     render(
       <MemoryRouter>
-        <ThemeProvider>
-          <ReadingModeProvider>
-            <Frame secondary={<p>side content</p>}>
-              <p>main content</p>
-            </Frame>
-          </ReadingModeProvider>
-        </ThemeProvider>
+        <DictionaryProviders>
+          <ThemeProvider>
+            <ReadingModeProvider>
+              <Frame secondary={<p>side content</p>}>
+                <p>main content</p>
+              </Frame>
+            </ReadingModeProvider>
+          </ThemeProvider>
+        </DictionaryProviders>
       </MemoryRouter>,
     );
     expect(screen.getByText("main content")).toBeInTheDocument();
@@ -43,11 +48,13 @@ describe("Frame", () => {
   test("has the wordmark link, one main landmark and the bottom bar controls", () => {
     render(
       <MemoryRouter>
-        <ThemeProvider>
-          <ReadingModeProvider>
-            <Frame />
-          </ReadingModeProvider>
-        </ThemeProvider>
+        <DictionaryProviders>
+          <ThemeProvider>
+            <ReadingModeProvider>
+              <Frame />
+            </ReadingModeProvider>
+          </ThemeProvider>
+        </DictionaryProviders>
       </MemoryRouter>,
     );
     expect(
@@ -67,11 +74,13 @@ describe("Frame", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
-        <ThemeProvider>
-          <ReadingModeProvider>
-            <Frame />
-          </ReadingModeProvider>
-        </ThemeProvider>
+        <DictionaryProviders>
+          <ThemeProvider>
+            <ReadingModeProvider>
+              <Frame />
+            </ReadingModeProvider>
+          </ThemeProvider>
+        </DictionaryProviders>
       </MemoryRouter>,
     );
     const entryPane = screen.getByRole("region", { name: "Entry" });
@@ -86,5 +95,30 @@ describe("Frame", () => {
       screen.getByRole("button", { name: "Reading mode: Vowels" }),
     );
     expect(entryPane).toHaveTextContent("كاتب");
+  });
+
+  test("the results layout gives the content the whole width and drops the second pane", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DictionaryProviders>
+          <ThemeProvider>
+            <ReadingModeProvider>
+              <Frame layout="results">
+                <p>results here</p>
+              </Frame>
+            </ReadingModeProvider>
+          </ThemeProvider>
+        </DictionaryProviders>
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("region", { name: "Search results" }),
+    ).toHaveTextContent("results here");
+    expect(
+      screen.queryByRole("region", { name: "Root and pattern" }),
+    ).toBeNull();
+    // the pinned wordmark is hidden on wide screens while results are shown
+    expect(container.querySelector("header")).toHaveClass("md:hidden");
+    expect(container.querySelector("main")).toHaveClass("md:grid-cols-1");
   });
 });

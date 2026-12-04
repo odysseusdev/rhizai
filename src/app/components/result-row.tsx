@@ -1,0 +1,189 @@
+import { cn } from "cn";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import { showsTransliteration } from "@/state/reading-mode";
+import { useReadingMode } from "@/state/reading-mode-provider";
+import type { Lemma, Pattern, Root } from "../../lib/schema";
+import { latinRootLetters } from "../../lib/search/latin-root-letters";
+import { Arabic } from "./arabic";
+import { partOfSpeechName } from "./part-of-speech";
+
+type ResultRowProps = {
+  /** where the row goes */
+  to: string;
+  /** the english meaning, on top */
+  title: string;
+  /** the line under the title. empty parts are left out and the rest are joined with a dot. */
+  subtitle: ReactNode[];
+  /** the arabic, on the trailing side */
+  arabic: string;
+  /** colour for the arabic, such as the pattern colour */
+  arabicClassName?: string;
+  /** marks the row for the entry being looked at: highlighted, and announced to screen readers */
+  current?: boolean;
+};
+
+/**
+ * one row in a list of words, roots or patterns. the whole row is a link, at least 64px tall.
+ * @param props the row props
+ * @param props.to the address it opens
+ * @param props.title the english meaning
+ * @param props.subtitle the parts of the line under the title
+ * @param props.arabic the arabic text
+ * @param props.arabicClassName extra classes for the arabic
+ * @param props.current whether this is the entry in view
+ * @returns the list item
+ */
+export function ResultRow({
+  to,
+  title,
+  subtitle,
+  arabic,
+  arabicClassName,
+  current = false,
+}: ResultRowProps): React.JSX.Element {
+  const parts: ReactNode[] = subtitle.filter(
+    (part) => part !== null && part !== undefined && part !== "",
+  );
+  return (
+    <li className="border-border border-b last:border-b-0">
+      <Link
+        to={to}
+        aria-current={current ? "true" : undefined}
+        className={cn(
+          "flex min-h-16 items-center justify-between gap-4 px-4 py-2 text-foreground outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+          // the highlight is not colour alone: a bar on the leading edge as well
+          current && "border-s-4 border-s-primary bg-accent",
+        )}
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="text-base">{title}</span>
+          {parts.length > 0 && (
+            <span className="text-sm text-muted-foreground">
+              {parts.map((part, position) => (
+                // the parts are a fixed short list that never reorders
+                // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                <span key={position}>
+                  {position > 0 && " · "}
+                  {part}
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
+        <Arabic size="row" className={cn("shrink-0", arabicClassName)}>
+          {arabic}
+        </Arabic>
+      </Link>
+    </li>
+  );
+}
+
+type WordResultRowProps = {
+  lemma: Lemma;
+  lemmaId: number;
+  /** what the user searched, passed on so the word can say which form they typed */
+  searchText: string;
+  /** what an inflected form is, when the search reached this word through one */
+  formLabel?: string;
+};
+
+/**
+ * a row for a word: its first meaning, its transliteration and part of speech (or the form searched), and its arabic.
+ * @param props the row props
+ * @param props.lemma the word
+ * @param props.lemmaId the word's id
+ * @param props.searchText the search text
+ * @param props.formLabel what kind of form the search typed, when it was one
+ * @returns the row
+ */
+export function WordResultRow({
+  lemma,
+  lemmaId,
+  searchText,
+  formLabel,
+}: WordResultRowProps): React.JSX.Element {
+  const { mode } = useReadingMode();
+  return (
+    <ResultRow
+      to={wordPath(lemmaId, searchText)}
+      title={lemma.glosses[0] ?? lemma.headword}
+      subtitle={[
+        showsTransliteration(mode) ? lemma.transliteration : undefined,
+        formLabel ?? partOfSpeechName(lemma.partOfSpeech),
+      ]}
+      arabic={lemma.headword}
+    />
+  );
+}
+
+type RootResultRowProps = {
+  root: Root;
+  rootId: number;
+  searchText: string;
+};
+
+/**
+ * a row for a root: its core idea (or its letters when it has none), the letters in latin script, and the root in arabic.
+ * @param props the row props
+ * @param props.root the root
+ * @param props.rootId the root's id
+ * @param props.searchText the search text
+ * @returns the row
+ */
+export function RootResultRow({
+  root,
+  rootId,
+  searchText,
+}: RootResultRowProps): React.JSX.Element {
+  const latin: string = latinRootLetters(root.letters);
+  return (
+    <ResultRow
+      to={rootPath(rootId, searchText)}
+      title={root.gloss ?? latin}
+      subtitle={root.gloss === undefined ? ["root"] : ["root", latin]}
+      arabic={root.letters}
+    />
+  );
+}
+
+type PatternResultRowProps = {
+  pattern: Pattern;
+  patternId: number;
+  searchText: string;
+  /** a word that uses the pattern, for "as in" */
+  example?: Lemma;
+};
+
+/**
+ * a row for a pattern: its plain meaning, an example word, and the template in the pattern colour.
+ * @param props the row props
+ * @param props.pattern the pattern
+ * @param props.patternId the pattern's id
+ * @param props.searchText the search text
+ * @param props.example a word that uses it
+ * @returns the row
+ */
+export function PatternResultRow({
+  pattern,
+  patternId,
+  searchText,
+  example,
+}: PatternResultRowProps): React.JSX.Element {
+  return (
+    <ResultRow
+      to={patternPath(patternId, searchText)}
+      title={pattern.meaning}
+      subtitle={[
+        example === undefined ? undefined : (
+          <>
+            as in <Arabic size="inline">{example.headword}</Arabic>
+          </>
+        ),
+      ]}
+      arabic={pattern.template}
+      arabicClassName="text-pattern-foreground"
+    />
+  );
+}

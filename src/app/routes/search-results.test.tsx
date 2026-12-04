@@ -1,0 +1,227 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useNavigate } from "react-router";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+} from "vitest";
+import { AppRoutes } from "../app";
+import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { ReadingModeProvider } from "../state/reading-mode-provider";
+import { ThemeProvider } from "../state/theme-provider";
+import {
+  dictionaryServer,
+  failingFileHandler,
+  fileHandler,
+  resetRequestCounts,
+} from "../test-utils/dictionary-server";
+import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+
+beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
+afterEach(() => dictionaryServer.resetHandlers());
+afterAll(() => dictionaryServer.close());
+beforeEach(() => {
+  resetRequestCounts();
+  window.localStorage.clear();
+});
+
+/** a button that goes back one history entry, for the tests that check history */
+function BackButton(): React.JSX.Element {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      go back
+    </button>
+  );
+}
+
+/**
+ * renders the screens at an address with the fixture dictionary behind them.
+ * @param path the address to start on
+ * @returns a user to type and click with
+ */
+function renderAt(path: string): ReturnType<typeof userEvent.setup> {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <DictionaryProviders>
+        <ThemeProvider>
+          <ReadingModeProvider>
+            <AppRoutes />
+            <BackButton />
+          </ReadingModeProvider>
+        </ThemeProvider>
+      </DictionaryProviders>
+    </MemoryRouter>,
+  );
+  return userEvent.setup();
+}
+
+const searchBox = (): HTMLElement =>
+  screen.getByRole("searchbox", { name: "Search" });
+
+describe("search from the landing screen", () => {
+  test("typing opens the results with the text and focus kept in the pill", async () => {
+    const user = renderAt("/");
+    await user.type(searchBox(), "كتب");
+    expect(await screen.findByText(/results? for/)).toBeInTheDocument();
+    expect(searchBox()).toHaveValue("كتب");
+    expect(searchBox()).toHaveFocus();
+    // the landing group is gone, the bottom bar is there
+    expect(screen.queryByText("A root-first Arabic dictionary")).toBeNull();
+    expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+  });
+
+  test("going back after typing goes to the landing screen, not through each letter", async () => {
+    const user = renderAt("/");
+    await user.type(searchBox(), "كتب");
+    await screen.findByText(/results? for/);
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    expect(
+      await screen.findByText("A root-first Arabic dictionary"),
+    ).toBeInTheDocument();
+  });
+
+  test("clearing the pill shows the empty state again", async () => {
+    const user = renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.queryByText(/results? for/)).toBeNull();
+    expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+    // the sample that shows the reading mode is back, since the frame is empty again
+    expect(screen.getByRole("region", { name: "Entry" })).toHaveTextContent(
+      "kātib",
+    );
+    expect(searchBox()).toHaveFocus();
+  });
+});
+
+describe("results", () => {
+  test("a reload on a results address shows the same text and results", async () => {
+    renderAt("/search?q=كتب");
+    expect(await screen.findByText(/3 results for/)).toBeInTheDocument();
+    expect(searchBox()).toHaveValue("كتب");
+  });
+
+  test("groups words, roots and patterns with headings and counts", async () => {
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    const words = screen.getByRole("region", { name: /^Words/ });
+    const roots = screen.getByRole("region", { name: /^Roots/ });
+    const patterns = screen.getByRole("region", { name: /^Patterns/ });
+    expect(within(words).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(roots).getAllByRole("listitem")).toHaveLength(1);
+    // no pattern matches the query, so these come from the matched words
+    expect(patterns).toHaveTextContent("in these results");
+    expect(within(patterns).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  test("a word row shows its meaning, transliteration and part of speech, and links to the word", async () => {
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    const link = screen.getByRole("link", { name: /to write/ });
+    expect(link).toHaveTextContent("kataba · verb");
+    expect(link).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/word\/0\?q=/),
+    );
+  });
+
+  test("a root row shows its core idea and the letters in latin script", async () => {
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    const link = screen.getByRole("link", { name: /writing/ });
+    expect(link).toHaveTextContent("root · k-t-b");
+    expect(link).toHaveAttribute("href", expect.stringMatching(/^\/root\/0/));
+  });
+
+  test("a pattern row says what it means and shows an example word", async () => {
+    renderAt("/search?q=فاعل");
+    await screen.findByText(/results? for/);
+    const patterns = screen.getByRole("region", { name: /^Patterns/ });
+    expect(patterns).not.toHaveTextContent("in these results");
+    const link = within(patterns).getByRole("link", { name: /the doer/ });
+    expect(link).toHaveTextContent("as in");
+    expect(link).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/pattern\/2/),
+    );
+  });
+
+  test("a word reached through an inflected form says what the form is", async () => {
+    renderAt("/search?q=كاتبون");
+    await screen.findByText(/results? for/);
+    expect(screen.getByRole("link", { name: /writer/ })).toHaveTextContent(
+      "kātib · plural",
+    );
+  });
+
+  test("english finds words by meaning", async () => {
+    renderAt("/search?q=writer");
+    await screen.findByText(/results? for/);
+    expect(screen.getByRole("link", { name: /writer/ })).toBeInTheDocument();
+  });
+
+  test("the count line is one result, singular", async () => {
+    renderAt("/search?q=tea");
+    expect(await screen.findByText(/^1 result for/)).toBeInTheDocument();
+  });
+
+  test("leaves out a group with nothing on narrow screens but keeps its column on wide", async () => {
+    renderAt("/search?q=tea");
+    await screen.findByText(/results? for/);
+    const roots = screen.getByRole("region", { name: /^Roots/, hidden: true });
+    // tailwind classes: hidden below md, a muted box from md up
+    expect(roots).toHaveClass("hidden", "md:flex");
+    expect(within(roots).getByText("No roots")).toBeInTheDocument();
+  });
+
+  test("hides transliteration in the bare reading mode", async () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    expect(
+      screen.getByRole("link", { name: /to write/ }),
+    ).not.toHaveTextContent("kataba");
+  });
+});
+
+describe("no matches, loading and errors", () => {
+  test("says nothing matched, repeats the query and suggests what to try", async () => {
+    renderAt("/search?q=ززززز");
+    expect(
+      await screen.findByText("No matches for “ززززز”"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Check the spelling, or try one word at a time."),
+    ).toBeInTheDocument();
+  });
+
+  test("shows loading while the files arrive, with the text still in the pill", async () => {
+    renderAt("/search?q=كتب");
+    expect(
+      within(screen.getByRole("region", { name: "Search results" })).getByRole(
+        "status",
+      ),
+    ).toHaveTextContent("Loading the dictionary…");
+    expect(searchBox()).toHaveValue("كتب");
+    await screen.findByText(/results? for/);
+  });
+
+  test("shows a plain error with retry, then the results once retry works", async () => {
+    dictionaryServer.use(failingFileHandler("forms"));
+    const user = renderAt("/search?q=كتب");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The dictionary didn't load");
+    // the rest of the frame still works
+    expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+
+    dictionaryServer.use(fileHandler("forms"));
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/results? for/)).toBeInTheDocument();
+  });
+});

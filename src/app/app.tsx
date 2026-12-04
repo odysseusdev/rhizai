@@ -5,6 +5,7 @@ import { Frame } from "@/components/frame";
 import { DictionaryProvider } from "@/data/dictionary-provider";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
+import { SearchResultsScreen } from "@/routes/search-results";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import manifest from "../../data/generated/manifest.json";
@@ -17,6 +18,7 @@ export function AppRoutes(): React.JSX.Element {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/search" element={<SearchResultsScreen />} />
       <Route
         path="*"
         element={
