@@ -11,6 +11,7 @@ import { EntryNotFound } from "./entry-not-found";
 import { Frame } from "./frame";
 import { LoadState } from "./load-state";
 import { PatternView } from "./pattern-view";
+import { RecordSearch } from "./record-search";
 import { RootView } from "./root-view";
 import { SlideTransition } from "./slide-transition";
 import { ViewStrip } from "./view-strip";
@@ -104,42 +105,48 @@ export function EntryScreen({
 
   if (isWide && entry.leftLemmaId !== undefined) {
     return (
-      <Frame
-        // with neither a root nor a pattern the frame shows its own empty state
-        secondary={
-          entry.tabs.active === undefined ? undefined : (
-            <WideTabs
-              data={data}
-              lemmaId={entry.leftLemmaId}
-              tabs={entry.tabs}
-              searchText={searchText}
-            />
-          )
-        }
-      >
-        <WordView
-          data={data}
-          lemmaId={entry.leftLemmaId}
-          searchText={searchText}
-        />
-      </Frame>
+      <>
+        <RecordSearch searchText={searchText} />
+        <Frame
+          // with neither a root nor a pattern the frame shows its own empty state
+          secondary={
+            entry.tabs.active === undefined ? undefined : (
+              <WideTabs
+                data={data}
+                lemmaId={entry.leftLemmaId}
+                tabs={entry.tabs}
+                searchText={searchText}
+              />
+            )
+          }
+        >
+          <WordView
+            data={data}
+            lemmaId={entry.leftLemmaId}
+            searchText={searchText}
+          />
+        </Frame>
+      </>
     );
   }
   // the whole frame slides (a transition inside it never fires, as each route mounts its own frame).
   // the wordmark and bottom bar are named in the frame so they stay still.
   return (
-    // keyed on the view, so changing view mounts a fresh frame and the slide has something to leave and something to enter
-    <SlideTransition key={entry.view}>
-      <Frame>
-        <ViewStrip
-          data={data}
-          current={entry.view}
-          strip={entry.strip}
-          searchText={searchText}
-        >
-          {viewFor(data, target, entry, searchText)}
-        </ViewStrip>
-      </Frame>
-    </SlideTransition>
+    <>
+      <RecordSearch searchText={searchText} />
+      {/* keyed on the view, so changing view mounts a fresh frame and the slide has something to leave and something to enter */}
+      <SlideTransition key={entry.view}>
+        <Frame>
+          <ViewStrip
+            data={data}
+            current={entry.view}
+            strip={entry.strip}
+            searchText={searchText}
+          >
+            {viewFor(data, target, entry, searchText)}
+          </ViewStrip>
+        </Frame>
+      </SlideTransition>
+    </>
   );
 }

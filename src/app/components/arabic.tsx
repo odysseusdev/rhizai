@@ -1,8 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
-import { showsHarakat } from "@/state/reading-mode";
+import { arabicForMode } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
-import { stripHarakat } from "../../lib/arabic/strip-harakat";
 
 /**
  * each arabic size and the default tailwind text size it uses. standalone sizes stay at or above
@@ -60,7 +59,7 @@ export function Arabic({
       )}
       {...props}
     >
-      {showsHarakat(mode) ? children : stripHarakat(children)}
+      {arabicForMode(children, mode)}
     </span>
   );
 }

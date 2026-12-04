@@ -2,31 +2,14 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import type { DictionaryData } from "../../lib/schema";
 import type { SearchResults } from "../../lib/search/search-dictionary";
-import { Arabic } from "./arabic";
 import { EmptyState } from "./empty-state";
+import { QueryText } from "./query-text";
 import { PatternResultRow, RootResultRow, WordResultRow } from "./result-row";
 
 type ResultsViewProps = {
   results: SearchResults;
   data: DictionaryData;
 };
-
-/** matches arabic letters, so the query is shown in the arabic face when it is arabic */
-const ARABIC_LETTER: RegExp = /[؀-ۿ]/;
-
-/**
- * the query as shown in the count line: arabic in the arabic face, anything else as it was typed.
- * @param props the props
- * @param props.query the query
- * @returns the query element
- */
-function QueryText({ query }: { query: string }): React.JSX.Element {
-  return ARABIC_LETTER.test(query) ? (
-    <Arabic size="inline">{query}</Arabic>
-  ) : (
-    <bdi>{query}</bdi>
-  );
-}
 
 type GroupProps = {
   heading: string;

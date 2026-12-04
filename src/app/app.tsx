@@ -8,17 +8,20 @@ import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
 import { SearchResultsScreen } from "@/routes/search-results";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import { useScrollRestoration } from "@/state/use-scroll-restoration";
+import { useSearchShortcut } from "@/state/use-search-shortcut";
 import manifest from "../../data/generated/manifest.json";
 
 /**
- * the screens. landing stands alone, everything else sits in the frame.
+ * the screens. landing stands alone, everything else sits in the frame. the page-wide search shortcut is mounted here.
  * @returns the routes element
  */
 export function AppRoutes(): React.JSX.Element {
   useScrollRestoration();
+  useSearchShortcut();
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
@@ -45,7 +48,7 @@ export function AppRoutes(): React.JSX.Element {
 const queryClient: QueryClient = new QueryClient();
 
 /**
- * the app root: theme, data version check, reading mode, router and screens.
+ * the app root: theme, data version check, reading mode, router, recent searches and screens.
  * @returns the app element
  */
 export function App(): React.JSX.Element {
@@ -56,9 +59,11 @@ export function App(): React.JSX.Element {
           <QueryClientProvider client={queryClient}>
             <DictionaryProvider>
               <BrowserRouter>
-                <SearchDraftProvider>
-                  <AppRoutes />
-                </SearchDraftProvider>
+                <RecentSearchesProvider>
+                  <SearchDraftProvider>
+                    <AppRoutes />
+                  </SearchDraftProvider>
+                </RecentSearchesProvider>
               </BrowserRouter>
             </DictionaryProvider>
           </QueryClientProvider>

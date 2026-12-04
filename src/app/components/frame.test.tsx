@@ -84,17 +84,17 @@ describe("Frame", () => {
       </MemoryRouter>,
     );
     const entryPane = screen.getByRole("region", { name: "Entry" });
-    expect(entryPane).toHaveTextContent("كَاتِب");
-    expect(entryPane).toHaveTextContent("kātib");
+    expect(entryPane).toHaveTextContent("بَحْث");
+    expect(entryPane).toHaveTextContent("baḥth");
     await user.click(
       screen.getByRole("button", { name: "Reading mode: Full" }),
     );
-    expect(entryPane).toHaveTextContent("كَاتِب");
-    expect(entryPane).not.toHaveTextContent("kātib");
+    expect(entryPane).toHaveTextContent("بَحْث");
+    expect(entryPane).not.toHaveTextContent("baḥth");
     await user.click(
       screen.getByRole("button", { name: "Reading mode: Vowels" }),
     );
-    expect(entryPane).toHaveTextContent("كاتب");
+    expect(entryPane).toHaveTextContent("بحث");
   });
 
   test("the results layout gives the content the whole width and drops the second pane", () => {

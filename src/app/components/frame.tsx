@@ -69,11 +69,11 @@ export function Frame({
               title="Nothing here yet"
               hint="Search for an Arabic or English word to get started."
             >
-              {/* a sample so the reading mode is visible before lookup exists */}
+              {/* a sample so the reading mode is visible before lookup exists. بَحْث is "search", which suits a screen that waits for one. */}
               <div className="mt-6 flex flex-col items-center gap-1">
-                <Arabic size="hero">كَاتِب</Arabic>
+                <Arabic size="hero">بَحْث</Arabic>
                 <Transliteration className="text-muted-foreground">
-                  kātib
+                  baḥth
                 </Transliteration>
               </div>
             </EmptyState>

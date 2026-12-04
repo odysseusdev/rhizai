@@ -1,3 +1,5 @@
+import { stripHarakat } from "../../lib/arabic/strip-harakat";
+
 /** the three reading modes, in the order the button cycles through them */
 export const READING_MODES = ["full", "vowels", "bare"] as const;
 
@@ -53,4 +55,15 @@ export function showsHarakat(mode: ReadingMode): boolean {
  */
 export function showsTransliteration(mode: ReadingMode): boolean {
   return mode === "full";
+}
+
+/**
+ * gives arabic text the way a reading mode shows it: with its harakat in full and vowels, without them in bare.
+ * the same rule is used to draw arabic and to copy it, so what is copied is what is on screen.
+ * @param text arabic text, vowelled or not
+ * @param mode the reading mode
+ * @returns the text as the mode shows it
+ */
+export function arabicForMode(text: string, mode: ReadingMode): string {
+  return showsHarakat(mode) ? text : stripHarakat(text);
 }

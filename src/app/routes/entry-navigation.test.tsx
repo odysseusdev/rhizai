@@ -152,6 +152,19 @@ describe("the two panes on a wide screen", () => {
     expect(document.title).toBe("كَاتِب · rhizai");
   });
 
+  test("each pane has its own copy button for its own arabic", async () => {
+    renderAt("/word/2", WIDE);
+    await screen.findByRole("heading", { level: 1 });
+    const left = screen.getByRole("region", { name: "Entry" });
+    const right = screen.getByRole("region", { name: "Root and pattern" });
+    expect(
+      within(left).getByRole("button", { name: "Copy Arabic: كَاتِب" }),
+    ).toBeInTheDocument();
+    expect(
+      within(right).getByRole("button", { name: "Copy Arabic: ك ت ب" }),
+    ).toBeInTheDocument();
+  });
+
   test("a word with only one of root and pattern shows that view with no tab strip", async () => {
     renderAt("/word/3", WIDE);
     await screen.findByRole("heading", { level: 1 });

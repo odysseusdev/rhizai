@@ -375,6 +375,44 @@ describe("focus on opening a word", () => {
   });
 });
 
+describe("copying the arabic", () => {
+  test("the button sits beside the heading and does not change its name", async () => {
+    renderAt("/word/0");
+    await entryPane();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("كَتَبَ");
+    expect(
+      screen.getByRole("button", { name: "Copy Arabic: كَتَبَ" }),
+    ).toBeInTheDocument();
+  });
+
+  test("copies the word as the reading mode shows it", async () => {
+    const user = renderAt("/word/0");
+    await entryPane();
+    await user.click(screen.getByRole("button", { name: "Copy Arabic: كَتَبَ" }));
+    expect(await navigator.clipboard.readText()).toBe("كَتَبَ");
+    // full, then vowels, then bare
+    await user.click(
+      screen.getByRole("button", { name: "Reading mode: Full" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Reading mode: Vowels" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Copy Arabic: كتب" }));
+    expect(await navigator.clipboard.readText()).toBe("كتب");
+  });
+
+  test("the message does not carry over to the next word", async () => {
+    const user = renderAt("/word/0");
+    await entryPane();
+    await user.click(screen.getByRole("button", { name: "Copy Arabic: كَتَبَ" }));
+    expect(
+      within(screen.getByRole("region", { name: "Entry" })).getByText("Copied"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "open word 3" }));
+    await waitFor(() => expect(screen.queryByText("Copied")).toBeNull());
+  });
+});
+
 describe("root and pattern chips", () => {
   test("dim under the pointer and when pressed, and keep their focus ring", async () => {
     renderAt("/word/0");

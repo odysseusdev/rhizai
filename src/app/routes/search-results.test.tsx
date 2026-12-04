@@ -23,6 +23,7 @@ import {
   resetRequestCounts,
 } from "../test-utils/dictionary-server";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+import { stubViewportWidth } from "../test-utils/match-media";
 
 beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
 afterEach(() => dictionaryServer.resetHandlers());
@@ -96,9 +97,86 @@ describe("search from the landing screen", () => {
     expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
     // the sample that shows the reading mode is back, since the frame is empty again
     expect(screen.getByRole("region", { name: "Entry" })).toHaveTextContent(
-      "kātib",
+      "baḥth",
     );
     expect(searchBox()).toHaveFocus();
+  });
+});
+
+describe("shortcuts on a wide screen", () => {
+  test("Escape clears the pill, empties the address and leaves the pill", async () => {
+    stubViewportWidth(1200);
+    const user = renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    await user.click(searchBox());
+    await user.keyboard("{Escape}");
+    expect(searchBox()).toHaveValue("");
+    expect(searchBox()).not.toHaveFocus();
+    expect(screen.queryByText(/results? for/)).toBeNull();
+    expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+  });
+
+  test("Escape in an empty pill just leaves it", async () => {
+    stubViewportWidth(1200);
+    const user = renderAt("/search");
+    await user.click(searchBox());
+    await user.keyboard("{Escape}");
+    expect(searchBox()).not.toHaveFocus();
+  });
+
+  test("Escape in the empty landing pill leaves it and stays on the landing screen", async () => {
+    stubViewportWidth(1200);
+    const user = renderAt("/");
+    await user.click(searchBox());
+    await user.keyboard("{Escape}");
+    expect(searchBox()).not.toHaveFocus();
+    expect(
+      screen.getByText("A root-first Arabic dictionary"),
+    ).toBeInTheDocument();
+  });
+
+  test("Ctrl+K from the landing screen focuses the pill", async () => {
+    stubViewportWidth(1200);
+    const user = renderAt("/");
+    await user.keyboard("{Control>}k{/Control}");
+    expect(searchBox()).toHaveFocus();
+  });
+
+  test("Ctrl+K from the results screen focuses the pill with the caret at the end", async () => {
+    stubViewportWidth(1200);
+    const user = renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    await user.keyboard("{Control>}k{/Control}");
+    expect(searchBox()).toHaveFocus();
+  });
+
+  test("the pill lists its shortcut for assistive technology", () => {
+    stubViewportWidth(1200);
+    renderAt("/");
+    expect(searchBox()).toHaveAttribute(
+      "aria-keyshortcuts",
+      "Control+K Meta+K",
+    );
+  });
+});
+
+describe("shortcuts on a narrow screen", () => {
+  test("Escape leaves the text alone and the shortcut is not listed", async () => {
+    stubViewportWidth(500);
+    const user = renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    await user.click(searchBox());
+    await user.keyboard("{Escape}");
+    expect(searchBox()).toHaveValue("كتب");
+    expect(searchBox()).not.toHaveAttribute("aria-keyshortcuts");
+  });
+
+  test("Ctrl+K does nothing", async () => {
+    stubViewportWidth(500);
+    const user = renderAt("/");
+    await user.keyboard("{Control>}k{/Control}");
+    expect(searchBox()).not.toHaveFocus();
   });
 });
 
