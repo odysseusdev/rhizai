@@ -130,6 +130,23 @@ the only additions are typescript, vitest and biome as dev dependencies, plus bu
 
 first change, nothing to migrate. refresh procedure is in decision 7. rollback is reverting the data commit, since the app and data are bundled at deploy time.
 
+## Cross-check sources (task 12.3)
+
+independent sources that could check inferred roots and pattern meanings. nothing here is used yet, jimmy decides first. licences come from search results and docs pages, not the repos, so each needs a look at the actual files before anything is built on it. the shipped data is cc by-sa 4.0.
+
+| source | what it has | licence (as reported) | use |
+|---|---|---|---|
+| [camelmorph msa](https://github.com/CAMeL-Lab/camel_morph) | a modern standard arabic morphology database of over 100k lemmas, six-table buckwalter style | data cc by 4.0, code mit ([paper](https://aclanthology.org/2024.lrec-main.240.pdf)) | best fit. cc by can go into a cc by-sa work, so it could validate and even ship. not confirmed: that it carries a root field per lemma, and that it is not derived from the gpl database below |
+| [camel tools databases](https://camel-tools.readthedocs.io/en/latest/_sources/api/morphology/database.rst.txt) (`calima-msa-r13`) | the older msa database behind camel tools | gpl v2 (r13), s31 needs a paid ldc sama licence | validation only, never shipped. gpl data should not be mixed into cc by-sa output |
+| [quranic arabic corpus](https://corpus.quran.com/faq.jsp) | a root on every quranic word, about 1,650 roots | gpl, and its faq asks for non-commercial research use with a citation | small sanity check on classical words only. validation only, and the non-commercial term needs a read first |
+| [lane's lexicon](https://laneslexicon.github.io/faq.html) | the 1863 to 1893 classical dictionary, organised by root | the original is very likely public domain, the digital text (perseus, tufts) has its own terms ([hawramani copy](https://arabiclexicon.hawramani.com/william-edward-lane-arabic-english-lexicon/) cites cc by-sa 3.0 for its text) | root to word check for classical vocabulary, not modern words. needs the perseus terms confirmed |
+| [noor-ghateh](https://zenodo.org/records/18138582), [noor-sharaye](https://reference-global.com/article/10.5334/johd.572) | human-annotated classical arabic corpora with a root per token (about 223k and 205k tokens) | not checked | classical hadith text, so little overlap with a beginner's modern words |
+| [root extraction corpus](https://thesai.org/Downloads/Volume8No5/Paper_29-Corpus_for_Test_Compare_and_Enhance_Arabic_Root.pdf) | about 12,000 roots and 720,000 word and root pairs | not stated | a paper's test set, access and licence unclear |
+
+not found: licences for alkhalil and the buckwalter and sama analysers (sama is ldc, paid). hans wehr is in copyright. wiktionary is the source here, so it is not independent.
+
+suggestion for jimmy, not a decision: start with camelmorph msa as a validation-only check against the 12.4 spot-check list, once its root field and licence chain are confirmed in the repo. use the quranic corpus and lane only as small extra checks. ship nothing from any of them without a separate decision.
+
 ## Open Questions
 
 - how the app loads `data/generated/` (hashed asset import) is decided in `add-app-shell`. the shared `src/lib/` location may move when the vite scaffold lands, which is a mechanical rename.
