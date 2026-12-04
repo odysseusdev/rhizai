@@ -5,6 +5,8 @@ import { Frame } from "@/components/frame";
 import { DictionaryProvider } from "@/data/dictionary-provider";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
+import { PatternScreen } from "@/routes/pattern";
+import { RootScreen } from "@/routes/root";
 import { SearchResultsScreen } from "@/routes/search-results";
 import { WordScreen } from "@/routes/word";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
@@ -21,6 +23,8 @@ export function AppRoutes(): React.JSX.Element {
       <Route path="/" element={<Landing />} />
       <Route path="/search" element={<SearchResultsScreen />} />
       <Route path="/word/:lemmaId" element={<WordScreen />} />
+      <Route path="/root/:rootId" element={<RootScreen />} />
+      <Route path="/pattern/:patternId" element={<PatternScreen />} />
       <Route
         path="*"
         element={

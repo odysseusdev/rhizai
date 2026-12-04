@@ -17,32 +17,50 @@ export function wordPath(
  * the address of a root.
  * @param rootId the root's id
  * @param searchText what the user searched
+ * @param fromLemmaId the word the user came from, so its row can be highlighted and, on wide screens, it stays on the left
  * @returns the address
  */
-export function rootPath(rootId: number, searchText = ""): string {
-  return `/root/${rootId}${queryString(searchText)}`;
+export function rootPath(
+  rootId: number,
+  searchText = "",
+  fromLemmaId?: number,
+): string {
+  return `/root/${rootId}${queryString(searchText, undefined, fromLemmaId)}`;
 }
 
 /**
  * the address of a pattern.
  * @param patternId the pattern's id
  * @param searchText what the user searched
+ * @param fromLemmaId the word the user came from
  * @returns the address
  */
-export function patternPath(patternId: number, searchText = ""): string {
-  return `/pattern/${patternId}${queryString(searchText)}`;
+export function patternPath(
+  patternId: number,
+  searchText = "",
+  fromLemmaId?: number,
+): string {
+  return `/pattern/${patternId}${queryString(searchText, undefined, fromLemmaId)}`;
 }
 
 /**
  * builds a query string from the parts that are set.
  * @param searchText the search text, or empty
  * @param tab the tab, or undefined
+ * @param fromLemmaId the word the user came from, or undefined
  * @returns a string starting with `?`, or empty
  */
-function queryString(searchText: string, tab?: "root" | "pattern"): string {
+function queryString(
+  searchText: string,
+  tab?: "root" | "pattern",
+  fromLemmaId?: number,
+): string {
   const parameters: URLSearchParams = new URLSearchParams();
   if (searchText !== "") {
     parameters.set("q", searchText);
+  }
+  if (fromLemmaId !== undefined) {
+    parameters.set("word", String(fromLemmaId));
   }
   if (tab !== undefined) {
     parameters.set("tab", tab);

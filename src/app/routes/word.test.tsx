@@ -143,11 +143,11 @@ describe("root and pattern links", () => {
     await entryPane();
     expect(screen.getByRole("link", { name: /Root/ })).toHaveAttribute(
       "href",
-      "/root/0",
+      "/root/0?word=0",
     );
     expect(screen.getByRole("link", { name: /Pattern/ })).toHaveAttribute(
       "href",
-      "/pattern/0",
+      "/pattern/0?word=0",
     );
   });
 

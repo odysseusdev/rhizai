@@ -35,9 +35,9 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 5. Root and pattern views
 
-- [ ] 5.1 Add the `/root/:id` route and `<RootView>`: header with Latin letters and the gloss pill (none when absent), member rows with pattern, "Show all" past 10, current-word highlight, source link. verify tests for a root with and without a gloss, few and many members, a member with no pattern, and a highlight that is not colour alone.
-- [ ] 5.2 Add the `/pattern/:id` route and `<PatternView>`: header, example rows with roots, the "written for rhizai" note. verify tests for examples listed, a current word that is and is not an example, and unknown pattern id.
-- [ ] 5.3 Link roots and patterns from results, word pills and rows. verify a component test that each link opens the right view.
+- [x] 5.1 Add the `/root/:id` route and `<RootView>`: header with Latin letters and the gloss pill (none when absent), member rows with pattern, "Show all" past 10, current-word highlight, source link. verify tests for a root with and without a gloss, few and many members, a member with no pattern, and a highlight that is not colour alone.
+- [x] 5.2 Add the `/pattern/:id` route and `<PatternView>`: header, example rows with roots, the "written for rhizai" note. verify tests for examples listed, a current word that is and is not an example, and unknown pattern id.
+- [x] 5.3 Link roots and patterns from results, word pills and rows. verify a component test that each link opens the right view.
 
 ## 6. Navigation on narrow and wide
 

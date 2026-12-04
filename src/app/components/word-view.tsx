@@ -65,7 +65,7 @@ export function WordView({
         <p className="flex flex-wrap justify-center gap-3 px-4">
           {root !== undefined && lemma.rootId !== undefined && (
             <Link
-              to={rootPath(lemma.rootId, searchText)}
+              to={rootPath(lemma.rootId, searchText, lemmaId)}
               className="flex min-h-11 items-center gap-2 rounded-full bg-root px-4 text-root-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="text-sm">Root</span>
@@ -74,7 +74,7 @@ export function WordView({
           )}
           {pattern !== undefined && lemma.patternId !== undefined && (
             <Link
-              to={patternPath(lemma.patternId, searchText)}
+              to={patternPath(lemma.patternId, searchText, lemmaId)}
               className="flex min-h-11 items-center gap-2 rounded-full bg-pattern px-4 text-pattern-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="text-sm">Pattern</span>
