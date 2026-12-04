@@ -43,6 +43,8 @@ type ViewSwipeOptions = {
   area: RefObject<HTMLElement | null>;
   /** called with the direction of a deliberate swipe */
   onSwipe: (direction: NavigationDirection) => void;
+  /** false to turn the swipe off, such as on wide screens where the tabs sit beside the word */
+  enabled?: boolean;
 };
 
 /**
@@ -52,15 +54,20 @@ type ViewSwipeOptions = {
  * @param options the area and the handler
  * @param options.area the swipe area
  * @param options.onSwipe called with the direction
+ * @param options.enabled false to turn the swipe off
  */
-export function useViewSwipe({ area, onSwipe }: ViewSwipeOptions): void {
+export function useViewSwipe({
+  area,
+  onSwipe,
+  enabled = true,
+}: ViewSwipeOptions): void {
   // the latest handler, so the listeners below do not need to be rebound on every render
   const handler = useRef(onSwipe);
   handler.current = onSwipe;
 
   useEffect(() => {
     const element: HTMLElement | null = area.current;
-    if (element === null) {
+    if (element === null || !enabled) {
       return;
     }
     let start:
@@ -108,5 +115,5 @@ export function useViewSwipe({ area, onSwipe }: ViewSwipeOptions): void {
       element.removeEventListener("pointerup", onPointerUp);
       element.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [area]);
+  }, [area, enabled]);
 }

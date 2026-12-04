@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
+import { useIsWide } from "@/state/use-is-wide";
 import { useViewSwipe } from "@/state/use-view-swipe";
 import {
   adjacentView,
@@ -84,8 +85,11 @@ export function ViewStrip({
     ...(root === undefined ? [] : (["root"] as const)),
     ...(pattern === undefined ? [] : (["pattern"] as const)),
   ];
+  const isWide: boolean = useIsWide();
   useViewSwipe({
     area: swipeArea,
+    // wide screens have their tabs beside the word, so a swipe does nothing there
+    enabled: !isWide,
     onSwipe: (direction) => {
       const target: EntryView | undefined = adjacentView(
         current,
@@ -103,7 +107,7 @@ export function ViewStrip({
     (segment) => segment !== undefined,
   ).length;
   if (segmentCount < 2) {
-    return <>{children}</>;
+    return <div ref={swipeArea}>{children}</div>;
   }
 
   return (

@@ -82,3 +82,4 @@ not done yet. the e2e tests cover behaviour in chromium only, so these need a pe
 - [ ] a low-end android: the slide between views and the pill move do not stutter badly.
 - [ ] the sticky strip in both themes: nothing shows through it, and a swipe or a slide does not leave it ghosting over the bottom bar.
 - [ ] firefox and safari: view transitions are missing or limited, so views should change instantly there and still work.
+- [ ] tapping a view or swiping again while a slide is still playing: the slide ends and the latest view shows, with nothing stuck half way.
