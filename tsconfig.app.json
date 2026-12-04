@@ -7,5 +7,6 @@
     "types": ["vite/client", "@testing-library/jest-dom"],
     "paths": { "@/*": ["./src/app/*"] }
   },
+  "exclude": ["src/app/**/*.node.test.ts"],
   "include": ["src/app", "src/lib", "data/generated/manifest.json"]
 }

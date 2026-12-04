@@ -12,9 +12,9 @@ branch `feat/add-app-shell`. each group is one commit (scope `app` unless noted)
 
 ## 2. Theme, tokens and fonts
 
-- [ ] 2.1 Add the two-tier token css (primitives feeding shadcn semantic variables, plus custom `root` and `pattern` pairs, plus semantic type tokens for the arabic floors and english sizes), light and dark, converted from the handoff table to `oklch()`. add the test that fails on raw colour values or palette classes in `src/app/`. verify a vitest contrast test passes aa for every foreground and surface pair in both themes, including `muted-foreground` on `card` in dark.
-- [ ] 2.2 Bundle the three fonts, wire the `display`, `sans` and `arabic` families and the arabic size floors (22px standalone, 19px inline) as utilities. verify the built app loads fonts from its own origin (network panel or a test on the css) and a component test checks the floors are applied.
-- [ ] 2.3 Add the theme provider (light, dark, system, persisted, safe fallback, follows the os) and the inline no-flash script in `index.html`. verify component tests for first visit, choose dark, os change, unavailable storage and unknown stored value, and that the script and provider share key and values.
+- [x] 2.1 Add the two-tier token css (primitives feeding shadcn semantic variables, plus custom `root` and `pattern` pairs, plus semantic type tokens for the arabic floors and english sizes), light and dark, converted from the handoff table to `oklch()`. add the test that fails on raw colour values or palette classes in `src/app/`. verify a vitest contrast test passes aa for every foreground and surface pair in both themes, including `muted-foreground` on `card` in dark.
+- [x] 2.2 Bundle the three fonts, wire the `display`, `sans` and `arabic` families and the arabic size floors (22px standalone, 19px inline) as utilities. verify the built app loads fonts from its own origin (network panel or a test on the css) and a component test checks the floors are applied.
+- [x] 2.3 Add the theme provider (light, dark, system, persisted, safe fallback, follows the os) and the inline no-flash script in `index.html`. verify component tests for first visit, choose dark, os change, unavailable storage and unknown stored value, and that the script and provider share key and values.
 
 ## 3. Landing and app frame
 

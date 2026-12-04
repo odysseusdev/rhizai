@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* semantic roles as tailwind colours, type sizes and shadows. components use these names only. */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-root: var(--root);
+  --color-root-foreground: var(--root-foreground);
+  --color-pattern: var(--pattern);
+  --color-pattern-foreground: var(--pattern-foreground);
+  --color-scrim: var(--scrim);
+  --color-transparent: transparent;
+
+  --shadow-float: var(--elevation-float);
+
+  /* font roles: wordmark only, english text, arabic text. fallbacks keep text readable while fonts load */
+  --font-display: "Aref Ruqaa", ui-serif, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", ui-serif, serif;
+
+  /* english text */
+  --text-body: var(--size-15);
+  --text-subtitle: var(--size-14);
+  --text-label: var(--size-13);
+  --text-wordmark: var(--size-28);
+  --text-wordmark-landing: var(--size-56);
+
+  /* arabic text. floors: 22px standalone, 19px inline (see tokens.node.test.ts) */
+  --text-arabic-hero: var(--size-44);
+  --text-arabic-hero--line-height: 1.6;
+  --text-arabic-row: var(--size-30);
+  --text-arabic-row--line-height: 1.7;
+  --text-arabic-ui: var(--size-24);
+  --text-arabic-ui--line-height: 1.7;
+  --text-arabic-inline: var(--size-19);
+  --text-arabic-inline--line-height: 1.7;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

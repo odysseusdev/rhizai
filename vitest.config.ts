@@ -9,7 +9,11 @@ export default defineConfig({
         // pure code: no dom, no node-only app code
         test: {
           name: "node",
-          include: ["src/lib/**/*.test.ts", "pipeline/**/*.test.ts"],
+          include: [
+            "src/lib/**/*.test.ts",
+            "pipeline/**/*.test.ts",
+            "src/app/**/*.node.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -24,6 +28,7 @@ export default defineConfig({
         test: {
           name: "app",
           include: ["src/app/**/*.test.{ts,tsx}"],
+          exclude: ["src/app/**/*.node.test.ts", "node_modules/**"],
           environment: "jsdom",
           setupFiles: ["./src/app/test-setup.ts"],
         },
