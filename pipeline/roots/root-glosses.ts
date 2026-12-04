@@ -41,7 +41,8 @@ export function validateRootGlosses(value: unknown): Map<string, string> {
     const where = `entry ${position + 1}`;
     const record =
       typeof item === "object" && item !== null
-        ? (item as Record<string, unknown>)
+        ? // as: narrowed to a non-null object just above, and every field is checked below
+          (item as Record<string, unknown>)
         : null;
     if (
       record === null ||
@@ -81,7 +82,14 @@ export function validateRootGlosses(value: unknown): Map<string, string> {
 export async function loadRootGlosses(
   filePath: string,
 ): Promise<Map<string, string>> {
-  return validateRootGlosses(
-    JSON.parse(await readFile(filePath, "utf8")) as unknown,
-  );
+  const text: string = await readFile(filePath, "utf8");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new RootGlossError([
+      `${filePath} is not valid json: ${error instanceof Error ? error.message : String(error)}`,
+    ]);
+  }
+  return validateRootGlosses(parsed);
 }

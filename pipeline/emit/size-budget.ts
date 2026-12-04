@@ -44,10 +44,11 @@ export function measureBrotliSizes(
 ): Record<string, number> {
   const sizes: Record<string, number> = {};
   for (const [name, text] of Object.entries(files)) {
-    sizes[name] = brotliCompressSync(Buffer.from(text), {
+    const bytes: Buffer = Buffer.from(text);
+    sizes[name] = brotliCompressSync(bytes, {
       params: {
         [constants.BROTLI_PARAM_QUALITY]: 11,
-        [constants.BROTLI_PARAM_SIZE_HINT]: text.length,
+        [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length,
       },
     }).length;
   }

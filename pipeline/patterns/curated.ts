@@ -72,7 +72,8 @@ export function validateCuratedPatterns(value: unknown): CuratedPattern[] {
     const where = `entry ${position + 1}`;
     const record: Record<string, unknown> | null =
       typeof item === "object" && item !== null
-        ? (item as Record<string, unknown>)
+        ? // as: narrowed to a non-null object just above, and every field is checked below
+          (item as Record<string, unknown>)
         : null;
     if (
       record === null ||
@@ -141,7 +142,14 @@ export function validateCuratedPatterns(value: unknown): CuratedPattern[] {
 export async function loadCuratedPatterns(
   filePath: string,
 ): Promise<CuratedPattern[]> {
-  return validateCuratedPatterns(
-    JSON.parse(await readFile(filePath, "utf8")) as unknown,
-  );
+  const text: string = await readFile(filePath, "utf8");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new CuratedPatternError([
+      `${filePath} is not valid json: ${error instanceof Error ? error.message : String(error)}`,
+    ]);
+  }
+  return validateCuratedPatterns(parsed);
 }

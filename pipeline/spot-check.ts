@@ -66,10 +66,13 @@ export function pickSpotCheckSample(
     // partial fisher-yates shuffle: only the first `perMethod` places are needed
     for (let at = 0; at < Math.min(perMethod, pool.length); at += 1) {
       const swapWith: number = at + Math.floor(random() * (pool.length - at));
-      [pool[at], pool[swapWith]] = [
-        pool[swapWith] as number,
-        pool[at] as number,
-      ];
+      const picked: number | undefined = pool[swapWith];
+      const displaced: number | undefined = pool[at];
+      if (picked === undefined || displaced === undefined) {
+        continue;
+      }
+      pool[at] = picked;
+      pool[swapWith] = displaced;
     }
     for (const lemmaId of pool.slice(0, perMethod)) {
       const lemma: Lemma | undefined = lemmas[lemmaId];
@@ -100,17 +103,31 @@ if (import.meta.main) {
       seed: { type: "string", default: "1" },
     },
   });
+  const perMethod = Number(values["per-method"]);
+  const seed = Number(values.seed);
+  if (
+    !Number.isInteger(perMethod) ||
+    perMethod < 1 ||
+    !Number.isInteger(seed)
+  ) {
+    console.error(
+      "--per-method must be a whole number of 1 or more, and --seed a whole number",
+    );
+    process.exit(1);
+  }
+  // as: these are the files this repo's own build wrote, in the shapes from src/lib/schema.ts
   const lemmas = JSON.parse(
     await readFile(join(values.data, "lemmas.json"), "utf8"),
   ) as Lemma[];
+  // as: same as above
   const roots = JSON.parse(
     await readFile(join(values.data, "roots.json"), "utf8"),
   ) as Root[];
   const items: SpotCheckItem[] = pickSpotCheckSample(
     lemmas,
     roots,
-    Number(values["per-method"]),
-    Number(values.seed),
+    perMethod,
+    seed,
   );
   console.log(
     items

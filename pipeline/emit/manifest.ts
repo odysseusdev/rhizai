@@ -57,7 +57,8 @@ export async function resolveDataVersion(
   }
   const version: unknown =
     typeof parsed === "object" && parsed !== null
-      ? (parsed as Record<string, unknown>).dataVersion
+      ? // as: narrowed to a non-null object just above, and the field is checked below
+        (parsed as Record<string, unknown>).dataVersion
       : undefined;
   if (typeof version !== "string" || !CALVER.test(version)) {
     throw new DataVersionError(

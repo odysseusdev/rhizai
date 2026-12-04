@@ -54,6 +54,7 @@ export class DumpFormatError extends Error {
  */
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    // as: narrowed to a non-null, non-array object just above
     return value as Record<string, unknown>;
   }
   return null;

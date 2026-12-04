@@ -83,15 +83,18 @@ export async function fetchDump(): Promise<DumpMeta> {
     // as: the dom and node web stream types differ only in declarations, the runtime object is the same
     const body = Readable.fromWeb(response.body as NodeWebReadableStream);
     await pipeline(body, createWriteStream(partialPath));
+    // the sidecar is written before the dump is swapped in, so a failure never leaves a new dump beside an old date
+    const meta: DumpMeta = { dataVersion, sourceUrl: DUMP_URL };
+    const partialMetaPath = `${DUMP_META_PATH}.part`;
+    await writeFile(partialMetaPath, `${JSON.stringify(meta, null, 2)}\n`);
     await rename(partialPath, DUMP_PATH);
+    await rename(partialMetaPath, DUMP_META_PATH);
+    return meta;
   } catch (error) {
     await rm(partialPath, { force: true });
+    await rm(`${DUMP_META_PATH}.part`, { force: true });
     throw error;
   }
-
-  const meta: DumpMeta = { dataVersion, sourceUrl: DUMP_URL };
-  await writeFile(DUMP_META_PATH, `${JSON.stringify(meta, null, 2)}\n`);
-  return meta;
 }
 
 if (import.meta.main) {

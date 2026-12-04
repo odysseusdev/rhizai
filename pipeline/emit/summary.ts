@@ -13,6 +13,8 @@ export type SummaryInput = {
   formKeyCount: number;
   scores: readonly MethodScore[];
   patternScores: readonly PatternScore[];
+  /** curated root glosses whose root no lemma has, which means a typo or a root that is gone */
+  unusedGlossRoots: readonly string[];
   /** compressed bytes per file */
   sizes: Readonly<Record<string, number>>;
 };
@@ -101,6 +103,13 @@ export function formatSummary(input: SummaryInput): string {
   if (off.length > 0) {
     lines.push(
       `  off: ${off.map((score) => `${score.id} (${score.checkable} examples, ${formatPercent(score.precision)})`).join(", ")}`,
+    );
+  }
+
+  if (input.unusedGlossRoots.length > 0) {
+    lines.push(
+      "",
+      `curated root glosses with no root in the data (check for typos): ${input.unusedGlossRoots.join(", ")}`,
     );
   }
 

@@ -79,6 +79,9 @@ export async function buildDataset(
       formKeyCount: Object.keys(forms.index).length,
       scores: inferred.scores,
       patternScores: inferred.patternScores,
+      unusedGlossRoots: [...rootGlosses.keys()].filter(
+        (root) => !rooted.roots.some((entry) => entry.letters === root),
+      ),
       sizes,
     }),
   };
@@ -86,7 +89,7 @@ export async function buildDataset(
 
 /**
  * writes the built files into the output folder, replacing what was there.
- * they go into a sibling folder first and are swapped in at the end, so a failed write never leaves half a dataset.
+ * they go into a sibling folder first, the old output is moved aside, and the old output is put back if the swap fails.
  * @param outDir the output folder, e.g. data/generated
  * @param files file name to file text
  */
@@ -95,14 +98,30 @@ export async function replaceOutput(
   files: Record<string, string>,
 ): Promise<void> {
   const nextDir = `${outDir}.next`;
+  const previousDir = `${outDir}.previous`;
   await rm(nextDir, { recursive: true, force: true });
+  await rm(previousDir, { recursive: true, force: true });
+  let movedAside = false;
   try {
     await writeFiles(nextDir, files);
-    await rm(outDir, { recursive: true, force: true });
     await mkdir(join(outDir, ".."), { recursive: true });
+    // the old output is moved aside, not deleted, until the new one is in place
+    try {
+      await rename(outDir, previousDir);
+      movedAside = true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        throw error;
+      }
+    }
     await rename(nextDir, outDir);
+    await rm(previousDir, { recursive: true, force: true });
   } catch (error) {
     await rm(nextDir, { recursive: true, force: true });
+    if (movedAside) {
+      await rm(outDir, { recursive: true, force: true });
+      await rename(previousDir, outDir);
+    }
     throw error;
   }
 }

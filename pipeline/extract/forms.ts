@@ -67,23 +67,31 @@ function labelFor(tags: string[]): string | null {
  * @returns the index and its label table
  */
 export function buildFormsIndex(lemmas: ExtractedLemma[]): BuiltFormsIndex {
-  const raw: Map<string, { lemmaId: number; label: string | null }[]> =
-    new Map();
+  const raw: Map<
+    string,
+    { lemmaId: number; label: string | null; isHeadword: boolean }[]
+  > = new Map();
 
   /**
    * @param form the arabic form
    * @param lemmaId the lemma it belongs to
    * @param label its label, or null
+   * @param isHeadword true for the lemma's own headword, which is a reading with no label
    */
-  function add(form: string, lemmaId: number, label: string | null): void {
+  function add(
+    form: string,
+    lemmaId: number,
+    label: string | null,
+    isHeadword = false,
+  ): void {
     const key: string = normalise(form);
     const candidates = raw.get(key) ?? [];
-    candidates.push({ lemmaId, label });
+    candidates.push({ lemmaId, label, isHeadword });
     raw.set(key, candidates);
   }
 
   lemmas.forEach((lemma, lemmaId) => {
-    add(lemma.headword, lemmaId, null);
+    add(lemma.headword, lemmaId, null, true);
     for (const form of lemma.entry.forms) {
       if (form.tags.includes("canonical") || !ARABIC_LETTER.test(form.form)) {
         continue;
@@ -101,10 +109,13 @@ export function buildFormsIndex(lemmas: ExtractedLemma[]): BuiltFormsIndex {
     new Map();
   for (const key of [...raw.keys()].sort(compareText)) {
     const byLemma: Map<number, Set<string>> = new Map();
-    for (const { lemmaId, label } of raw.get(key) ?? []) {
+    for (const { lemmaId, label, isHeadword } of raw.get(key) ?? []) {
       const readings = byLemma.get(lemmaId) ?? new Set();
       if (label !== null) {
         readings.add(label);
+      } else if (isHeadword) {
+        // the headword is itself a reading, so a form that looks the same must not label it (a plural that spells like the singular)
+        readings.add("");
       }
       byLemma.set(lemmaId, readings);
     }
@@ -114,7 +125,9 @@ export function buildFormsIndex(lemmas: ExtractedLemma[]): BuiltFormsIndex {
     )) {
       const readings: string[] = [...(byLemma.get(lemmaId) ?? [])];
       const label: string | null =
-        readings.length === 1 ? (readings[0] ?? null) : null;
+        readings.length === 1 && readings[0] !== ""
+          ? (readings[0] ?? null)
+          : null;
       if (label !== null) {
         usedLabels.add(label);
       }

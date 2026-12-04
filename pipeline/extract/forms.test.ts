@@ -93,4 +93,26 @@ describe("buildFormsIndex", () => {
     expect(single.index[normalise("كتبت")]).toEqual([[0]]);
     expect(single.labels).toEqual([]);
   });
+
+  it("does not label the headword when a labelled form spells the same", () => {
+    const entry = parseSourceEntry(
+      {
+        word: "كتاب",
+        pos: "noun",
+        senses: [{ glosses: ["book"] }],
+        forms: [
+          { form: "كِتَاب", tags: ["canonical", "masculine"] },
+          // a form that is spelled like the headword once vowels are dropped
+          { form: "كُتَاب", tags: ["plural"] },
+        ],
+      },
+      1,
+    );
+    const lemma: ExtractedLemma | null = extractLemma(entry);
+    const single: BuiltFormsIndex = buildFormsIndex(
+      lemma === null ? [] : [lemma],
+    );
+    expect(single.index[normalise("كتاب")]).toEqual([[0]]);
+    expect(single.labels).toEqual([]);
+  });
 });
