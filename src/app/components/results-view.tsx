@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import type { DictionaryData } from "../../lib/schema";
 import type { SearchResults } from "../../lib/search/search-dictionary";
-import { Arabic } from "./arabic";
+import { Arabic, type ArabicSize } from "./arabic";
 import { EmptyState } from "./empty-state";
 import { PatternResultRow, RootResultRow, WordResultRow } from "./result-row";
 
@@ -15,14 +15,21 @@ type ResultsViewProps = {
 const ARABIC_LETTER: RegExp = /[؀-ۿ]/;
 
 /**
- * the query as shown in the count line: arabic in the arabic face, anything else as it was typed.
+ * a search as shown to the reader: arabic in the arabic face (so it follows the reading mode), anything else as it was typed.
  * @param props the props
  * @param props.query the query
+ * @param props.size the arabic size, inline by default for the count line
  * @returns the query element
  */
-function QueryText({ query }: { query: string }): React.JSX.Element {
+export function QueryText({
+  query,
+  size = "inline",
+}: {
+  query: string;
+  size?: ArabicSize;
+}): React.JSX.Element {
   return ARABIC_LETTER.test(query) ? (
-    <Arabic size="inline">{query}</Arabic>
+    <Arabic size={size}>{query}</Arabic>
   ) : (
     <bdi>{query}</bdi>
   );

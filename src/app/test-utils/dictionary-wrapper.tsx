@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { MemoryRouter } from "react-router";
 import { DictionaryProvider } from "@/data/dictionary-provider";
+import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 
 type DictionaryProvidersProps = {
@@ -10,7 +11,7 @@ type DictionaryProvidersProps = {
 
 /**
  * what a test needs around a component that reads the dictionary: a fresh query client (so no caching leaks between tests)
- * the dictionary provider and the shared search draft. it goes inside the router when the test has its own.
+ * the dictionary provider, the recent searches and the shared search draft. it goes inside the router when the test has its own.
  * @param props the wrapper props
  * @param props.children the component under test
  * @returns the wrapper element
@@ -22,7 +23,9 @@ export function DictionaryProviders({
   return (
     <QueryClientProvider client={client}>
       <DictionaryProvider>
-        <SearchDraftProvider>{children}</SearchDraftProvider>
+        <RecentSearchesProvider>
+          <SearchDraftProvider>{children}</SearchDraftProvider>
+        </RecentSearchesProvider>
       </DictionaryProvider>
     </QueryClientProvider>
   );

@@ -17,11 +17,11 @@ each group is a slice that works and is testable on its own. start from `main` o
 
 ## 3. Recent searches
 
-- [ ] 3.1 Add `state/recent-searches.ts`: the 8-entry cap, add with a case, harakat and space insensitive dedupe, front-first order, and a zod-checked parse that trims bad data. verify unit tests for cap, dedupe, empty text, Arabic variants, and corrupt, non-array and oversized stored values.
-- [ ] 3.2 Add `recent-searches-provider.tsx` (read and write through `safe-storage.ts`, `recordSearch`, `clearRecents`) above the routes. verify provider tests for persistence across a remount and for blocked storage working for the session.
-- [ ] 3.3 Record a search from `entry-route.tsx` when a found entry opens with a non-empty `q`. verify route tests: a result opened from a search records it, an entry opened with no `q` and a not-found address record nothing, and a reload does not duplicate.
-- [ ] 3.4 Add `recent-searches-list.tsx` (heading, buttons with Arabic through `<Arabic>`, clear button, polite clear status, focus to the pill after clearing) and show it on the landing screen and the empty search screen. verify component tests for ordering, the reading mode, run-a-search, clear, and that the landing screen is unchanged with no history and the search screen keeps its empty state.
-- [ ] 3.5 Playwright check: search and open a result, return to landing, see it listed, run it again from the list, clear it, reload and see it gone. verify `bun run e2e` passes for it.
+- [x] 3.1 Add `state/recent-searches.ts`: the 8-entry cap, add with a case, harakat and space insensitive dedupe, front-first order, and a zod-checked parse that trims bad data. verify unit tests for cap, dedupe, empty text, Arabic variants, and corrupt, non-array and oversized stored values.
+- [x] 3.2 Add `recent-searches-provider.tsx` (read and write through `safe-storage.ts`, `recordSearch`, `clearRecents`) above the routes. verify provider tests for persistence across a remount and for blocked storage working for the session.
+- [x] 3.3 Record a search from `entry-route.tsx` when a found entry opens with a non-empty `q`. verify route tests: a result opened from a search records it, an entry opened with no `q` and a not-found address record nothing, and a reload does not duplicate.
+- [x] 3.4 Add `recent-searches-list.tsx` (heading, buttons with Arabic through `<Arabic>`, clear button, polite clear status, focus to the pill after clearing) and show it on the landing screen and the empty search screen. verify component tests for ordering, the reading mode, run-a-search, clear, and that the landing screen is unchanged with no history and the search screen keeps its empty state.
+- [x] 3.5 Playwright check: search and open a result, return to landing, see it listed, run it again from the list, clear it, reload and see it gone. verify `bun run e2e` passes for it.
 
 ## 4. Sample word on the empty screen
 

@@ -1,8 +1,9 @@
+import { RecentSearchesList } from "@/components/recent-searches-list";
 import { UrlSearchPill } from "@/components/url-search-pill";
 import { Wordmark } from "@/components/wordmark";
 
 /**
- * the first screen: name, tagline, one line about the app and the search pill, centred as one group.
+ * the first screen: name, tagline, one line about the app and the search pill, centred as one group, with the recent searches under the pill when there are any.
  * it has no reading-mode or menu button, and the pill has no shadow because it isn't floating here.
  * @returns the landing screen
  */
@@ -28,6 +29,7 @@ export function Landing(): React.JSX.Element {
           placeholder="Search Arabic or English"
           className="mt-2 w-80 max-w-full"
         />
+        <RecentSearchesList className="mt-2 w-80 max-w-full text-start" />
       </div>
     </main>
   );
