@@ -21,7 +21,7 @@ branch `feat/add-word-details`, cut from `feat/add-word-lookup` (not yet merged)
 
 ## 4. Whole-app checks and docs
 
-- [ ] 4.1 Add playwright checks: open and close a row with the keyboard, axe on the word view with rows open in both themes, and 320px with no sideways scroll. verify they pass in CI.
+- [x] 4.1 Add playwright checks: open and close a row with the keyboard, axe on the word view with rows open in both themes, and 320px with no sideways scroll. verify they pass in CI.
 - [ ] 4.2 Put the measured sizes and the approved copy into design.md, update the dictionary-data spec through archive, and update AGENTS.md if anything it says is now out of date. verify `openspec validate add-word-details --strict` passes.
 - [ ] 4.3 Run lint, typecheck, unit tests, the app build and e2e, as CI does. verify all pass.
 
