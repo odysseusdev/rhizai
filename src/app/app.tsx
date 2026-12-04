@@ -10,6 +10,7 @@ import { RootScreen } from "@/routes/root";
 import { SearchResultsScreen } from "@/routes/search-results";
 import { WordScreen } from "@/routes/word";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import manifest from "../../data/generated/manifest.json";
 
@@ -52,7 +53,9 @@ export function App(): React.JSX.Element {
           <QueryClientProvider client={queryClient}>
             <DictionaryProvider>
               <BrowserRouter>
-                <AppRoutes />
+                <SearchDraftProvider>
+                  <AppRoutes />
+                </SearchDraftProvider>
               </BrowserRouter>
             </DictionaryProvider>
           </QueryClientProvider>
