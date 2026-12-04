@@ -11,9 +11,9 @@ export function Landing(): React.JSX.Element {
   const [searchText, setSearchText] = useState<string>("");
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-8">
+    <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center px-4 py-8">
       <title>rhizai</title>
-      <div className="flex flex-col items-center gap-4 text-center">
+      <div className="flex max-w-full flex-col items-center gap-4 text-center">
         <h1>
           <Wordmark size="landing" />
         </h1>

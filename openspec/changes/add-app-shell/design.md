@@ -167,3 +167,12 @@ AGENTS.md says "no runtime dependencies" for now. that line gets updated in the 
 ## ui copy
 
 app copy follows the "ui copy" section of `AGENTS.md`: sentence case, proper nouns capitalised, only the `rhizai` wordmark lowercase, australian spelling. the mockups in `docs/design/` win over the handoff text. strings the mockups don't show (empty states, not-found, the about body, "App version", "Dictionary data", accessible names, the schema mismatch screen) are proposed to Jimmy for approval before they are treated as final.
+
+## notes for add-word-lookup
+
+found while checking the whole app in 6.2:
+
+- the arabic sample in the main empty state only shows when `<Frame>` has no children. the only frame route today is not-found, so nobody sees it until a search route renders the frame empty. the sample is covered by a unit test, and the mode itself by the button.
+- at 320px the landing search pill is narrower than its placeholder, so "Search Arabic or English" is clipped. the pill still works, but check the wording and size again once real search lands.
+- the bottom bar has only been run in desktop chromium at mobile widths. check it with a real on-screen keyboard (it is `position: fixed`), and check the search input and border contrast (wcag 1.4.11), which no test covers yet.
+- the schema mismatch copy ("This version of rhizai can't read the dictionary data") has no mockup and needs wording approval.
