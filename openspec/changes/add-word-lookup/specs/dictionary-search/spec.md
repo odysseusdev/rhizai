@@ -135,3 +135,19 @@ When a user types in the landing pill, the app SHALL move to the results screen 
 #### Scenario: keyboard stays open
 - **WHEN** the same happens on a phone with the on-screen keyboard open
 - **THEN** the keyboard stays open and the results sit above the bar
+
+### Requirement: Results layout
+
+On wide screens the results screen SHALL give the three groups the full width as equal columns and SHALL NOT show the pinned wordmark. On narrow screens the groups SHALL stack in one column. The page title SHALL name the query, or the screen when there is none.
+
+#### Scenario: wide results
+- **WHEN** results are shown on a wide screen
+- **THEN** words, roots and patterns sit in three equal columns across the full width, with no pinned wordmark
+
+#### Scenario: narrow results
+- **WHEN** results are shown on a narrow screen
+- **THEN** the groups are stacked in one column
+
+#### Scenario: page title
+- **WHEN** results are shown for a query
+- **THEN** the page title names the query

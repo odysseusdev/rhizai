@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import {
@@ -18,6 +18,7 @@ import {
   dictionaryServer,
   failingFileHandler,
   fileHandler,
+  requestCounts,
   resetRequestCounts,
 } from "../test-utils/dictionary-server";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
@@ -97,6 +98,26 @@ describe("search from the landing screen", () => {
       "kātib",
     );
     expect(searchBox()).toHaveFocus();
+  });
+});
+
+describe("fetching and history", () => {
+  test("focusing the landing pill starts fetching the dictionary", async () => {
+    const user = renderAt("/");
+    expect(Object.values(requestCounts)).toEqual([0, 0, 0, 0, 0]);
+    await user.click(searchBox());
+    await waitFor(() =>
+      expect(Object.values(requestCounts)).toEqual([1, 1, 1, 1, 1]),
+    );
+  });
+
+  test("opening a result and going back returns to the same results", async () => {
+    const user = renderAt(`/search?q=${encodeURIComponent("كتب")}`);
+    await user.click(await screen.findByRole("link", { name: /to write/ }));
+    await screen.findByRole("heading", { level: 1 });
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    expect(await screen.findByText(/3 results for/)).toBeInTheDocument();
+    expect(searchBox()).toHaveValue("كتب");
   });
 });
 

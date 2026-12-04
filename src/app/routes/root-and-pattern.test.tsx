@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useNavigate } from "react-router";
 import {
   afterAll,
   afterEach,
@@ -31,6 +31,16 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** a button that goes back one history entry */
+function BackButton(): React.JSX.Element {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      go back
+    </button>
+  );
+}
+
 /**
  * renders the screens at an address with the fixture dictionary behind them.
  * @param path the address to start on
@@ -43,6 +53,7 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
         <ThemeProvider>
           <ReadingModeProvider>
             <AppRoutes />
+            <BackButton />
           </ReadingModeProvider>
         </ThemeProvider>
       </DictionaryProviders>
@@ -263,5 +274,29 @@ describe("links to roots and patterns", () => {
     expect(
       await screen.findByRole("link", { current: true }),
     ).toHaveTextContent("writer");
+  });
+});
+
+describe("page titles and history", () => {
+  test("a root and a pattern name the page after themselves", async () => {
+    renderAt("/root/0");
+    await entryPane();
+    expect(document.title).toBe("ك ت ب · rhizai");
+  });
+
+  test("a pattern names the page after its template", async () => {
+    renderAt("/pattern/2");
+    await entryPane();
+    expect(document.title).toBe("فَاعِل · rhizai");
+  });
+
+  test("word, then root, then back shows the word again", async () => {
+    const user = renderAt("/word/2");
+    await user.click(await screen.findByRole("tab", { name: /Root/ }));
+    await screen.findByRole("heading", { level: 1, name: "ك ت ب" });
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "كَاتِب" }),
+    ).toBeInTheDocument();
   });
 });

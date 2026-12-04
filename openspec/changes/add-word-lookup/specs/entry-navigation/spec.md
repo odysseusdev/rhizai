@@ -91,3 +91,15 @@ Resizing across the wide breakpoint with an entry open SHALL keep the same entry
 #### Scenario: narrowing
 - **WHEN** a user narrows the window while a word and its root tab are open
 - **THEN** the word view is shown with its view strip
+
+### Requirement: Entry state in the address
+
+The address of an entry MAY carry the search text, the word the user came from, and on wide screens the open tab. These SHALL only change what is highlighted, which word is on the left and which tab is open. A word that does not belong to the root or pattern in the address SHALL be ignored.
+
+#### Scenario: word from another root
+- **WHEN** a root's address names a word that is not one of its members
+- **THEN** the word is ignored and the root opens on its base word on wide screens
+
+#### Scenario: tab that does not apply
+- **WHEN** a word's address asks for a tab the word has no content for
+- **THEN** the tab that does apply opens instead
