@@ -1,7 +1,7 @@
 [
-  {"template":"فَعَلَ","meaning":"the basic verb: to do the action","exampleIds":[141,142,143,233,248]},
+  {"template":"فَعَلَ","meaning":"to do the action","exampleIds":[141,142,143,233,248]},
   {"template":"فَعَّلَ","meaning":"to make something happen, or do it a lot","exampleIds":[306,357,403,1023,1141]},
-  {"template":"فَاعَلَ","meaning":"to do it with or towards someone","exampleIds":[513,642,1015,2498,3619]},
+  {"template":"فَاعَلَ","meaning":"to do it with, or towards someone","exampleIds":[513,642,1015,2498,3619]},
   {"template":"أَفْعَلَ","meaning":"to cause something, or bring it about","exampleIds":[169,175,241,258,259]},
   {"template":"تَفَعَّلَ","meaning":"to do it to yourself, or come to be","exampleIds":[1144,7032,7034,7041,7045]},
   {"template":"تَفَاعَلَ","meaning":"to do it with each other, or pretend to","exampleIds":[7125,7207,7208,7210,7213]},
