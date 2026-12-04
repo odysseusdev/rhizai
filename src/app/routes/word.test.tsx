@@ -324,4 +324,35 @@ describe("detail rows", () => {
       await within(pane).findByText(/You searched this/),
     ).toBeInTheDocument();
   });
+
+  test("a word with only an etymology shows just that row", async () => {
+    dictionaryServer.use(
+      fileHandler(
+        "lemmas",
+        FIXTURE_DICTIONARY.lemmas.map((lemma, position) =>
+          position === 3 ? { ...lemma, detailFlags: 2 } : lemma,
+        ),
+      ),
+    );
+    renderAt("/word/3");
+    const pane = await entryPane();
+    expect(
+      within(pane).getByRole("button", { name: "Etymology" }),
+    ).toBeInTheDocument();
+    expect(
+      within(pane).queryByRole("button", {
+        name: /meanings|forms|Conjugation/,
+      }),
+    ).toBeNull();
+  });
+
+  test("each row's button names the panel it controls once open", async () => {
+    const user = renderAt("/word/0");
+    const pane = await entryPane();
+    const row = within(pane).getByRole("button", { name: "Etymology" });
+    await user.click(row);
+    const panelId: string | null = row.getAttribute("aria-controls");
+    expect(panelId).not.toBeNull();
+    expect(document.getElementById(panelId ?? "")).not.toBeNull();
+  });
 });
