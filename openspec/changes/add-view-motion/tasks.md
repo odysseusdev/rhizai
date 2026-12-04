@@ -28,13 +28,13 @@ branch `feat/add-view-motion` (stacked on the archive pr until it merges, then r
 - [x] 5.1 Add `ResultsSkeleton` (grouped rows at the real row height, with the loading message kept for screen readers) and a 150 ms fade-in when results change (a plain css animation, since a view transition lost letters, see design decision 7), using `startTransition` for the settled text. verify tests that the skeleton and the message show while loading, the error state still replaces it, and results change with no blank frame in the DOM.
 - [x] 5.2 Add the landing to results transition: the pill moving from the landing position, the landing text fade and the round buttons fading and scaling in, all with the Web Animations API (a view transition lost letters, see design decision 3), run on the first search only. verify an e2e fast-typing test that no letter is lost during the transition (repeated runs), unit tests that the motion is skipped under reduced motion, and that typing, focus and the caret carry across.
 
-- [ ] 5.3 Add the hover and press opacity response to the root and pattern chips and any other chip that is a link, only where hover is available, with no change to the focus ring. verify a component test that the chip classes are set, a check by eye with a mouse and on a phone that nothing sticks after a tap, and that reduced motion makes it instant.
+- [x] 5.3 Add the hover and press opacity response to the root and pattern chips and any other chip that is a link, only where hover is available, with no change to the focus ring. verify a component test that the chip classes are set, a check by eye with a mouse and on a phone that nothing sticks after a tap, and that reduced motion makes it instant.
 
 ## 6. Whole-app checks and docs
 
-- [ ] 6.1 Run axe and the 320px check on the entry and results screens with the new structure, both themes, and add a keyboard check (strip arrow keys, focus after opening a result). verify they pass in CI.
+- [x] 6.1 Run axe and the 320px check on the entry and results screens with the new structure, both themes, and add a keyboard check (strip arrow keys, focus after opening a result). verify they pass in CI.
 - [ ] 6.2 Real phone check (you): swipe on iOS and Android, the edge back gesture, typing through the landing transition, and the slide on a low-end device. write what was tried and on what into design.md. update AGENTS.md if the structure changed. verify `openspec validate add-view-motion --strict` passes.
-- [ ] 6.3 Run lint, typecheck, unit tests, the app build and e2e, as CI does. verify all pass.
+- [x] 6.3 Run lint, typecheck, unit tests, the app build and e2e, as CI does. verify all pass.
 
 ## Workflow follow-up
 

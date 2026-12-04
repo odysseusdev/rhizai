@@ -12,6 +12,10 @@ import { partOfSpeechName } from "./part-of-speech";
 import { SearchedFormCallout } from "./searched-form-callout";
 import { SourceLine } from "./source-line";
 
+/** the root and pattern chips: a link that dims a little under the pointer and when pressed. tailwind only applies hover where the device can hover, so nothing sticks after a tap. */
+const CHIP_CLASSES =
+  "flex min-h-11 items-center gap-2 rounded-full px-4 outline-none transition-opacity duration-150 hover:opacity-80 active:opacity-70 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none";
+
 type WordViewProps = {
   data: DictionaryData;
   lemmaId: number;
@@ -86,7 +90,7 @@ export function WordView({
           {root !== undefined && lemma.rootId !== undefined && (
             <Link
               to={rootPath(lemma.rootId, searchText, lemmaId)}
-              className="flex min-h-11 items-center gap-2 rounded-full bg-root px-4 text-root-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className={`${CHIP_CLASSES} bg-root text-root-foreground`}
             >
               <span className="text-sm">Root</span>
               <Arabic size="ui">{root.letters}</Arabic>
@@ -95,7 +99,7 @@ export function WordView({
           {pattern !== undefined && lemma.patternId !== undefined && (
             <Link
               to={patternPath(lemma.patternId, searchText, lemmaId)}
-              className="flex min-h-11 items-center gap-2 rounded-full bg-pattern px-4 text-pattern-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className={`${CHIP_CLASSES} bg-pattern text-pattern-foreground`}
             >
               <span className="text-sm">Pattern</span>
               <Arabic size="ui">{pattern.template}</Arabic>

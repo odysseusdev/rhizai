@@ -374,3 +374,19 @@ describe("focus on opening a word", () => {
     await waitFor(() => expect(heading).toHaveFocus());
   });
 });
+
+describe("root and pattern chips", () => {
+  test("dim under the pointer and when pressed, and keep their focus ring", async () => {
+    renderAt("/word/0");
+    await entryPane();
+    for (const name of [/^Root/, /^Pattern/]) {
+      const chip: HTMLElement = await screen.findByRole("link", { name });
+      expect(chip).toHaveClass(
+        "hover:opacity-80",
+        "active:opacity-70",
+        "transition-opacity",
+        "focus-visible:ring-3",
+      );
+    }
+  });
+});

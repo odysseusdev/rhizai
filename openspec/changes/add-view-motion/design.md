@@ -70,3 +70,15 @@ no new strings. the loading message is the existing "Loading the dictionary…",
 ## Open questions
 
 - which browsers does Jimmy want the transitions in, and is an instant fallback fine elsewhere?
+
+## Real phone check (Jimmy)
+
+not done yet. the e2e tests cover behaviour in chromium only, so these need a person on real devices. write what was tried and on what under each line.
+
+- [ ] iOS safari: swipe between word, root and pattern. the edge swipe still goes back. nothing fights vertical scrolling.
+- [ ] android chrome: the same, with the gesture bar and the three button bar.
+- [ ] typing fast on the landing screen through the move into the bottom bar: no letter lost, the caret stays at the end.
+- [ ] typing at about one letter every 200 ms on results: no letter lost while the list fades in.
+- [ ] a low-end android: the slide between views and the pill move do not stutter badly.
+- [ ] the sticky strip in both themes: nothing shows through it, and a swipe or a slide does not leave it ghosting over the bottom bar.
+- [ ] firefox and safari: view transitions are missing or limited, so views should change instantly there and still work.
