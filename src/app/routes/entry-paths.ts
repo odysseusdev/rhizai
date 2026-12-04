@@ -50,3 +50,14 @@ function queryString(searchText: string, tab?: "root" | "pattern"): string {
   const text: string = parameters.toString();
   return text === "" ? "" : `?${text}`;
 }
+
+/**
+ * reads an id from an address segment. only plain whole numbers count, so `7x`, `-1` and `1.5` are not ids.
+ * @param segment the text from the address, or undefined when it is missing
+ * @returns the id, or undefined when the text is not one
+ */
+export function parseEntryId(segment: string | undefined): number | undefined {
+  return segment !== undefined && /^\d+$/.test(segment)
+    ? Number(segment)
+    : undefined;
+}

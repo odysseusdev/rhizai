@@ -6,6 +6,7 @@ import { DictionaryProvider } from "@/data/dictionary-provider";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
 import { SearchResultsScreen } from "@/routes/search-results";
+import { WordScreen } from "@/routes/word";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import manifest from "../../data/generated/manifest.json";
@@ -19,6 +20,7 @@ export function AppRoutes(): React.JSX.Element {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/search" element={<SearchResultsScreen />} />
+      <Route path="/word/:lemmaId" element={<WordScreen />} />
       <Route
         path="*"
         element={

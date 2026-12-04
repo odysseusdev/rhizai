@@ -1,0 +1,67 @@
+import { cn } from "cn";
+import type { ReactNode } from "react";
+import { Arabic } from "./arabic";
+import { Transliteration } from "./transliteration";
+
+type EntryHeaderProps = {
+  /** the small label on top, such as "Noun" or "Root". it is shown in capitals. */
+  label: string;
+  /** the arabic at hero size */
+  arabic: string;
+  /** the transliteration under it. left out when there is none. */
+  transliteration?: string;
+  /** the pill under it. leave it out for no pill. */
+  pill?: ReactNode;
+  /** which colours the pill uses: neutral for words, root, or pattern */
+  pillTone?: "neutral" | "root" | "pattern";
+};
+
+const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
+  neutral: "bg-secondary text-secondary-foreground",
+  root: "bg-root text-root-foreground",
+  pattern: "bg-pattern text-pattern-foreground",
+};
+
+/**
+ * the top of a word, root or pattern view: a small label, the arabic at hero size, the transliteration, and one pill with the meaning.
+ * @param props the header props
+ * @param props.label the small label
+ * @param props.arabic the arabic text
+ * @param props.transliteration the transliteration, if any
+ * @param props.pill the pill content, if any
+ * @param props.pillTone the pill's colours
+ * @returns the header element
+ */
+export function EntryHeader({
+  label,
+  arabic,
+  transliteration,
+  pill,
+  pillTone = "neutral",
+}: EntryHeaderProps): React.JSX.Element {
+  return (
+    <header className="flex flex-col items-center gap-1 pt-7 pb-6 text-center">
+      <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        {label}
+      </p>
+      <h1>
+        <Arabic size="hero">{arabic}</Arabic>
+      </h1>
+      {transliteration !== undefined && (
+        <Transliteration className="text-base text-foreground">
+          {transliteration}
+        </Transliteration>
+      )}
+      {pill !== undefined && (
+        <p
+          className={cn(
+            "mt-2 max-w-prose rounded-2xl px-4 py-2 text-base",
+            PILL_TONES[pillTone],
+          )}
+        >
+          {pill}
+        </p>
+      )}
+    </header>
+  );
+}

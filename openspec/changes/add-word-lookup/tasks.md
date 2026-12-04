@@ -28,10 +28,10 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 4. Word view
 
-- [ ] 4.1 Add the `/word/:id` route, `<WordView>`, `<EntryHeader>` and `<SourceLine>`, and `<EntryNotFound>` for unknown or invalid ids, with the page title. verify component tests: header with and without a transliteration, several glosses, unknown id, an id that is not a number, source link with and without a page title.
-- [ ] 4.2 Add `<FormulaLine>` and the root and pattern pill links. verify tests for formula shown only when both parts are known, a root with no gloss, a word with no root, and a word with no pattern, using real examples from the data (13,818 lemmas have no root, so these are common).
-- [ ] 4.3 Add `<SearchedFormCallout>` using `q` and the forms index. verify tests for a labelled form, an unlabelled form, searching the word itself, and opening with no `q`.
-- [ ] 4.4 Make results link to `/word/:id?q=`. verify a component test that opening a result after searching `كاتبون` shows the word with its callout.
+- [x] 4.1 Add the `/word/:id` route, `<WordView>`, `<EntryHeader>` and `<SourceLine>`, and `<EntryNotFound>` for unknown or invalid ids, with the page title. verify component tests: header with and without a transliteration, several glosses, unknown id, an id that is not a number, source link with and without a page title.
+- [x] 4.2 Add `<FormulaLine>` and the root and pattern pill links. verify tests for formula shown only when both parts are known, a root with no gloss, a word with no root, and a word with no pattern, using real examples from the data (13,818 lemmas have no root, so these are common).
+- [x] 4.3 Add `<SearchedFormCallout>` using `q` and the forms index. verify tests for a labelled form, an unlabelled form, searching the word itself, and opening with no `q`.
+- [x] 4.4 Make results link to `/word/:id?q=`. verify a component test that opening a result after searching `كاتبون` shows the word with its callout.
 
 ## 5. Root and pattern views
 
