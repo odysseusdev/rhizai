@@ -2,7 +2,7 @@
 
 ### Requirement: Menu popover
 
-The menu button SHALL open a popover anchored above it, holding a theme control (light, dark, system), a divider, "about" and "attributions & licence". The popover SHALL close on escape, on a tap outside it, and when an item that opens a modal is chosen. Focus SHALL move into the popover when it opens and return to the menu button when it closes.
+The menu button SHALL open a popover anchored above it, holding a theme control (light, dark, system), a divider, "About" and "Attributions & licence". The popover SHALL close on escape, on a tap outside it, and when an item that opens a modal is chosen. Focus SHALL move into the popover when it opens and return to the menu button when it closes.
 
 #### Scenario: opening
 - **WHEN** a user activates the menu button
@@ -18,7 +18,7 @@ The menu button SHALL open a popover anchored above it, holding a theme control 
 
 ### Requirement: About modal
 
-Choosing "about" SHALL open a modal with a one-paragraph description, the app version, the dictionary data version from the manifest, `© 2026 odysseusdev` linked to github, and the sentence that dictionary content is by wiktionary contributors under cc by-sa 4.0. The modal SHALL have a title and a close button, and SHALL close on the close button, a scrim tap or escape.
+Choosing "About" SHALL open a modal with a one-paragraph description, the app version, the dictionary data version from the manifest, `© 2026 odysseusdev` linked to github, and the sentence that dictionary content is by Wiktionary contributors under CC BY-SA 4.0. The modal SHALL have a title and a close button, and SHALL close on the close button, a scrim tap or escape.
 
 #### Scenario: showing versions
 - **WHEN** the about modal opens
@@ -26,7 +26,7 @@ Choosing "about" SHALL open a modal with a one-paragraph description, the app ve
 
 #### Scenario: copyright wording
 - **WHEN** the about modal opens
-- **THEN** the sentence crediting wiktionary contributors sits next to the app copyright line
+- **THEN** the sentence crediting Wiktionary contributors sits next to the app copyright line
 
 #### Scenario: closing
 - **WHEN** a user closes the modal by any of the three ways
@@ -34,7 +34,7 @@ Choosing "about" SHALL open a modal with a one-paragraph description, the app ve
 
 ### Requirement: Attributions and licence modal
 
-Choosing "attributions & licence" SHALL open a modal that credits wiktionary contributors under cc by-sa 4.0 (linked), credits extraction by wiktextract and kaikki.org, and says pattern meanings and root summaries are written for the app. It SHALL close the same ways as the about modal. It SHALL NOT use the wiktionary name or logo as branding.
+Choosing "Attributions & licence" SHALL open a modal, worded as in the mockup (`docs/design/cover-attributions.png`), that credits English Wiktionary contributors under the CC BY-SA 4.0 licence (linked), credits extraction by Wiktextract via kaikki.org, and says pattern meanings and root summaries are written for the app. It SHALL close the same ways as the about modal. It SHALL NOT use the Wiktionary name or logo as branding.
 
 #### Scenario: content
 - **WHEN** the attributions modal opens

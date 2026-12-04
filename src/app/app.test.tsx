@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { AppRoutes } from "./app";
+import { ThemeProvider } from "./state/theme-provider";
 
 /**
  * renders the screens at an address.
@@ -12,7 +13,9 @@ import { AppRoutes } from "./app";
 function renderAt(path: string): ReturnType<typeof render> {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <ThemeProvider>
+        <AppRoutes />
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
@@ -23,20 +26,24 @@ describe("landing screen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "rhizai",
     );
-    expect(screen.getByText("arabic, root first.")).toBeInTheDocument();
     expect(
-      screen.getByText("see the root and pattern behind every word."),
+      screen.getByText("A root-first Arabic dictionary"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("searchbox", { name: "search" })).toHaveAttribute(
+    expect(
+      screen.getByText(
+        "Look up any word to see the root it grows from and the pattern that shaped it.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveAttribute(
       "placeholder",
-      "search arabic or english",
+      "Search Arabic or English",
     );
   });
 
   test("has no reading-mode or menu button", () => {
     renderAt("/");
     expect(screen.queryByRole("button", { name: /reading mode/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "menu" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
   });
 
   test("has one main landmark and a page title", () => {
@@ -48,7 +55,7 @@ describe("landing screen", () => {
   test("typing keeps the text and nothing else happens", async () => {
     const user = userEvent.setup();
     renderAt("/");
-    const box = screen.getByRole("searchbox", { name: "search" });
+    const box = screen.getByRole("searchbox", { name: "Search" });
     await user.type(box, "كتب");
     expect(box).toHaveValue("كتب");
     expect(box).toHaveAttribute("dir", "auto");
@@ -60,27 +67,27 @@ describe("not found", () => {
   test("shows inside the frame with a link back", () => {
     renderAt("/nowhere");
     expect(
-      screen.getByRole("heading", { name: "page not found" }),
+      screen.getByRole("heading", { name: "Page not found" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "reading mode" }),
+      screen.getByRole("button", { name: "Reading mode" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "back to the start" }),
+      screen.getByRole("link", { name: "Back to the start" }),
     ).toHaveAttribute("href", "/");
   });
 
   test("has one main landmark and a page title", () => {
     renderAt("/nowhere");
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(document.title).toBe("page not found · rhizai");
+    expect(document.title).toBe("Page not found · rhizai");
   });
 
   test("the link back shows landing", async () => {
     const user = userEvent.setup();
     renderAt("/nowhere");
-    await user.click(screen.getByRole("link", { name: "back to the start" }));
+    await user.click(screen.getByRole("link", { name: "Back to the start" }));
     expect(
       within(screen.getByRole("main")).getByRole("heading", { level: 1 }),
     ).toHaveTextContent("rhizai");

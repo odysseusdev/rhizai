@@ -83,7 +83,9 @@ see proposal.md for why and what. this is how.
 - you picked shadcn with base ui. components generated so far: `button`, `input`, `input-group` (and `textarea`, which input group pulls in). group 4 adds `popover`, `dialog` and `toggle-group` (or `tabs`). base ui gives focus trapping, escape, scrim dismissal and aria for free, which is the hard accessible part.
 - the cli and its generated imports bring small helper packages (`class-variance-authority`, `cn` and an icon library). see dependencies. `cn` is shadcn's own class-merging package, which replaced `clsx` plus `tailwind-merge` in september 2026, so we use it instead of a hand-written helper. everything imports `{ cn } from "cn"` directly, with its default config. (an earlier draft added custom `text-*` size tokens, and the default `cn` dropped `text-body` when `text-foreground` followed it, because it read the custom size as a colour. dropping the custom sizes for tailwind's defaults removed the problem, and the need for a configured `cn`.)
 - menu popover anchors above the menu button. modals are dialogs with a title, a close button and a scrim. focus returns to the trigger. the popover closes when a modal opens, and focus goes to the modal, then back to the menu button on close.
-- motion: css transitions on base ui's `data-starting-style` and `data-ending-style`, wrapped in a `motion-safe:` variant. no animation library.
+- motion: shadcn's own enter and exit classes (`tw-animate-css`: a short fade, plus a slight zoom or slide, 100ms), no animation library. a single `prefers-reduced-motion` rule in `index.css`, outside every `@layer`, cuts all animation and transition time to near zero, so it beats the layered utilities without `!important`. e2e emulates both settings and measures the real durations.
+- base ui's popover popup has `role="dialog"`, so the menu popover gets `aria-label="Menu"` or axe flags an unnamed dialog.
+- base ui's modal focus guards hand focus back on the next animation frame. a real user can't beat that, but a script can, so e2e presses Tab and waits two frames. jsdom doesn't run it that way, so unit tests only check initial focus and what is hidden, and e2e checks the full Tab and Shift+Tab loop.
 
 ### 9. manifest and version check
 
@@ -161,3 +163,7 @@ AGENTS.md says "no runtime dependencies" for now. that line gets updated in the 
 ## Open Questions
 
 - none that change the plan. the 768px breakpoint is confirmed once the frame exists.
+
+## ui copy
+
+app copy follows the "ui copy" section of `AGENTS.md`: sentence case, proper nouns capitalised, only the `rhizai` wordmark lowercase, australian spelling. the mockups in `docs/design/` win over the handoff text. strings the mockups don't show (empty states, not-found, the about body, "App version", "Dictionary data", accessible names, the schema mismatch screen) are proposed to Jimmy for approval before they are treated as final.

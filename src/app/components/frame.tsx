@@ -33,24 +33,24 @@ export function Frame({ children, secondary }: FrameProps): React.JSX.Element {
       </header>
       <main className="flex-1 md:grid md:min-h-0 md:grid-cols-2">
         <section
-          aria-label="entry"
+          aria-label="Entry"
           className={`${CLEAR_OF_BAR_CLASSES} md:min-h-0 md:overflow-y-auto`}
         >
           {children ?? (
             <EmptyState
-              title="nothing here yet."
-              hint="search for an arabic or english word to get started."
+              title="Nothing here yet"
+              hint="Search for an Arabic or English word to get started."
             />
           )}
         </section>
         <section
-          aria-label="root and pattern"
+          aria-label="Root and pattern"
           className={`${CLEAR_OF_BAR_CLASSES} hidden border-border md:block md:min-h-0 md:overflow-y-auto md:border-s`}
         >
           {secondary ?? (
             <EmptyState
-              title="no root or pattern yet."
-              hint="pick a word and its root and pattern show up here."
+              title="No root or pattern yet"
+              hint="Pick a word and its root and pattern will show up here."
             />
           )}
         </section>

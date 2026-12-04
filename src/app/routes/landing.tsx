@@ -17,14 +17,17 @@ export function Landing(): React.JSX.Element {
         <h1>
           <Wordmark size="landing" />
         </h1>
-        <p className="text-base text-foreground">arabic, root first.</p>
+        <p className="text-base text-foreground">
+          A root-first Arabic dictionary
+        </p>
         <p className="max-w-prose text-sm text-muted-foreground">
-          see the root and pattern behind every word.
+          Look up any word to see the root it grows from and the pattern that
+          shaped it.
         </p>
         <SearchPill
           value={searchText}
           onValueChange={setSearchText}
-          placeholder="search arabic or english"
+          placeholder="Search Arabic or English"
           className="mt-2 max-w-full"
         />
       </div>

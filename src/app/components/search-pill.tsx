@@ -52,7 +52,7 @@ export function SearchPill({
           ref={inputReference}
           type="search"
           dir="auto"
-          aria-label="search"
+          aria-label="Search"
           autoComplete="off"
           spellCheck={false}
           value={value}
@@ -64,7 +64,7 @@ export function SearchPill({
         {value !== "" && (
           <InputGroupAddon align="inline-end" className="pe-1">
             <InputGroupButton
-              aria-label="clear search"
+              aria-label="Clear search"
               size="icon-sm"
               className="size-11 rounded-full"
               onClick={() => {

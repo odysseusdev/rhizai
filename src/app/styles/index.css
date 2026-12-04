@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./tokens.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -62,5 +64,18 @@
   *:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/* motion is short and purposeful, and switches to instant when the user asks for reduced motion.
+   this sits outside every @layer, so it beats the layered tailwind utilities without !important. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
   }
 }

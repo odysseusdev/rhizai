@@ -1,5 +1,7 @@
-import { Menu } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { AboutDialog } from "@/components/about-dialog";
+import { AttributionsDialog } from "@/components/attributions-dialog";
+import { type MenuDialog, MenuPopover } from "@/components/menu-popover";
 import { SearchPill } from "@/components/search-pill";
 import { Button } from "@/components/ui/button";
 
@@ -8,11 +10,13 @@ const ROUND_BUTTON_CLASSES: string = "rounded-full shadow-float";
 
 /**
  * the floating bar over the content: reading-mode button, search pill, menu button.
- * a fade behind it lets content tuck away underneath. the buttons are inert until the menu and reading mode land.
+ * a fade behind it lets content tuck away underneath. the reading-mode button is inert until reading mode lands.
  * @returns the bar element
  */
 export function BottomBar(): React.JSX.Element {
   const [searchText, setSearchText] = useState<string>("");
+  const [openDialog, setOpenDialog] = useState<MenuDialog | null>(null);
+  const menuButtonReference = useRef<HTMLButtonElement>(null);
 
   return (
     <>
@@ -25,10 +29,10 @@ export function BottomBar(): React.JSX.Element {
           variant="outline"
           size="icon-lg"
           disabled
-          aria-label="reading mode"
+          aria-label="Reading mode"
           className={ROUND_BUTTON_CLASSES}
         >
-          {/* the glyph is drawn by css so it is not read as text, and the button's name stays "reading mode" */}
+          {/* the glyph is drawn by css so it is not read as text, and the button's name stays "Reading mode" */}
           <span
             aria-hidden="true"
             lang="ar"
@@ -40,18 +44,23 @@ export function BottomBar(): React.JSX.Element {
           floating
           value={searchText}
           onValueChange={setSearchText}
-          placeholder="search arabic or english"
+          placeholder="Search Arabic or English"
           className="min-w-0 flex-1 md:flex-none"
         />
-        <Button
-          variant="outline"
-          size="icon-lg"
-          disabled
-          aria-label="menu"
-          className={ROUND_BUTTON_CLASSES}
-        >
-          <Menu aria-hidden="true" className="size-5" />
-        </Button>
+        <MenuPopover
+          triggerReference={menuButtonReference}
+          onOpenDialog={setOpenDialog}
+        />
+        <AboutDialog
+          open={openDialog === "about"}
+          onOpenChange={(open) => !open && setOpenDialog(null)}
+          finalFocus={menuButtonReference}
+        />
+        <AttributionsDialog
+          open={openDialog === "attributions"}
+          onOpenChange={(open) => !open && setOpenDialog(null)}
+          finalFocus={menuButtonReference}
+        />
       </div>
     </>
   );

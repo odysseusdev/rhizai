@@ -24,6 +24,15 @@ export async function startInTheme(
  * @param page the page to scan
  */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
+  // axe reads colours as they are right now, so let any fade or zoom finish first
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        // a cancelled animation (a popover unmounting) rejects, which is fine here
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags([
       "wcag2a",
@@ -49,11 +58,37 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
  */
 export async function addTallContent(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const pane = document.querySelector('section[aria-label="entry"]');
+    const pane = document.querySelector('section[aria-label="Entry"]');
     const block = document.createElement("div");
     block.dataset.testid = "tall-content";
     block.style.height = "2000px";
     block.textContent = "end of content";
     pane?.append(block);
   });
+}
+
+/**
+ * loads a page and waits for its fonts, so measurements are not taken while text is still swapping fonts.
+ * @param page the page
+ * @param path the address to open
+ */
+export async function gotoSettled(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/**
+ * presses a key, then waits two animation frames. base ui's focus guards hand focus back on the
+ * next frame, which no human tabs fast enough to beat but a script can.
+ * @param page the page
+ * @param key the key to press, e.g. `Tab`
+ */
+export async function pressAndSettle(page: Page, key: string): Promise<void> {
+  await page.keyboard.press(key);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
 }

@@ -13,7 +13,7 @@ function StatefulPill(): React.JSX.Element {
 describe("SearchPill", () => {
   test("has no clear button when empty", () => {
     render(<StatefulPill />);
-    expect(screen.queryByRole("button", { name: "clear search" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
   test("shows a clear button once there is text", async () => {
@@ -21,7 +21,7 @@ describe("SearchPill", () => {
     render(<StatefulPill />);
     await user.type(screen.getByRole("searchbox"), "root");
     expect(
-      screen.getByRole("button", { name: "clear search" }),
+      screen.getByRole("button", { name: "Clear search" }),
     ).toBeInTheDocument();
   });
 
@@ -30,10 +30,10 @@ describe("SearchPill", () => {
     render(<StatefulPill />);
     const box = screen.getByRole("searchbox");
     await user.type(box, "كاتبون");
-    await user.click(screen.getByRole("button", { name: "clear search" }));
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
     expect(box).toHaveValue("");
     expect(box).toHaveFocus();
-    expect(screen.queryByRole("button", { name: "clear search" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
   test("a floating pill has a shadow and a plain one does not", () => {

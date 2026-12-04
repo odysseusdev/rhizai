@@ -3,6 +3,13 @@ export const THEME_MODES = ["light", "dark", "system"] as const;
 
 export type ThemeMode = (typeof THEME_MODES)[number];
 
+/** how each theme is named in the menu */
+export const THEME_LABELS: Record<ThemeMode, string> = {
+  light: "Light",
+  dark: "Dark",
+  system: "System",
+};
+
 /** local storage key for the theme choice. index.html's no-flash script reads the same key. */
 export const THEME_STORAGE_KEY = "rhizai-theme";
 

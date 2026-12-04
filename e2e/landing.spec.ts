@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { expectNoAxeViolations, startInTheme } from "./helpers";
+import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
 
 test("landing is centred as one group with no bar buttons", async ({
   page,
 }) => {
-  await page.goto("/");
+  await gotoSettled(page, "/");
   const heading = page.getByRole("heading", { level: 1, name: "rhizai" });
-  const pill = page.getByRole("searchbox", { name: "search" });
+  const pill = page.getByRole("searchbox", { name: "Search" });
   await expect(heading).toBeVisible();
-  await expect(page.getByRole("button", { name: "menu" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "reading mode" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reading mode" })).toHaveCount(
     0,
   );
 
@@ -30,7 +30,7 @@ test("landing pill is not full width", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");
   const pillBox = await page
-    .getByRole("searchbox", { name: "search" })
+    .getByRole("searchbox", { name: "Search" })
     .boundingBox();
   expect(pillBox?.width ?? 0).toBeLessThan(600);
 });

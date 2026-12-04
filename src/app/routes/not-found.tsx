@@ -8,12 +8,12 @@ import { buttonVariants } from "@/components/ui/button";
 export function NotFound(): React.JSX.Element {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-      <title>page not found · rhizai</title>
+      <title>Page not found · rhizai</title>
       <h1 className="text-base font-semibold text-foreground">
-        page not found
+        Page not found
       </h1>
       <p className="text-sm text-muted-foreground">
-        there's nothing at this address.
+        There's nothing at this address.
       </p>
       <Link
         to="/"
@@ -22,7 +22,7 @@ export function NotFound(): React.JSX.Element {
           className: "mt-2 text-base",
         })}
       >
-        back to the start
+        Back to the start
       </Link>
     </div>
   );

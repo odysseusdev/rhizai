@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { addTallContent, expectNoAxeViolations, startInTheme } from "./helpers";
+import {
+  addTallContent,
+  expectNoAxeViolations,
+  gotoSettled,
+  startInTheme,
+} from "./helpers";
 
 // any unknown address shows the not-found screen inside the frame
 const FRAME_PATH = "/nowhere";
@@ -21,9 +26,9 @@ test.describe("narrow frame", () => {
     await page.goto(FRAME_PATH);
     await addTallContent(page);
     const wordmark = page
-      .getByRole("link", { name: /back to the start/ })
+      .getByRole("link", { name: "rhizai, back to the start" })
       .first();
-    const bar = page.getByRole("searchbox", { name: "search" });
+    const bar = page.getByRole("searchbox", { name: "Search" });
     const barBefore = await bar.boundingBox();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const wordmarkBox = await wordmark.boundingBox();
@@ -38,7 +43,7 @@ test.describe("narrow frame", () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const last = await page.getByTestId("tall-content").boundingBox();
     const bar = await page
-      .getByRole("searchbox", { name: "search" })
+      .getByRole("searchbox", { name: "Search" })
       .boundingBox();
     expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
       bar?.y ?? 0,
@@ -47,9 +52,9 @@ test.describe("narrow frame", () => {
 
   test("shows only one pane", async ({ page }) => {
     await page.goto(FRAME_PATH);
-    await expect(page.getByRole("region", { name: "entry" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Entry" })).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "root and pattern" }),
+      page.getByRole("region", { name: "Root and pattern" }),
     ).toBeHidden();
   });
 
@@ -70,8 +75,8 @@ test.describe("wide frame", () => {
     page,
   }) => {
     await page.goto(FRAME_PATH);
-    const left = page.getByRole("region", { name: "entry" });
-    const right = page.getByRole("region", { name: "root and pattern" });
+    const left = page.getByRole("region", { name: "Entry" });
+    const right = page.getByRole("region", { name: "Root and pattern" });
     await expect(left).toBeVisible();
     await expect(right).toBeVisible();
     const leftBox = await left.boundingBox();
@@ -91,10 +96,10 @@ test.describe("wide frame", () => {
   }) => {
     await page.goto(FRAME_PATH);
     await addTallContent(page);
-    const left = page.getByRole("region", { name: "entry" });
-    const right = page.getByRole("region", { name: "root and pattern" });
+    const left = page.getByRole("region", { name: "Entry" });
+    const right = page.getByRole("region", { name: "Root and pattern" });
     const wordmark = page
-      .getByRole("link", { name: /back to the start/ })
+      .getByRole("link", { name: "rhizai, back to the start" })
       .first();
     const wordmarkBefore = await wordmark.boundingBox();
     await left.evaluate((element) => element.scrollTo(0, element.scrollHeight));
@@ -106,11 +111,11 @@ test.describe("wide frame", () => {
   });
 
   test("the bar is a centred group", async ({ page }) => {
-    await page.goto(FRAME_PATH);
+    await gotoSettled(page, FRAME_PATH);
     const reading = await page
-      .getByRole("button", { name: "reading mode" })
+      .getByRole("button", { name: "Reading mode" })
       .boundingBox();
-    const menu = await page.getByRole("button", { name: "menu" }).boundingBox();
+    const menu = await page.getByRole("button", { name: "Menu" }).boundingBox();
     if (reading === null || menu === null) {
       throw new Error("could not measure the bar");
     }
@@ -120,7 +125,7 @@ test.describe("wide frame", () => {
 
   test("resizing across the breakpoint switches layouts", async ({ page }) => {
     await page.goto(FRAME_PATH);
-    const right = page.getByRole("region", { name: "root and pattern" });
+    const right = page.getByRole("region", { name: "Root and pattern" });
     await page.setViewportSize({ width: 700, height: 768 });
     await expect(right).toBeHidden();
     await page.setViewportSize({ width: 900, height: 768 });
@@ -133,7 +138,7 @@ for (const theme of ["light", "dark"] as const) {
     await startInTheme(page, theme);
     await page.goto(FRAME_PATH);
     await expect(
-      page.getByRole("heading", { name: "page not found" }),
+      page.getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
     await expectNoAxeViolations(page);
   });

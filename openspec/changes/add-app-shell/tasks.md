@@ -25,10 +25,10 @@ branch `feat/add-app-shell`. each group is one commit (scope `app` unless noted)
 
 ## 4. Menu, modals and theme control
 
-- [ ] 4.1 Generate the base ui shadcn components (`button`, `popover`, `dialog`, `toggle-group`) into `src/app/components/ui/`. they import `cn` from the `cn` package as generated. `button`, `input` and `input-group` already exist from group 3, so this adds `popover`, `dialog` and `toggle-group`, imports `tw-animate-css` (and `shadcn/tailwind.css` if the components need it) and adds a global `prefers-reduced-motion` rule. verify the build passes and each renders in a component test.
-- [ ] 4.2 Build the menu popover (theme control, about, attributions and licence) on the menu button, wired to the theme provider. verify component tests for open, focus inside, escape and outside-tap close, focus return, the selected theme option, and a playwright check that the theme survives a reload.
-- [ ] 4.3 Add the about and attributions modals with the content from the specs, including the data version from the manifest and the app version (`0.1.0`). verify component tests for content, the three ways to close, focus trap and focus return, and a playwright check from menu to about showing the data version, with an axe pass on both modals.
-- [ ] 4.4 Add popover and modal motion with the reduced-motion variant. verify a test (or playwright with reduced motion emulated) shows no transition when reduced motion is on.
+- [x] 4.1 Generate the base ui shadcn components (`button`, `popover`, `dialog`, `toggle-group`) into `src/app/components/ui/`. they import `cn` from the `cn` package as generated. `button`, `input` and `input-group` already exist from group 3, so this adds `popover`, `dialog` and `toggle-group`, imports `tw-animate-css` (and `shadcn/tailwind.css` if the components need it) and adds a global `prefers-reduced-motion` rule. verify the build passes and each renders in a component test.
+- [x] 4.2 Build the menu popover (theme control, about, attributions and licence) on the menu button, wired to the theme provider. verify component tests for open, focus inside, escape and outside-tap close, focus return, the selected theme option, and a playwright check that the theme survives a reload.
+- [x] 4.3 Add the about and attributions modals with the content from the specs, including the data version from the manifest and the app version (`0.1.0`). verify component tests for content, the three ways to close, focus trap and focus return, and a playwright check from menu to about showing the data version, with an axe pass on both modals.
+- [x] 4.4 Add popover and modal motion with the reduced-motion variant. verify a test (or playwright with reduced motion emulated) shows no transition when reduced motion is on.
 
 ## 5. Reading mode
 

@@ -43,6 +43,21 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - security: no secrets committed or logged. sanitise before rendering any HTML.
 - logging: no stray `console.log`. the pipeline's printed score and coverage summary is the one intended output.
 
+## writing and git
+- docs and comments: australian english, no em dashes, no filler words, write like a human. markdown docs (README, CONTRIBUTING) are all lowercase prose, only code, commands, file names and URLs keep their case.
+- naming: descriptive, with greek themes woven into repo, app and file names where it fits (the repo name is the example).
+- commits: conventional commits with scopes, like `feat(app): ...` or `fix(pipeline): ...`. never commit without approval, propose the message first.
+- branches: `<type>/<short-kebab-description>`, 2 to 5 words, verb-led. openspec work uses the change name. never commit straight to `main`, open a pr.
+- new packages: ask first. say what it's for, one or two alternatives, and how it meets the bar (maintained, permissive licence, ships types, small if it reaches the browser).
+
+## ui copy
+- the app's voice comes from the mockups in `docs/design/` (the `cover-*.png` and `unfolded-*.png` files), not from the docs tone above. where the handoff text and the mockups differ, the mockups win.
+- tone: a learner's dictionary. plain, clear, friendly, no slang or jokes. explain what something is rather than assume dictionary jargon.
+- case: normal sentence case with proper punctuation. proper nouns keep their capitals (Arabic, Egyptian, Wiktionary). only the wordmark `rhizai` is lowercase.
+- spelling: australian english, matching the mockups ("Attributions & licence").
+- examples from the mockups: "A root-first Arabic dictionary", "Search Arabic or English", "More meanings", "You searched ... the plural: writers".
+- applies to every user-facing string: labels, buttons, headings, messages, placeholders, page titles and accessible names. new strings follow it, and a change that needs a voice the mockups don't show proposes the wording for approval first.
+
 ## testing
 - tests exist, so keep them current. always test logic with no ui (normalisation, extraction, inference, validators), and write a failing repro test first for bug fixes.
 - the pipeline's fixture dump is hand-written because the 868 MB real dump is not in the repo. accuracy checks against the real dump are a build step, not a unit test.
