@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  arabicForMode,
   DEFAULT_READING_MODE,
   nextReadingMode,
   parseReadingMode,
@@ -30,5 +31,12 @@ describe("reading mode", () => {
     expect(showsTransliteration("full")).toBe(true);
     expect(showsTransliteration("vowels")).toBe(false);
     expect(showsTransliteration("bare")).toBe(false);
+  });
+
+  test("gives arabic as each mode shows it", () => {
+    expect(arabicForMode("كَتَبَ", "full")).toBe("كَتَبَ");
+    expect(arabicForMode("كَتَبَ", "vowels")).toBe("كَتَبَ");
+    expect(arabicForMode("كَتَبَ", "bare")).toBe("كتب");
+    expect(arabicForMode("كتب", "bare")).toBe("كتب");
   });
 });
