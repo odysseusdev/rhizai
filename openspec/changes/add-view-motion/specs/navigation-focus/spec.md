@@ -41,3 +41,22 @@ Going back to the results SHALL show the list at the scroll position it had when
 #### Scenario: results not ready yet
 - **WHEN** the user goes back and the results are still loading
 - **THEN** the position is restored once the rows have rendered, and the page does not jump while it loads
+
+### Requirement: Tab strips stay in view
+While an entry scrolls, the view strip on narrow screens and the root and pattern tabs on wide screens SHALL stay at the top of what is scrolling, on an opaque background so the content passes under them. The wordmark SHALL keep scrolling away on narrow screens. A heading that takes focus SHALL never sit under a stuck strip.
+
+#### Scenario: narrow
+- **WHEN** a user scrolls down a long root on a narrow screen
+- **THEN** the strip stays at the top and choosing a segment opens that view without scrolling back up
+
+#### Scenario: wide
+- **WHEN** a user scrolls the right pane on a wide screen
+- **THEN** the root and pattern tabs stay at the top of the pane
+
+#### Scenario: wordmark
+- **WHEN** a user scrolls an entry on a narrow screen
+- **THEN** the wordmark scrolls away with the content
+
+#### Scenario: nothing shows through
+- **WHEN** content scrolls under a stuck strip
+- **THEN** the strip has a solid background and the content is not visible through it

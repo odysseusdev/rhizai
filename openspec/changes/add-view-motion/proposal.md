@@ -12,6 +12,7 @@ the handoff asks for swipe between the word, root and pattern views, a slide whe
 - results do a short crossfade when they change, and the loading state is a skeleton shaped like the results, not a text flash.
 - opening a word, root or pattern scrolls to the top and moves focus to its heading, so screen readers announce it. going back to results puts the scroll position back where it was.
 - clickable chips (the root and pattern chips on the word view, and any other chip that is a link) get a short hover and press response, a small opacity change, so they read as tappable.
+- the tab strips (the narrow strip and the wide root and pattern tabs) stay at the top while an entry scrolls, so switching views never needs a scroll back up. the wordmark still scrolls away on narrow screens.
 - every motion switches off under reduced motion, and where the browser cannot animate view changes the views simply switch instantly.
 
 non-goals:

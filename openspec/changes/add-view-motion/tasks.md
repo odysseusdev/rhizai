@@ -18,8 +18,10 @@ branch `feat/add-view-motion` (stacked on the archive pr until it merges, then r
 
 ## 4. Focus and scroll
 
-- [ ] 4.1 Add `useEntryFocus` and the `tabIndex={-1}` heading refs on the word, root, pattern and not-found views: scroll to top, focus the heading with `preventScroll`, skip on first load and while typing. verify component tests for open a result, switch views, not found, reload, and focus staying in the pill while results change.
-- [ ] 4.2 Add scroll restoration for results and entries (saved per history entry, restored after the rows render, nothing on reload) for the window and for the wide panes. verify tests for back to results at the same position, reload at the top, and back while results are still loading, and a Playwright check of the real back button.
+- [x] 4.1 Add `useEntryFocus` and the `tabIndex={-1}` heading refs on the word, root, pattern and not-found views: scroll to top, focus the heading with `preventScroll`, skip on first load and while typing. verify component tests for open a result, switch views, not found, reload, and focus staying in the pill while results change.
+- [x] 4.2 Add scroll restoration for results and entries (saved per history entry, restored after the rows render, nothing on reload) for the window and for the wide panes. verify tests for back to results at the same position, reload at the top, and back while results are still loading, and a Playwright check of the real back button.
+
+- [x] 4.3 Make the narrow view strip and the wide root and pattern tabs sticky at the top of their scroller, on an opaque background, with the strip's transition name on the sticky wrapper so it stays still during a slide, and a scroll margin on the entry heading. verify a Playwright check that the strip stays at the top after scrolling on narrow and in the right pane on wide, and that the wordmark scrolls away.
 
 ## 5. Results and landing motion
 

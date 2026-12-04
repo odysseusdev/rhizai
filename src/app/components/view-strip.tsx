@@ -110,36 +110,38 @@ export function ViewStrip({
     // pan-y leaves vertical scrolling to the browser and hands sideways movement to the swipe
     <div ref={swipeArea} className="touch-pan-y">
       <Tabs value={current} onValueChange={open} className="gap-0">
-        <TabsList
-          aria-label="Views of this entry"
-          // named so the strip stays put while the view under it slides
-          className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto [view-transition-name:view-strip]"
-        >
-          {lemma !== undefined && (
-            <TabsTrigger
-              value="word"
-              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-            >
-              <TabSegment label="Word" arabic={lemma.headword} />
-            </TabsTrigger>
-          )}
-          {root !== undefined && (
-            <TabsTrigger
-              value="root"
-              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-            >
-              <TabSegment label="Root" arabic={root.letters} />
-            </TabsTrigger>
-          )}
-          {pattern !== undefined && (
-            <TabsTrigger
-              value="pattern"
-              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-            >
-              <TabSegment label="Pattern" arabic={pattern.template} />
-            </TabsTrigger>
-          )}
-        </TabsList>
+        {/* sticky with a solid background so content passes under it. named so it stays put while the view under it slides. */}
+        <div className="sticky top-0 z-10 bg-background px-4 pt-3 pb-2 [view-transition-name:view-strip]">
+          <TabsList
+            aria-label="Views of this entry"
+            className="w-full group-data-horizontal/tabs:h-auto"
+          >
+            {lemma !== undefined && (
+              <TabsTrigger
+                value="word"
+                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+              >
+                <TabSegment label="Word" arabic={lemma.headword} />
+              </TabsTrigger>
+            )}
+            {root !== undefined && (
+              <TabsTrigger
+                value="root"
+                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+              >
+                <TabSegment label="Root" arabic={root.letters} />
+              </TabsTrigger>
+            )}
+            {pattern !== undefined && (
+              <TabsTrigger
+                value="pattern"
+                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+              >
+                <TabSegment label="Pattern" arabic={pattern.template} />
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </div>
         <TabsContent value={current}>{children}</TabsContent>
       </Tabs>
     </div>
