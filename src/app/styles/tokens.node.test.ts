@@ -133,11 +133,25 @@ describe.each(["light", "dark"])("%s theme", (themeName) => {
     ).toBeGreaterThanOrEqual(3);
   });
 
-  // wcag 1.4.11 asks 3:1 for the part of a control that is needed to identify it. the search pill is identified by its icon,
-  // its placeholder and its label, and the cards and rows by their text, so the soft borders are not what identifies them.
-  // this records the ratios so a change that makes them worse is seen, and keeps a floor under them.
+  // wcag 1.4.11 asks 3:1 for the part of a control that is needed to identify it, so the border of the search pill and the
+  // outlined buttons meets it, on the page and on the card fill inside the pill.
   test.each([
     ["input", "background"],
+    ["input", "card"],
+  ])("the %s border on %s meets 3:1", (border, surface) => {
+    const ratio: number = contrastRatio(
+      colourIn(border, themeName),
+      colourIn(surface, themeName),
+    );
+    expect(
+      ratio,
+      `${border} on ${surface} is ${ratio.toFixed(2)}`,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  // card and row borders are soft dividers. the rows and cards are identified by their text, so 3:1 is not needed there,
+  // but they keep a visible edge.
+  test.each([
     ["border", "background"],
     ["border", "card"],
   ])(

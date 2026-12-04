@@ -123,7 +123,7 @@ AGENTS.md says adding any package needs a check with Jimmy. these three were app
 
 ## ui copy
 
-no new voice is needed. the rules in AGENTS.md apply: sentence case, proper nouns capitalised, Australian spelling, plain and friendly. these strings are not in the mockups and need approval before they are final. the ones the mockups show are used as drawn.
+no new voice is needed. the rules in AGENTS.md apply: sentence case, proper nouns capitalised, Australian spelling, plain and friendly. these strings are not in the mockups. Jimmy approved them on 2026-12-04. the ones the mockups show are used as drawn.
 
 | where | string |
 |---|---|
@@ -153,10 +153,10 @@ no new voice is needed. the rules in AGENTS.md apply: sentence case, proper noun
 
 ## Checked at the end
 
-- the border contrast gap the shell change noted (wcag 1.4.11) is now measured, in `tokens.node.test.ts`. the input border on the page background is 1.34:1 in the light theme and 1.56:1 in the dark theme, and the card and row borders are 1.2 to 1.4:1. these are soft on purpose in the handoff and are under 3:1. the search pill is identified by its icon, its placeholder and its label, and rows and cards by their text, so the borders are not the only thing that identifies them. this is flagged for Jimmy to decide, since darkening them changes the design. the test keeps a floor so they cannot get worse unnoticed. the new text pairs (root and pattern colours on the page, cards and the highlighted row, and the highlight marker) all pass, at 6.5:1 or better.
+- the border contrast gap the shell change noted (wcag 1.4.11) is measured in `tokens.node.test.ts`. Jimmy chose whatever meets the accessibility requirement, so the input border (the search pill and the outlined buttons) was darkened to 3.2:1 or better on the page and the card fill in both themes (new primitives `--neutral-500` and `--night-400`). the card and row borders stay soft (1.2 to 1.4:1), since rows and cards are identified by their text and not their edge, with a floor of 1.15:1 in the test. the new text pairs (root and pattern colours on the page, cards and the highlighted row, and the highlight marker) all pass, at 6.5:1 or better.
 - the playwright specs for this change (`e2e/lookup.spec.ts`, `e2e/search.spec.ts`) are written but were not run on the machine that built this, since browser runs are not done there unless asked. ci runs them. the tab panel pattern (shadcn tabs over a route-driven view) is the part most likely to need a fix once axe has looked at it.
 - the real phone check (task 7.3) was done by Jimmy on a Samsung Galaxy Z Fold (unfolded and folded, Chrome with the address bar at the bottom). the keyboard stays open across the landing to results switch, so the shared-layout fallback from decision 7 is not needed. it found a gap between the floating bar and the keyboard, fixed with `interactive-widget=resizes-content` in the viewport meta and confirmed gone. it also found the bar's placeholder clipped at narrow width, now a size smaller with an ellipsis (not re-checked on the device). the same pass led to: a short wait before results change while typing, Enter opening an exact match, rows and the word view showing the plain meaning apart from "verbal noun of ..." notes, the count line hidden from sight, no tab strip for a single segment, and more even spacing.
-- the ui copy in the table above is what the app uses. it has not been approved by Jimmy yet.
+- the ui copy in the table above is what the app uses. Jimmy approved it on 2026-12-04.
 
 ## Risks / Trade-offs
 
