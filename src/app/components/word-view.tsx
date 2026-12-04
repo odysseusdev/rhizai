@@ -1,10 +1,13 @@
 import { Link } from "react-router";
 import { patternPath, rootPath } from "@/routes/entry-paths";
-import type { DictionaryData } from "../../lib/schema";
+import { DETAIL_FLAGS, type DictionaryData } from "../../lib/schema";
 import { splitGlosses } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
+import { EtymologyRow } from "./etymology-row";
+import { FormsRow } from "./forms-row";
 import { FormulaLine } from "./formula-line";
+import { MoreMeaningsRow } from "./more-meanings-row";
 import { partOfSpeechName } from "./part-of-speech";
 import { SearchedFormCallout } from "./searched-form-callout";
 import { SourceLine } from "./source-line";
@@ -38,6 +41,8 @@ export function WordView({
     lemma.rootId === undefined ? undefined : data.roots[lemma.rootId];
   const pattern =
     lemma.patternId === undefined ? undefined : data.patterns[lemma.patternId];
+
+  const detailFlags: number = lemma.detailFlags ?? 0;
 
   // the meaning goes in the pill. notes like "verbal noun of ..." sit under it, so they do not bury the meaning
   const { meanings, notes } = splitGlosses(lemma.glosses);
@@ -96,6 +101,27 @@ export function WordView({
             </Link>
           )}
         </p>
+      )}
+      {detailFlags !== 0 && (
+        // keyed on the word so every row starts closed and refetches nothing when another word opens
+        <div
+          key={lemmaId}
+          className="mx-4 flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
+        >
+          {(detailFlags & DETAIL_FLAGS.moreMeanings) !== 0 && (
+            <MoreMeaningsRow lemmaId={lemmaId} />
+          )}
+          {(detailFlags & DETAIL_FLAGS.forms) !== 0 && (
+            <FormsRow
+              lemmaId={lemmaId}
+              partOfSpeech={lemma.partOfSpeech}
+              searchText={searchText}
+            />
+          )}
+          {(detailFlags & DETAIL_FLAGS.etymology) !== 0 && (
+            <EtymologyRow lemmaId={lemmaId} />
+          )}
+        </div>
       )}
       <SourceLine pageTitle={lemma.pageTitle} />
     </article>

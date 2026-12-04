@@ -36,7 +36,7 @@ export function DetailRow({
   return (
     <Collapsible {...props}>
       <Heading>
-        <CollapsibleTrigger className="group/row flex min-h-11 w-full items-center justify-between gap-4 px-4 py-2 text-start text-base text-foreground outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
+        <CollapsibleTrigger className="group/row flex min-h-14 w-full items-center justify-between gap-4 px-4 py-2 text-start text-base text-foreground outline-none data-[panel-open]:font-semibold hover:bg-accent focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
           {title}
           <ChevronDown
             aria-hidden="true"

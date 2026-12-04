@@ -67,7 +67,7 @@ describe("DetailRow", () => {
   test("is at least 44px tall and drops its motion when reduced motion is asked for", () => {
     render(<Row />);
     const button = screen.getByRole("button", { name: "Etymology" });
-    expect(button.className).toContain("min-h-11");
+    expect(button.className).toContain("min-h-14");
     expect(button.querySelector("svg")?.getAttribute("class")).toContain(
       "motion-reduce:transition-none",
     );

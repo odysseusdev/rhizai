@@ -15,9 +15,9 @@ branch `feat/add-word-details`, cut from `feat/add-word-lookup` (not yet merged)
 ## 3. Word view rows
 
 - [x] 3.1 Add shadcn `collapsible` and `<DetailRow>` (button, `aria-expanded`, `aria-controls`, chevron, 44px, 200ms height, reduced motion, content only when open). verify tests for open and close by click, Enter and Space, `aria-expanded`, content absent when closed, and the reduced-motion case.
-- [ ] 3.2 Add the More meanings and Etymology rows with the per-row loading and error states (`Try again`), using the flag so rows show without fetching. verify tests for rows present or absent by flag, one request per opened row only, loading, failure then retry, reuse on a second word, and etymology markup shown literally.
-- [ ] 3.3 Add the Forms row: the name by part of speech, the list with labels through `<Arabic>`, and the searched-form marker. verify tests for the three names, labels shown, reading mode without vowels, the marker present when the search was a form and not by colour alone, and a word whose forms list is empty.
-- [ ] 3.4 Place the rows in the word view (key on the lemma id so they reset), and on the wide left pane. verify tests that rows start closed, reset when another word opens, and keep the 24px block rhythm, and that a word with no details shows no rows and no gap.
+- [x] 3.2 Add the More meanings and Etymology rows with the per-row loading and error states (`Try again`), using the flag so rows show without fetching. verify tests for rows present or absent by flag, one request per opened row only, loading, failure then retry, reuse on a second word, and etymology markup shown literally.
+- [x] 3.3 Add the Forms row: the name by part of speech, the list with labels through `<Arabic>`, and the searched-form marker. verify tests for the three names, labels shown, reading mode without vowels, the marker present when the search was a form and not by colour alone, and a word whose forms list is empty.
+- [x] 3.4 Place the rows in the word view (key on the lemma id so they reset), and on the wide left pane. verify tests that rows start closed, reset when another word opens, and keep the 24px block rhythm, and that a word with no details shows no rows and no gap.
 
 ## 4. Whole-app checks and docs
 

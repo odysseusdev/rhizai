@@ -118,7 +118,7 @@ in AGENTS.md's voice (sentence case, plain, friendly, Australian). these are new
 
 ## Follow-ups (not in this change)
 
-dialect rows from the Egyptian and Levantine dumps, a full conjugation table, an option for rows to start open, and the follow-ups still open from `add-word-lookup` (clitic stripping, swipe, slide motion, filter chips, storybook).
+dialect rows from the Egyptian and Levantine dumps, a full conjugation table, an English meaning and a transliteration on each form in the Forms row (the data has labels only today, so this needs a pipeline and data change, to investigate once the rest of the plans are built), an option for rows to start open, and the follow-ups still open from `add-word-lookup` (clitic stripping, swipe, slide motion, filter chips, storybook).
 
 ## Open Questions
 
