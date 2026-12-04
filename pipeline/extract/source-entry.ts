@@ -4,6 +4,8 @@ export type SourceSense = {
   tags: string[];
   /** true when the sense points at another word (plural of, verbal noun of, ...) */
   isFormOf: boolean;
+  /** the vocalised words the sense points at, e.g. the verb a verbal noun comes from */
+  formOfWords: string[];
 };
 
 /** one row of a dump entry's `forms` list */
@@ -132,6 +134,9 @@ export function parseSourceEntry(
       glosses: asStrings(sense.glosses),
       tags: asStrings(sense.tags),
       isFormOf: Array.isArray(sense.form_of) && sense.form_of.length > 0,
+      formOfWords: asRecords(sense.form_of).flatMap((target) =>
+        typeof target.word === "string" ? [target.word] : [],
+      ),
     }),
   );
   const forms: SourceForm[] = [];

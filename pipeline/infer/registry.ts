@@ -8,6 +8,12 @@ export type InferenceContext = {
    * while a method is being scored, the lemma under test is left out of this count (leave-one-out).
    */
   explicitRootCount: (rootLetters: string) => number;
+  /**
+   * the roots of the verb lemmas with this vocalised headword.
+   * only verbs that already have a root count, from earlier methods or explicit.
+   * several verbs can share a headword, so this is a list.
+   */
+  verbRootsFor: (vocalisedVerb: string) => string[];
 };
 
 /** one way of working out a root, scored on its own */
@@ -44,39 +50,64 @@ export function countExplicitRoots(
 }
 
 /**
- * builds the context for a real build, using every explicit root.
- * @param counts explicit root counts from `countExplicitRoots`
- * @returns the context
+ * groups the roots of verb lemmas by their vocalised headword.
+ * @param lemmas lemmas, some with roots
+ * @returns the roots found for each verb headword
  */
-export function buildContext(
-  counts: ReadonlyMap<string, number>,
-): InferenceContext {
-  return { explicitRootCount: (rootLetters) => counts.get(rootLetters) ?? 0 };
+export function collectVerbRoots(
+  lemmas: readonly ExtractedLemma[],
+): Map<string, string[]> {
+  const roots: Map<string, string[]> = new Map();
+  for (const lemma of lemmas) {
+    if (lemma.partOfSpeech === "verb" && lemma.rootLetters !== undefined) {
+      roots.set(lemma.headword, [
+        ...(roots.get(lemma.headword) ?? []),
+        lemma.rootLetters,
+      ]);
+    }
+  }
+  return roots;
 }
 
 /**
- * runs the methods in order and gives each lemma the first root found.
- * lemmas that already have a root, explicit or inferred, are left alone.
+ * builds the context from the lemmas as they stand.
+ * @param lemmas lemmas with the roots found so far
+ * @returns the context
+ */
+export function buildContext(
+  lemmas: readonly ExtractedLemma[],
+): InferenceContext {
+  const counts: Map<string, number> = countExplicitRoots(lemmas);
+  const verbRoots: Map<string, string[]> = collectVerbRoots(lemmas);
+  return {
+    explicitRootCount: (rootLetters) => counts.get(rootLetters) ?? 0,
+    verbRootsFor: (vocalisedVerb) => verbRoots.get(vocalisedVerb) ?? [],
+  };
+}
+
+/**
+ * runs the methods in order, each over every lemma, so a later method sees the roots an earlier one found.
+ * a lemma gets the first root found, and lemmas that already have a root are left alone.
  * @param lemmas lemmas with explicit roots attached
  * @param methods the enabled methods, in the fixed order they run
- * @param context shared facts about the lemmas
  * @returns new lemmas, the originals are not changed
  */
 export function runInference(
   lemmas: readonly ExtractedLemma[],
   methods: readonly InferenceMethod[],
-  context: InferenceContext,
 ): ExtractedLemma[] {
-  return lemmas.map((lemma) => {
-    if (lemma.rootLetters !== undefined) {
-      return lemma;
-    }
-    for (const method of methods) {
-      const rootLetters: string | null = method.run(lemma, context);
-      if (rootLetters !== null) {
-        return withInferredRoot(lemma, rootLetters, method.name);
+  let current: readonly ExtractedLemma[] = lemmas;
+  for (const method of methods) {
+    const context: InferenceContext = buildContext(current);
+    current = current.map((lemma) => {
+      if (lemma.rootLetters !== undefined) {
+        return lemma;
       }
-    }
-    return lemma;
-  });
+      const rootLetters: string | null = method.run(lemma, context);
+      return rootLetters === null
+        ? lemma
+        : withInferredRoot(lemma, rootLetters, method.name);
+    });
+  }
+  return [...current];
 }

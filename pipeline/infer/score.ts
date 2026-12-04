@@ -1,7 +1,6 @@
 import type { ExtractedLemma } from "../extract/lemmas";
 import {
   buildContext,
-  countExplicitRoots,
   type InferenceContext,
   type InferenceMethod,
 } from "./registry";
@@ -57,8 +56,7 @@ export function scoreMethod(
   method: InferenceMethod,
   lemmas: readonly ExtractedLemma[],
 ): MethodScore {
-  const counts: Map<string, number> = countExplicitRoots(lemmas);
-  const fullContext: InferenceContext = buildContext(counts);
+  const fullContext: InferenceContext = buildContext(lemmas);
   let tried = 0;
   let answered = 0;
   let correct = 0;
@@ -74,9 +72,21 @@ export function scoreMethod(
       ...hidden
     } = lemma;
     const context: InferenceContext = {
+      ...fullContext,
       explicitRootCount: (rootLetters) =>
         fullContext.explicitRootCount(rootLetters) -
         (rootLetters === expected ? 1 : 0),
+      // a verb under test must not find its own root under its own headword
+      verbRootsFor: (vocalisedVerb) => {
+        const roots: string[] = fullContext.verbRootsFor(vocalisedVerb);
+        const ownIndex: number =
+          lemma.partOfSpeech === "verb" && vocalisedVerb === lemma.headword
+            ? roots.indexOf(expected)
+            : -1;
+        return ownIndex === -1
+          ? roots
+          : roots.filter((_, at) => at !== ownIndex);
+      },
     };
     const answer: string | null = method.run(hidden, context);
     if (answer !== null) {

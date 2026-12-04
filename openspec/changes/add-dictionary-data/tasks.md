@@ -39,7 +39,7 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 7. Verbal noun and participle inheritance
 
-- [ ] 7.1 Implement inheritance from the verb named in the gloss of a verbal noun, active participle or passive participle. verify fixture tests, including a noun whose verb has no root staying unrooted, and a real-dump score near 304 of 317.
+- [x] 7.1 Implement inheritance from the verb named in the gloss of a verbal noun, active participle or passive participle. verify fixture tests, including a noun whose verb has no root staying unrooted, and a real-dump score near 304 of 317.
 
 ## 8. Noun patterns
 

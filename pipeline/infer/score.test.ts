@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExtractedLemma } from "../extract/lemmas";
-import {
-  buildContext,
-  countExplicitRoots,
-  type InferenceMethod,
-  runInference,
-} from "./registry";
+import { type InferenceMethod, runInference } from "./registry";
 import { MethodBelowBarError, scoreAndEnforce, scoreMethod } from "./score";
 
 /**
@@ -138,8 +133,6 @@ describe("scoreAndEnforce", () => {
 });
 
 describe("runInference", () => {
-  const context = buildContext(countExplicitRoots(SCORED));
-
   it("gives unrooted lemmas the first root found, recording the method", () => {
     const [result] = runInference(
       [makeLemma("unrooted")],
@@ -147,7 +140,6 @@ describe("runInference", () => {
         stubMethod("first", 0, { unrooted: "ك ت ب" }),
         stubMethod("second", 0, { unrooted: "د ر س" }),
       ],
-      context,
     );
     expect(result).toMatchObject({
       rootLetters: "ك ت ب",
@@ -159,7 +151,6 @@ describe("runInference", () => {
     const [result] = runInference(
       [makeLemma("a", "ك ت ب")],
       [stubMethod("rival", 0, { a: "د ر س" })],
-      context,
     );
     expect(result).toMatchObject({
       rootLetters: "ك ت ب",
@@ -168,11 +159,7 @@ describe("runInference", () => {
   });
 
   it("leaves a lemma unrooted when no method answers", () => {
-    const [result] = runInference(
-      [makeLemma("zzz")],
-      [stubMethod("m", 0, {})],
-      context,
-    );
+    const [result] = runInference([makeLemma("zzz")], [stubMethod("m", 0, {})]);
     expect(result?.rootLetters).toBeUndefined();
   });
 });

@@ -61,6 +61,8 @@ weak-slot attestation is in the permitted list because it scored 95%. the non-pa
 
 verb form rules, ported (task 6.2): the real dump scores 2126 of 2171 answered (97.9%) on the 6,715 lemmas with an explicit root, against the spike's 2156 of 2224 (96.9%). the rule reads the form tag on the canonical headword and the vocalised past tense, and gives no answer when a stem letter is alef or alef maqsura, or the stem is not three letters. most of the 45 misses are a final ي where wiktionary has و (`بَلِيَ`), which the weak-slot method in group 9 is meant to settle, so they are left for it. a few are wrong explicit roots in the dump (`جَذَرَ` listed as `ج د ر`).
 
+inheritance, ported (task 7.1): the dump names the source verb as a vocalised word in `form_of`, so the method looks it up by headword instead of parsing the gloss text. scored on the real dump with explicit verb roots only, it gets 436 of 437 answered (99.8%), against the spike's 304 of 317 (95.9%). with verb-form roots added it is 578 of 584 (99.0%). the build should score it with the verb-form roots included, since that is what it sees when it runs. a word whose named verbs disagree gets nothing, and a verb with no root passes nothing on. methods now run one at a time over every lemma, so a later method reads roots an earlier one found.
+
 ### 4. data shape
 
 ```
