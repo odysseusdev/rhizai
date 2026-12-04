@@ -53,6 +53,41 @@ test("the menu opens above its button, takes focus, and gives it back on escape"
   await expect(menuButton).toBeFocused();
 });
 
+test.describe("on a device set to dark", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("first visit is light, and the browser theme colour matches", async ({
+    page,
+  }) => {
+    await page.goto(FRAME_PATH);
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    const colour = page.locator('meta[name="theme-color"]');
+    await expect(colour).toHaveAttribute("content", "#FAFAF8");
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await page.getByRole("button", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(colour).toHaveAttribute("content", "#1C1A17");
+  });
+
+  test("system follows the device and survives a reload", async ({ page }) => {
+    await page.goto(FRAME_PATH);
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "System" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#1C1A17",
+    );
+  });
+});
+
 test("the chosen theme survives a reload", async ({ page }) => {
   await page.goto(FRAME_PATH);
   await page.getByRole("button", { name: "Menu" }).click();

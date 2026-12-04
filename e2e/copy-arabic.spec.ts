@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectNoAxeViolations, gotoSettled } from "./helpers";
+import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
@@ -131,7 +131,7 @@ test("an entry with the copy button passes axe and fits 320px wide, in both them
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const theme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+    await startInTheme(page, theme);
     await openWord(page);
     await expectNoAxeViolations(page);
     // the failure message is the longest, so it is the one most likely to push the page sideways

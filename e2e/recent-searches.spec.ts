@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectNoAxeViolations, gotoSettled } from "./helpers";
+import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
 
 const SEARCH = "ابن";
 
@@ -81,7 +81,7 @@ test("the list passes axe and the 320px check on the landing and search screens,
   await page.setViewportSize({ width: 320, height: 700 });
   await searchAndOpen(page);
   for (const theme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+    await startInTheme(page, theme);
     for (const path of ["/", "/search"]) {
       await gotoSettled(page, path);
       await expect(list(page)).toBeVisible();

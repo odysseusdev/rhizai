@@ -66,7 +66,7 @@ describe("menu popover", () => {
   test("the current theme is exposed as selected, and changing it applies and saves", async () => {
     const user = renderFrame();
     await user.click(menuButton());
-    expect(screen.getByRole("button", { name: "System" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Light" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -75,7 +75,7 @@ describe("menu popover", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("button", { name: "System" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Light" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );

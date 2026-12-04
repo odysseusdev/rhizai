@@ -43,10 +43,17 @@ export function ThemeProvider({
     const query: MediaQueryList = window.matchMedia(DARK_QUERY);
     /** applies the current theme to the page */
     function apply(): void {
-      document.documentElement.classList.toggle(
-        "dark",
-        isDarkTheme(mode, query.matches),
+      const dark: boolean = isDarkTheme(mode, query.matches);
+      document.documentElement.classList.toggle("dark", dark);
+      // the browser's theme colour (phone status bar) follows the shown theme, not the device's
+      const colour: Element | null = document.querySelector(
+        'meta[name="theme-color"]',
       );
+      const shown: string | null =
+        colour?.getAttribute(dark ? "data-dark" : "data-light") ?? null;
+      if (shown !== null) {
+        colour?.setAttribute("content", shown);
+      }
     }
     apply();
     if (mode !== "system") {
