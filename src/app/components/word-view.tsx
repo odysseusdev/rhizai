@@ -53,6 +53,7 @@ export function WordView({
     <article className="flex flex-col gap-6 pb-4">
       <title>{`${lemma.headword} · rhizai`}</title>
       <EntryHeader
+        entryKey={`word:${lemmaId}`}
         label={partOfSpeechName(lemma.partOfSpeech)}
         arabic={lemma.headword}
         transliteration={lemma.transliteration}

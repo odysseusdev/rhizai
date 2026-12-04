@@ -61,6 +61,7 @@ export function RootView({
     <article className="flex flex-col gap-6 pb-4">
       {!embedded && <title>{`${root.letters} · rhizai`}</title>}
       <EntryHeader
+        entryKey={`root:${rootId}`}
         label="Root"
         arabic={root.letters}
         transliteration={latinRootLetters(root.letters)}

@@ -12,6 +12,7 @@ import { WordScreen } from "@/routes/word";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
+import { useScrollRestoration } from "@/state/use-scroll-restoration";
 import manifest from "../../data/generated/manifest.json";
 
 /**
@@ -19,6 +20,7 @@ import manifest from "../../data/generated/manifest.json";
  * @returns the routes element
  */
 export function AppRoutes(): React.JSX.Element {
+  useScrollRestoration();
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

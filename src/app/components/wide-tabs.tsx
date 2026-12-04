@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { wordPath } from "@/routes/entry-paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
+import { useEntryFocus } from "@/state/use-entry-focus";
 import { navigationDirection } from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
@@ -36,6 +38,17 @@ export function WideTabs({
 }: WideTabsProps): React.JSX.Element | null {
   const navigate = useNavigate();
   const directedNavigate = useDirectedNavigate();
+  // choosing a tab moves focus to the heading of the pane that changed. opening a word does not, since the word's own heading takes it.
+  const panel = useRef<HTMLDivElement>(null);
+  const rightHeading = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    rightHeading.current = panel.current?.querySelector("h2") ?? null;
+  });
+  useEntryFocus({
+    heading: rightHeading,
+    entryKey: tabs.active ?? "none",
+    skipFirstRun: true,
+  });
   const root = tabs.rootId === undefined ? undefined : data.roots[tabs.rootId];
   const pattern =
     tabs.patternId === undefined ? undefined : data.patterns[tabs.patternId];
@@ -81,29 +94,32 @@ export function WideTabs({
       }}
       className="gap-0"
     >
-      <TabsList
-        aria-label="Root and pattern"
-        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
-      >
-        {root !== undefined && (
-          <TabsTrigger
-            value="root"
-            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-          >
-            <TabSegment label="Root" arabic={root.letters} />
-          </TabsTrigger>
-        )}
-        {pattern !== undefined && (
-          <TabsTrigger
-            value="pattern"
-            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-          >
-            <TabSegment label="Pattern" arabic={pattern.template} />
-          </TabsTrigger>
-        )}
-      </TabsList>
+      {/* sticky at the top of the pane, with a solid background so content passes under it */}
+      <div className="sticky top-0 z-10 bg-background px-4 pt-3 pb-2">
+        <TabsList
+          aria-label="Root and pattern"
+          className="w-full group-data-horizontal/tabs:h-auto"
+        >
+          {root !== undefined && (
+            <TabsTrigger
+              value="root"
+              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+            >
+              <TabSegment label="Root" arabic={root.letters} />
+            </TabsTrigger>
+          )}
+          {pattern !== undefined && (
+            <TabsTrigger
+              value="pattern"
+              className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+            >
+              <TabSegment label="Pattern" arabic={pattern.template} />
+            </TabsTrigger>
+          )}
+        </TabsList>
+      </div>
       <SlideTransition key={tabs.active}>
-        <TabsContent value={tabs.active}>
+        <TabsContent ref={panel} value={tabs.active}>
           {tabs.active === "root" && tabs.rootId !== undefined && (
             <RootView
               embedded

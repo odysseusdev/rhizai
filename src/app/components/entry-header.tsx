@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { useEntryFocus } from "@/state/use-entry-focus";
 import { Arabic } from "./arabic";
 import { Transliteration } from "./transliteration";
 
@@ -16,6 +17,8 @@ type EntryHeaderProps = {
   pillTone?: "neutral" | "root" | "pattern";
   /** extra lines under the pill, such as notes on the word. */
   children?: ReactNode;
+  /** which entry this is, such as `word:12`. when it changes the heading takes focus and the entry scrolls to the top. */
+  entryKey: string;
   /** the arabic is the page's h1. when a second entry shares the page (the wide right pane) it is an h2. */
   headingLevel?: 1 | 2;
 };
@@ -30,6 +33,7 @@ const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
  * the top of a word, root or pattern view: a small label, the arabic at hero size, the transliteration, and one pill with the meaning.
  * @param props the header props
  * @param props.children extra lines under the pill
+ * @param props.entryKey which entry it is, for moving focus
  * @param props.label the small label
  * @param props.arabic the arabic text
  * @param props.transliteration the transliteration, if any
@@ -44,16 +48,24 @@ export function EntryHeader({
   transliteration,
   pill,
   pillTone = "neutral",
+  entryKey,
   headingLevel = 1,
   children,
 }: EntryHeaderProps): React.JSX.Element {
   const Heading = headingLevel === 1 ? "h1" : "h2";
+  const heading = useRef<HTMLHeadingElement>(null);
+  // only the page's own heading takes focus on opening. a heading beside it (wide right pane) is moved to by its tabs.
+  useEntryFocus({ heading, entryKey, enabled: headingLevel === 1 });
   return (
     <header className="flex flex-col items-center gap-1 px-4 pt-7 text-center">
       <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {label}
       </p>
-      <Heading className="mt-3">
+      <Heading
+        ref={heading}
+        tabIndex={-1}
+        className="mt-3 scroll-mt-24 outline-none"
+      >
         <Arabic size="hero">{arabic}</Arabic>
       </Heading>
       {transliteration !== undefined && (
