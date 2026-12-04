@@ -12,7 +12,7 @@ the app has a frame and a dataset but nothing connects them. the search pill doe
 - picking a result opens it. a word opens its word view, a root its root view and a pattern its pattern view.
 - the word view shows the type, the Arabic, the transliteration, the meaning, and the formula line (root + pattern = meaning) when both parts are known. when the search was an inflected form it says which form was searched. a source link goes to the exact Wiktionary page.
 - the root view shows the root, its core idea and the words built from it, each with its pattern. the pattern view shows the pattern, its plain meaning and example words from other roots.
-- narrow screens get a view strip (word, root, pattern) showing only the views that apply. wide screens put the word on the left and root and pattern tabs on the right, and picking a word from a list loads it on the left.
+- narrow screens get a view strip (word, root, pattern) showing only the views that apply, and none when only one applies. wide screens put the word on the left and root and pattern tabs on the right, and picking a word from a list loads it on the left.
 - the dictionary data loads in the background the first time it is needed, with a loading state, an error state with retry, and a check that what arrived has the shape the app expects.
 - every list and pane has an empty state: no results, no root known, no pattern known, an entry id that does not exist.
 - the landing pill, the bottom bar and the empty main pane now behave with real search behind them (see the notes the shell change left for this one: the 320px pill width, the on-screen keyboard and the border contrast).
