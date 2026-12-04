@@ -88,7 +88,7 @@ const FORM_RULES: Readonly<Record<string, FormRule>> = {
  * @param lemma the lemma
  * @returns the tag such as `form-iv`, or null when it is not a three-letter verb form
  */
-function readFormTag(lemma: ExtractedLemma): string | null {
+export function readFormTag(lemma: ExtractedLemma): string | null {
   if (lemma.partOfSpeech !== "verb") {
     return null;
   }
@@ -99,13 +99,13 @@ function readFormTag(lemma: ExtractedLemma): string | null {
 }
 
 /**
- * works out a verb's root from the shape of its past tense and its form (I to X).
- * answers nothing when the stem has a letter that could be a weak radical (alef, alef maqsura),
- * when the stem is not three letters, or when the shape does not fit the form.
+ * reads the three stem letters of a verb from its form and vocalised past tense.
+ * hamza seats are written as hamza. an alef or alef maqsura is kept as it is, because it stands
+ * in for a weak root letter that the spelling cannot name.
  * @param lemma the lemma
- * @returns the root letters separated by spaces, or null
+ * @returns the three stem letters, or null when the verb is not form I to X, or the shape does not fit
  */
-export function inferVerbFormRoot(lemma: ExtractedLemma): string | null {
+export function readVerbStem(lemma: ExtractedLemma): string[] | null {
   const formTag: string | null = readFormTag(lemma);
   const rule: FormRule | undefined =
     formTag === null ? undefined : FORM_RULES[formTag];
@@ -126,17 +126,27 @@ export function inferVerbFormRoot(lemma: ExtractedLemma): string | null {
   if (radicals.length !== 3) {
     return null;
   }
-  const root: string[] = radicals.map((radical) =>
+  const stemLetters: string[] = radicals.map((radical) =>
     HAMZA_SEATS.test(radical.character) ? "ء" : radical.character,
   );
-  if (
-    root.some(
-      (letter) => AMBIGUOUS_RADICALS.test(letter) || !/[ء-ي]/.test(letter),
-    )
-  ) {
+  return stemLetters.every((letter) => /[ء-ي]/.test(letter))
+    ? stemLetters
+    : null;
+}
+
+/**
+ * works out a verb's root from the shape of its past tense and its form (I to X).
+ * answers nothing when the stem has a letter that could be a weak radical (alef, alef maqsura),
+ * when the stem is not three letters, or when the shape does not fit the form.
+ * @param lemma the lemma
+ * @returns the root letters separated by spaces, or null
+ */
+export function inferVerbFormRoot(lemma: ExtractedLemma): string | null {
+  const stem: string[] | null = readVerbStem(lemma);
+  if (stem === null || stem.some((letter) => AMBIGUOUS_RADICALS.test(letter))) {
     return null;
   }
-  return root.join(" ");
+  return stem.join(" ");
 }
 
 /** the verb form rules as a registry method, with the bar from the design (95%) */

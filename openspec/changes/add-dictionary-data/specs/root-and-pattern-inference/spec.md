@@ -28,7 +28,7 @@ Every root assigned to a word SHALL record whether it is explicit or inferred an
 
 ### Requirement: Permitted inference methods
 
-The build SHALL infer roots only by these methods: verb form rules for forms I to X, inheritance from the verb named in a verbal noun or participle, noun pattern matching, and filling a single weak letter with the option whose root is attested elsewhere.
+The build SHALL infer roots only by these methods: verb form rules for forms I to X, inheritance from the verb named in a verbal noun or participle, noun pattern matching, filling a single weak letter with the option whose root is attested elsewhere (verb forms II to X), and reading a form I verb's weak letter from a clear ū or ī in its non-past.
 
 #### Scenario: verb from its form
 - **WHEN** a verb lemma has no root and its form and spelling match a form rule with three clear radicals
@@ -37,6 +37,10 @@ The build SHALL infer roots only by these methods: verb form rules for forms I t
 #### Scenario: verbal noun inherits
 - **WHEN** a noun is described as the verbal noun or participle of a verb that has a root
 - **THEN** it inherits that root, marked inferred
+
+#### Scenario: form I weak letter from the non-past
+- **WHEN** a form I verb has one hidden weak letter and its non-past shows a و after a damma or a ي after a kasra
+- **THEN** that letter fills the slot, by the clear-vowel method
 
 #### Scenario: method not on the list
 - **WHEN** a word has no root and no listed method applies

@@ -48,8 +48,8 @@ each group is one commit (scope `data` unless noted) and works on its own. i pro
 
 ## 9. Weak-slot attestation
 
-- [ ] 9.1 Implement weak-slot filling by attested root, returning nothing when both letters are attested. verify fixture tests and a real-dump score near 242 of 256.
-- [ ] 9.2 Try the clear-vowel non-past rule (ū gives و, ī gives ي) as its own method and score it. enable it only if it clears 95%, otherwise leave it out and note the score in design. verify the recorded score matches what the build prints.
+- [x] 9.1 Implement weak-slot filling by attested root, returning nothing when both letters are attested. verify fixture tests and a real-dump score near 242 of 256.
+- [x] 9.2 Try the clear-vowel non-past rule (ū gives و, ī gives ي) as its own method and score it. enable it only if it clears 95%, otherwise leave it out and note the score in design. verify the recorded score matches what the build prints.
 
 ## 10. Patterns and examples
 
