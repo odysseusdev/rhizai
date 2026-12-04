@@ -142,6 +142,12 @@ no new voice is needed. the rules in AGENTS.md apply: sentence case, proper noun
 | result subtitle for a pattern | "as in {example word}" (mockup) |
 | empty state, wide right pane | the shell's "No root or pattern yet" stays |
 
+## Measured so far
+
+- built size of the browser packages, standalone and minified then gzipped: `@tanstack/react-query` about 11 kB, `zod` classic about 91 kB, `zod/mini` about 7 kB. the whole app's js went from 181.5 kB to 160.8 kB gzipped when the schemas moved to `zod/mini`, so that is what the app uses. the schemas are typed against `src/lib/schema.ts`.
+- fetch, parse and validate for the real files, measured in bun on a desktop (the cpu could not be throttled without a browser run): `forms.json` parse 77 ms and validate 151 ms, `lemmas.json` 15 ms and 17 ms, the rest under 5 ms. about 270 ms in total, so about 1.1 s on a cpu four times slower. the budget is 400 ms on desktop, which this meets, and the phone check in 7.3 confirms it on a real device.
+- vite inlined `patterns.json` (2 kB) as a data url. `assetsInlineLimit` now keeps json as real files, and the built output has all five as hashed assets.
+
 ## Risks / Trade-offs
 
 - [parsing 17 MB of json on a phone is slow and blocks the main thread] → load in the background from the first focus, show loading, and measure: the tasks record parse and validation time on a throttled cpu and set a budget. if it is too slow, move parsing and index building into a web worker as its own follow-up change.

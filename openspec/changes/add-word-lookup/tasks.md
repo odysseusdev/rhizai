@@ -4,12 +4,12 @@ branch `feat/add-word-lookup`. each group is one commit (scope `app` unless note
 
 ## 1. Data loading
 
-- [ ] 1.1 Install `@tanstack/react-query`, `zod` and `msw` (dev) with bun, and add shadcn `tabs` and `skeleton`. verify `bun.lock` is updated, nothing outside the design table was added, and the shadcn cli added no other npm package. record the built size of the two browser packages in design.md.
-- [ ] 1.2 Add `src/app/data/dictionary-schemas.ts` (zod schemas matching `src/lib/schema.ts`) and `dictionary-files.ts` (the `?url` imports). verify a test loads the real files in `data/generated/` and they pass the schemas, and that a malformed fixture for each file fails with a useful message.
-- [ ] 1.3 Add the query hooks and `useDictionary()` (`loading`, `error`, `ready`, `retry`), wrapped in a `QueryClientProvider` in `app.tsx`, with fetching started on first pill focus or first character and on entry routes. verify component tests with MSW for: first fetch, reuse without a second fetch, network failure then retry, malformed file treated as a load failure.
-- [ ] 1.4 Add `<LoadState>` (loading message, error message with "Try again") using the approved copy. verify tests for both states, the retry button's accessible name, and that no raw error text is rendered.
-- [ ] 1.5 Build the app and check `dist/` holds hashed copies of the data files, not inlined data urls (set `assetsInlineLimit` for json if `labels.json` or `patterns.json` got inlined). measure fetch, parse and validation time for all files with the cpu throttled 4x, record it in design.md, and apply the zod fallback from the risks if `forms.json` validation is over budget. verify the numbers are recorded and the budget (decided here, with the numbers in hand) is met.
-- [ ] 1.6 Update `AGENTS.md` (TanStack Query, zod and MSW are now installed, structure gets `src/app/data/`). verify the text matches what is in `package.json`.
+- [x] 1.1 Install `@tanstack/react-query`, `zod` and `msw` (dev) with bun, and add shadcn `tabs` and `skeleton`. verify `bun.lock` is updated, nothing outside the design table was added, and the shadcn cli added no other npm package. record the built size of the two browser packages in design.md.
+- [x] 1.2 Add `src/app/data/dictionary-schemas.ts` (zod schemas matching `src/lib/schema.ts`) and `dictionary-files.ts` (the `?url` imports). verify a test loads the real files in `data/generated/` and they pass the schemas, and that a malformed fixture for each file fails with a useful message.
+- [x] 1.3 Add the query hooks and `useDictionary()` (`loading`, `error`, `ready`, `retry`), wrapped in a `QueryClientProvider` in `app.tsx`, with fetching started on first pill focus or first character and on entry routes. verify component tests with MSW for: first fetch, reuse without a second fetch, network failure then retry, malformed file treated as a load failure.
+- [x] 1.4 Add `<LoadState>` (loading message, error message with "Try again") using the approved copy. verify tests for both states, the retry button's accessible name, and that no raw error text is rendered.
+- [x] 1.5 Build the app and check `dist/` holds hashed copies of the data files, not inlined data urls (set `assetsInlineLimit` for json if `labels.json` or `patterns.json` got inlined). measure fetch, parse and validation time for all files with the cpu throttled 4x, record it in design.md, and apply the zod fallback from the risks if `forms.json` validation is over budget. verify the numbers are recorded and the budget (decided here, with the numbers in hand) is met.
+- [x] 1.6 Update `AGENTS.md` (TanStack Query, zod and MSW are now installed, structure gets `src/app/data/`). verify the text matches what is in `package.json`.
 
 ## 2. Search engine
 

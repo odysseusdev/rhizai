@@ -53,3 +53,12 @@ export type Manifest = {
   source: string;
   licence: string;
 };
+
+/** everything the app holds once every dictionary file has loaded, one key per file */
+export type DictionaryData = {
+  lemmas: Lemma[];
+  roots: Root[];
+  patterns: Pattern[];
+  labels: string[];
+  forms: FormsIndex;
+};

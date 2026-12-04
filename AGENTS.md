@@ -19,6 +19,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - `src/lib/` shared pure code, imported by both the pipeline and the app (normalisation, schema types). nothing in here touches node or the dom.
 - `src/app/` the react app (entry, routes, components, `components/ui/` shadcn output, state, styles). use shadcn components (then base ui primitives) for anything interactive, never hand-rolled inputs or buttons. `components/ui/` stays close to upstream: edits get a comment at the top of the file, and it is exempt from the jsdoc and explicit-type rules. the only place that touches the dom. may import from `src/lib/`, never the other way round.
 - `pipeline/` build-time code, never shipped to the browser. `fetch`, `build`, `stream`, plus `extract/`, `infer/`, `patterns/`, `emit/`.
+- `src/app/data/` fetching and checking the dictionary files at runtime (TanStack Query, zod). `src/lib/search/` is the pure search code, shared like the rest of `src/lib/`.
 - `data/curated/` hand-written inputs. `data/generated/` committed pipeline output, never edit by hand.
 - `.cache/` the wiktionary dump, gitignored, never committed.
 - `openspec/` specs and changes. `docs/` design handoff and refresh docs.
@@ -34,7 +35,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - exports: named by default. default exports only where a tool requires them (e.g. vite config). no re-export `index.ts` files. export only what's used elsewhere.
 - comments: full JSDoc on every function and class, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
 - typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
-- zod is not installed yet. adding it is a runtime dependency, so it needs a check with Jimmy first. until then, outside data is narrowed by hand in the validators.
+- zod is installed (used as `zod/mini`, the smaller api) for the dictionary files fetched at runtime, in `src/app/data/`. the pipeline's validators still narrow by hand.
 - named functions use the `function` keyword. arrow functions are fine as callbacks.
 - `const` unless reassignment is genuinely needed. prefer immutable updates (`[...items, item]`, `{ ...object, key: value }`) over mutation.
 - es modules only, `async`/`await` over promise chains.
@@ -77,4 +78,4 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - tests: Testing Library, query by role first.
 - arabic and transliteration in the app go through `<Arabic>` and `<Transliteration>` (`src/app/components/`), never raw text, so the reading mode applies everywhere. `<Arabic>` takes a `size` (hero, row, ui, inline) that maps to a default tailwind size at or above the floors.
 - no memoising until measured. lazy-load heavy client pieces.
-- package-backed choices were decided in the `add-app-shell` change (design decision 11): icons are `lucide-react`. no forms package until a real form exists. data fetching will be TanStack Query, network mocks MSW and fetched-data validation zod, each installed in `add-word-lookup` after a fresh check. stories are deferred to `add-word-lookup`.
+- package-backed choices were decided in the `add-app-shell` change (design decision 11): icons are `lucide-react`. no forms package until a real form exists. data fetching is TanStack Query, network mocks are MSW (dev only) and fetched-data validation is zod, all installed in `add-word-lookup`. stories are deferred to `add-word-lookup`.
