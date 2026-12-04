@@ -69,6 +69,8 @@ weak slots, ported (tasks 9.1 and 9.2): attestation alone scored 240 of 259 (92.
 
 patterns, assigned (tasks 10.1 and 10.2): the curated file has 18 patterns, 9 verb forms (I to VIII and X, IX is rare) and 9 noun patterns. each noun entry names a matcher template and a vocalised display. a noun gets a pattern when its root is regular, exactly one curated template gives that same root from its letters, and its vowels match the display's, since `مَفْعَل` (a place, `مَكْتَب`) and `مُفْعِل` (a doer, `مُكْتِب`) have the same letters. the sukun and the last letter's ending are ignored in that comparison. a verb carries its form whatever its root, which is how i read "verbs carry their form" next to the weak-root rule for words matched by template. a pattern with no lemma is left out and ids count the patterns in use. examples take one lemma per root, explicit roots first. there is no frequency data, so examples are alphabetical and can be obscure (`أَبَّ`), which the ui change may want to improve. on the real dump about 9,300 of 31,321 lemmas get a pattern. the meanings are drafts for review.
 
+real build (tasks 12.1 and 12.2), on the 2026.10.30 dump: 31,321 lemmas, 2,798 roots, 18 patterns, 293,791 form keys. 2.11 MB after brotli (lemmas 0.87, forms 1.20, roots 0.04), under the 3 MB budget with descriptive keys, so no key shortening is needed. root sources: 6,715 explicit, 3,340 verb forms, 3,985 inherited from the verb, 2,943 noun patterns, 305 weak slot, 215 clear vowel, 13,818 no root known. every method clears its 95% bar (97.7% to 99.0%). a second run gave identical files. about 17 MB raw is committed, a bit over the 10 MB first guessed.
+
 ### 4. data shape
 
 ```
