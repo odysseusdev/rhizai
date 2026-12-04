@@ -20,6 +20,13 @@ type FrameProps = {
 const CLEAR_OF_BAR_CLASSES = "pb-[calc(8rem+env(safe-area-inset-bottom))]";
 
 /**
+ * a pane is its own containing block (`relative`). without it, absolutely positioned text inside it (the `sr-only` live regions) is placed
+ * against the page instead, so on wide screens it sat below the window and made the whole page scrollable, and scrolling past the end of a
+ * pane scrolled the page.
+ */
+const PANE_CLASSES = "relative md:min-h-0 md:overflow-y-auto";
+
+/**
  * the frame every screen except landing sits in.
  * narrow: one scrolling column, wordmark scrolls away. wide: wordmark pinned, two panes that scroll on their own.
  * the switch is a css breakpoint, not device detection.
@@ -62,7 +69,7 @@ export function Frame({
       >
         <section
           aria-label={isResults ? "Search results" : "Entry"}
-          className={`${CLEAR_OF_BAR_CLASSES} md:min-h-0 md:overflow-y-auto`}
+          className={`${CLEAR_OF_BAR_CLASSES} ${PANE_CLASSES}`}
         >
           {children ?? (
             <EmptyState
@@ -82,7 +89,7 @@ export function Frame({
         {!isResults && (
           <section
             aria-label="Root and pattern"
-            className={`${CLEAR_OF_BAR_CLASSES} hidden border-border md:block md:min-h-0 md:overflow-y-auto md:border-s`}
+            className={`${CLEAR_OF_BAR_CLASSES} ${PANE_CLASSES} hidden border-border md:block md:border-s`}
           >
             {secondary ?? (
               <EmptyState
