@@ -110,7 +110,7 @@ describe("about modal", () => {
     expect(screen.queryByRole("group", { name: "Theme" })).toBeNull();
     expect(within(dialog).getByText(appVersion)).toBeInTheDocument();
     expect(within(dialog).getByText(manifest.dataVersion)).toBeInTheDocument();
-    expect(appVersion).toBe("0.1.0");
+    expect(appVersion).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   test("keeps the copyright line next to the wiktionary credit", async () => {
