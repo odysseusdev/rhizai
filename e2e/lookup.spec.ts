@@ -181,6 +181,8 @@ test.describe("on a wide screen", () => {
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`${theme} theme`, () => {
+    // a phone width, so the view strip (not the wide tabs) is what the test clicks
+    test.use({ viewport: { width: 390, height: 800 } });
     test.beforeEach(async ({ page }) => {
       await startInTheme(page, theme);
     });

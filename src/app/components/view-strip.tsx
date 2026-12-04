@@ -72,19 +72,25 @@ export function ViewStrip({
         className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
       >
         {lemma !== undefined && (
-          <TabsTrigger value="word" className="h-auto min-h-16 flex-col py-2">
+          <TabsTrigger
+            value="word"
+            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+          >
             <TabSegment label="Word" arabic={lemma.headword} />
           </TabsTrigger>
         )}
         {root !== undefined && (
-          <TabsTrigger value="root" className="h-auto min-h-16 flex-col py-2">
+          <TabsTrigger
+            value="root"
+            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
+          >
             <TabSegment label="Root" arabic={root.letters} />
           </TabsTrigger>
         )}
         {pattern !== undefined && (
           <TabsTrigger
             value="pattern"
-            className="h-auto min-h-16 flex-col py-2"
+            className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
           >
             <TabSegment label="Pattern" arabic={pattern.template} />
           </TabsTrigger>
