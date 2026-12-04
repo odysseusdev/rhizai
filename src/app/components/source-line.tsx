@@ -21,7 +21,7 @@ export function SourceLine({
   children,
 }: SourceLineProps): React.JSX.Element {
   return (
-    <p className="px-4 pt-6 pb-4 text-center text-sm text-muted-foreground">
+    <p className="px-4 pt-2 text-center text-sm text-muted-foreground">
       {children ?? (
         <>
           Source:{" "}

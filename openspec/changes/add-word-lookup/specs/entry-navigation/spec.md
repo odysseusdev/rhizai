@@ -34,7 +34,7 @@ An address for a word, root or pattern that is not in the dictionary SHALL show 
 
 ### Requirement: View strip on narrow screens
 
-On narrow screens an entry SHALL show a strip at the top with word, root and pattern segments, each with its English label over its Arabic. Only the segments that apply to the entry SHALL be shown. The current segment SHALL be marked as selected for assistive technology, and choosing a segment SHALL open that view.
+On narrow screens an entry SHALL show a strip at the top with word, root and pattern segments, each with its English label over its Arabic. Only the segments that apply to the entry SHALL be shown, and when only one applies the strip SHALL be left out, since it would only repeat the view under it. The current segment SHALL be marked as selected for assistive technology, and choosing a segment SHALL open that view.
 
 #### Scenario: word with root and pattern
 - **WHEN** a word with both is opened on a narrow screen
@@ -50,7 +50,7 @@ On narrow screens an entry SHALL show a strip at the top with word, root and pat
 
 ### Requirement: Root and pattern tabs on wide screens
 
-On wide screens the left pane SHALL show the word and the right pane SHALL show tabs for root and pattern, with only the tabs that apply. Choosing a word in the right pane SHALL load it in the left pane and keep the same tab open. The right pane SHALL show the empty state when the entry has neither.
+On wide screens the left pane SHALL show the word and the right pane SHALL show tabs for root and pattern, with only the tabs that apply, and no tab strip when only one applies, since a lone tab would repeat the view under it. Choosing a word in the right pane SHALL load it in the left pane and keep the same tab open. The right pane SHALL show the empty state when the entry has neither.
 
 #### Scenario: word opened on wide
 - **WHEN** a word is opened on a wide screen

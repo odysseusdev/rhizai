@@ -9,7 +9,7 @@ import { stripHarakat } from "../../lib/arabic/strip-harakat";
  * 22px and inline stays at or above 19px, so tashkeel stays legible.
  */
 export const ARABIC_SIZE_CLASSES = {
-  hero: "text-5xl",
+  hero: "text-6xl",
   row: "text-3xl",
   ui: "text-2xl",
   inline: "text-xl",

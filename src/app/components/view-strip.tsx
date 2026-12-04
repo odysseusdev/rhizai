@@ -57,24 +57,35 @@ export function ViewStrip({
     }
   }
 
+  // one segment would only repeat the view under it, so the strip is left out
+  const segmentCount: number = [lemma, root, pattern].filter(
+    (segment) => segment !== undefined,
+  ).length;
+  if (segmentCount < 2) {
+    return <>{children}</>;
+  }
+
   return (
     <Tabs value={current} onValueChange={open} className="gap-0">
       <TabsList
         aria-label="Views of this entry"
-        className="mx-4 mt-1 h-auto w-auto self-stretch"
+        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
       >
         {lemma !== undefined && (
-          <TabsTrigger value="word" className="min-h-16 flex-col py-2">
+          <TabsTrigger value="word" className="h-auto min-h-16 flex-col py-2">
             <TabSegment label="Word" arabic={lemma.headword} />
           </TabsTrigger>
         )}
         {root !== undefined && (
-          <TabsTrigger value="root" className="min-h-16 flex-col py-2">
+          <TabsTrigger value="root" className="h-auto min-h-16 flex-col py-2">
             <TabSegment label="Root" arabic={root.letters} />
           </TabsTrigger>
         )}
         {pattern !== undefined && (
-          <TabsTrigger value="pattern" className="min-h-16 flex-col py-2">
+          <TabsTrigger
+            value="pattern"
+            className="h-auto min-h-16 flex-col py-2"
+          >
             <TabSegment label="Pattern" arabic={pattern.template} />
           </TabsTrigger>
         )}

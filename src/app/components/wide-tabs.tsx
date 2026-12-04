@@ -42,6 +42,29 @@ export function WideTabs({
     return null;
   }
 
+  // a lone tab would only repeat the heading of the view under it, so it is left out
+  if (root === undefined || pattern === undefined) {
+    return tabs.rootId !== undefined && root !== undefined ? (
+      <RootView
+        embedded
+        keepTab
+        data={data}
+        rootId={tabs.rootId}
+        searchText={searchText}
+        currentLemmaId={lemmaId}
+      />
+    ) : tabs.patternId !== undefined ? (
+      <PatternView
+        embedded
+        keepTab
+        data={data}
+        patternId={tabs.patternId}
+        searchText={searchText}
+        currentLemmaId={lemmaId}
+      />
+    ) : null;
+  }
+
   return (
     <Tabs
       value={tabs.active}
@@ -54,15 +77,18 @@ export function WideTabs({
     >
       <TabsList
         aria-label="Root and pattern"
-        className="mx-4 mt-1 h-auto w-auto self-stretch"
+        className="mx-4 mt-1 w-auto self-stretch group-data-horizontal/tabs:h-auto"
       >
         {root !== undefined && (
-          <TabsTrigger value="root" className="min-h-16 flex-col py-2">
+          <TabsTrigger value="root" className="h-auto min-h-16 flex-col py-2">
             <TabSegment label="Root" arabic={root.letters} />
           </TabsTrigger>
         )}
         {pattern !== undefined && (
-          <TabsTrigger value="pattern" className="min-h-16 flex-col py-2">
+          <TabsTrigger
+            value="pattern"
+            className="h-auto min-h-16 flex-col py-2"
+          >
             <TabSegment label="Pattern" arabic={pattern.template} />
           </TabsTrigger>
         )}

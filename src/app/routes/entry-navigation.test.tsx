@@ -62,7 +62,7 @@ function renderAt(
 
 /** @returns the tab strip's tabs, in order, as their text */
 function tabNames(): string[] {
-  return screen.getAllByRole("tab").map((tab) => tab.textContent ?? "");
+  return screen.queryAllByRole("tab").map((tab) => tab.textContent ?? "");
 }
 
 describe("view strip on a narrow screen", () => {
@@ -86,10 +86,10 @@ describe("view strip on a narrow screen", () => {
     expect(tabNames()).toEqual(["Wordكِتَاب", "Rootك ت ب"]);
   });
 
-  test("has only the word segment when the word has no root or pattern", async () => {
+  test("has no strip when the word has no root or pattern, since one segment repeats the view", async () => {
     renderAt("/word/5", NARROW);
     await screen.findByRole("heading", { level: 1 });
-    expect(tabNames()).toEqual(["Wordشَاي"]);
+    expect(tabNames()).toEqual([]);
   });
 
   test("choosing a segment opens that view and marks it selected, and the word segment stays to go back", async () => {
@@ -118,10 +118,10 @@ describe("view strip on a narrow screen", () => {
     ).toBeInTheDocument();
   });
 
-  test("a root opened from search has only its own segment", async () => {
+  test("a root opened from search has no strip, since it has only its own segment", async () => {
     renderAt("/root/0", NARROW);
     await screen.findByRole("heading", { level: 1 });
-    expect(tabNames()).toEqual(["Rootك ت ب"]);
+    expect(tabNames()).toEqual([]);
   });
 
   test("the view is the tab panel, labelled by the selected tab", async () => {
@@ -152,11 +152,12 @@ describe("the two panes on a wide screen", () => {
     expect(document.title).toBe("كَاتِب · rhizai");
   });
 
-  test("only the tabs that apply are shown", async () => {
+  test("a word with only one of root and pattern shows that view with no tab strip", async () => {
     renderAt("/word/3", WIDE);
     await screen.findByRole("heading", { level: 1 });
     const right = screen.getByRole("region", { name: "Root and pattern" });
-    expect(within(right).getAllByRole("tab")).toHaveLength(1);
+    expect(within(right).queryAllByRole("tab")).toHaveLength(0);
+    expect(within(right).getAllByRole("heading").length).toBeGreaterThan(0);
   });
 
   test("a word with no root or pattern leaves the right pane on its empty state", async () => {
@@ -180,10 +181,8 @@ describe("the two panes on a wide screen", () => {
       await within(left).findByRole("heading", { level: 1, name: "كِتَاب" }),
     ).toBeInTheDocument();
     const rightNow = screen.getByRole("region", { name: "Root and pattern" });
-    expect(within(rightNow).getByRole("tab", { name: /Root/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    // kitāb has a root but no pattern, so the root view stays with no tab strip
+    expect(within(rightNow).queryAllByRole("tab")).toHaveLength(0);
     expect(
       within(rightNow).getByRole("link", { current: true }),
     ).toHaveTextContent("book");
