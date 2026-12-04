@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import {
@@ -359,5 +359,111 @@ describe("resizing with an entry open", () => {
       "كاتبون",
     );
     expect(screen.getByText(/You searched/)).toBeInTheDocument();
+  });
+});
+
+/**
+ * plays a touch from one point to another on an element. jsdom has no PointerEvent, so a mouse event is given the pointer fields the swipe reads.
+ * @param element where the touch happens
+ * @param deltaX how far it moves sideways, negative toward the leading side (forward)
+ * @param pointerType touch by default
+ * @param deltaY how far it moves up or down
+ */
+function swipe(
+  element: Element,
+  deltaX: number,
+  pointerType = "touch",
+  deltaY = 4,
+): void {
+  const make = (type: string, x: number, y: number): Event => {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      clientX: x,
+      clientY: y,
+    });
+    Object.assign(event, { pointerId: 1, pointerType, isPrimary: true });
+    return event;
+  };
+  fireEvent(element, make("pointerdown", 500, 300));
+  fireEvent(element, make("pointerup", 500 + deltaX, 300 + deltaY));
+}
+
+describe("swiping the right pane on a wide screen", () => {
+  /** @returns the right pane */
+  const rightPane = (): HTMLElement =>
+    screen.getByRole("region", { name: "Root and pattern" });
+
+  /** @returns the selected tab's name */
+  const selectedTab = (): string =>
+    screen.getByRole("tab", { selected: true }).textContent ?? "";
+
+  test("swiping forward goes from root to pattern, and back goes to root, keeping the word", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    expect(selectedTab()).toMatch(/Root/);
+    swipe(within(rightPane()).getByRole("tabpanel"), -200);
+    await within(rightPane()).findByRole("heading", { level: 2, name: /فَاعِل/ });
+    expect(selectedTab()).toMatch(/Pattern/);
+    expect(
+      within(screen.getByRole("region", { name: "Entry" })).getByRole(
+        "heading",
+        {
+          level: 1,
+        },
+      ),
+    ).toHaveTextContent("كَاتِب");
+    // touches go nowhere while the slide plays
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    swipe(within(rightPane()).getByRole("tabpanel"), 200);
+    await within(rightPane()).findByRole("heading", {
+      level: 2,
+      name: "ك ت ب",
+    });
+    expect(selectedTab()).toMatch(/Root/);
+  });
+
+  test("swiping toward an end that has no tab does nothing", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    swipe(within(rightPane()).getByRole("tabpanel"), 200);
+    expect(selectedTab()).toMatch(/Root/);
+  });
+
+  test("a mouse drag does nothing", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    swipe(within(rightPane()).getByRole("tabpanel"), -200, "mouse");
+    expect(selectedTab()).toMatch(/Root/);
+  });
+
+  test("a mostly vertical drag is a scroll, not a swipe", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    swipe(within(rightPane()).getByRole("tabpanel"), -40, "touch", 300);
+    expect(selectedTab()).toMatch(/Root/);
+  });
+
+  test("swiping the left pane does nothing", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    swipe(screen.getByRole("region", { name: "Entry" }), -200);
+    expect(selectedTab()).toMatch(/Root/);
+  });
+
+  test("a word with only one of root and pattern has nothing to swipe to", async () => {
+    renderAt("/word/3", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    const before: string = document.location.href;
+    swipe(rightPane(), -200);
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(document.location.href).toBe(before);
+  });
+
+  test("the pane has touch-action pan-y so vertical scrolling stays with the browser", async () => {
+    renderAt("/word/2", 1200);
+    await screen.findByRole("heading", { level: 1 });
+    expect(
+      within(rightPane()).getByRole("tabpanel").closest(".touch-pan-y"),
+    ).not.toBeNull();
   });
 });
