@@ -78,10 +78,12 @@ test.describe("first search on a phone", () => {
     ).toEqual([]);
   });
 
-  test("fast typing through the transition loses no letter, and keeps focus", async ({
-    page,
-  }) => {
-    for (const text of ["كتاب", "writer", "كاتبون", "daughter"]) {
+  // one test per word, not one loop over all four. twenty page loads in a single test was close to the 30s limit on a slow ci runner,
+  // and the timeout then landed on whichever click was running. each word gets its own budget and a failure names the word.
+  for (const text of ["كتاب", "writer", "كاتبون", "daughter"]) {
+    test(`fast typing through the transition loses no letter, and keeps focus (${text})`, async ({
+      page,
+    }) => {
       for (let run = 0; run < 5; run++) {
         await gotoSettled(page, "/");
         const pill = page.getByRole("searchbox", { name: "Search" });
@@ -102,8 +104,8 @@ test.describe("first search on a phone", () => {
           decodeURIComponent(new URL(page.url()).searchParams.get("q") ?? ""),
         ).toBe(text);
       }
-    }
-  });
+    });
+  }
 
   test("reduced motion moves to the results with no animation", async ({
     page,
