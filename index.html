@@ -28,6 +28,21 @@
         }
       })();
     </script>
+    <script>
+      // sets the arabic face and text size before first paint, so a saved choice never flashes the default.
+      // the keys and values must match src/app/state/arabic-display.ts (a test checks this). anything else is ignored.
+      (function () {
+        try {
+          var font = window.localStorage.getItem("rhizai-arabic-font");
+          var size = window.localStorage.getItem("rhizai-arabic-size");
+          var root = document.documentElement;
+          root.dataset.arabicFont = font === "amiri" ? "amiri" : "noto";
+          root.dataset.arabicSize = size === "large" || size === "larger" ? size : "standard";
+        } catch (error) {
+          // storage is unavailable: the defaults in the styles apply
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

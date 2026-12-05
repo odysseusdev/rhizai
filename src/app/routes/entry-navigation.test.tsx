@@ -11,6 +11,7 @@ import {
   test,
 } from "vitest";
 import { AppRoutes } from "../app";
+import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
 import {
@@ -50,9 +51,11 @@ function renderAt(
     <MemoryRouter initialEntries={[path]}>
       <DictionaryProviders>
         <ThemeProvider>
-          <ReadingModeProvider>
-            <AppRoutes />
-          </ReadingModeProvider>
+          <ArabicDisplayProvider>
+            <ReadingModeProvider>
+              <AppRoutes />
+            </ReadingModeProvider>
+          </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
     </MemoryRouter>,

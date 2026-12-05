@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test } from "vitest";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
+import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { THEME_STORAGE_KEY } from "../state/theme";
@@ -17,9 +18,11 @@ function renderFrame(): ReturnType<typeof userEvent.setup> {
     <MemoryRouter>
       <DictionaryProviders>
         <ThemeProvider>
-          <ReadingModeProvider>
-            <Frame />
-          </ReadingModeProvider>
+          <ArabicDisplayProvider>
+            <ReadingModeProvider>
+              <Frame />
+            </ReadingModeProvider>
+          </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
     </MemoryRouter>,
@@ -33,6 +36,8 @@ const menuButton = (): HTMLElement =>
 beforeEach(() => {
   window.localStorage.clear();
   document.documentElement.classList.remove("dark");
+  document.documentElement.removeAttribute("data-arabic-font");
+  document.documentElement.removeAttribute("data-arabic-size");
 });
 
 describe("menu popover", () => {
@@ -182,6 +187,44 @@ describe("settings modal", () => {
     await user.click(within(dialog).getByRole("button", { name: "Bare" }));
     expect(preview.getByText("كاتب")).toBeInTheDocument();
     expect(preview.queryByText("kātib")).toBeNull();
+  });
+
+  test("the arabic font and size apply to the page and are saved", async () => {
+    const user = renderFrame();
+    const dialog = await openSettings(user);
+    const font = within(
+      within(dialog).getByRole("group", { name: "Arabic font" }),
+    );
+    expect(font.getByRole("button", { name: "Noto" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(font.getByRole("button", { name: "Amiri" }));
+    expect(document.documentElement).toHaveAttribute(
+      "data-arabic-font",
+      "amiri",
+    );
+    expect(window.localStorage.getItem("rhizai-arabic-font")).toBe("amiri");
+    // pressing the selected one again keeps it
+    await user.click(font.getByRole("button", { name: "Amiri" }));
+    expect(font.getByRole("button", { name: "Amiri" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const size = within(
+      within(dialog).getByRole("group", { name: "Arabic text size" }),
+    );
+    expect(size.getByRole("button", { name: "Standard" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(size.getByRole("button", { name: "Larger" }));
+    expect(document.documentElement).toHaveAttribute(
+      "data-arabic-size",
+      "larger",
+    );
+    expect(window.localStorage.getItem("rhizai-arabic-size")).toBe("larger");
   });
 
   test("closes with escape and hands focus back to the menu button", async () => {

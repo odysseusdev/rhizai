@@ -7,6 +7,7 @@ import { EntryRoute } from "@/routes/entry-route";
 import { Landing } from "@/routes/landing";
 import { NotFound } from "@/routes/not-found";
 import { SearchResultsScreen } from "@/routes/search-results";
+import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
@@ -56,21 +57,23 @@ export function App(): React.JSX.Element {
   return (
     <ThemeProvider>
       <DataVersionGate manifest={manifest}>
-        <ReadingModeProvider>
-          <QueryClientProvider client={queryClient}>
-            <DictionaryProvider>
-              <BrowserRouter>
-                <RecentSearchesProvider>
-                  <SearchDraftProvider>
-                    <ToastProvider>
-                      <AppRoutes />
-                    </ToastProvider>
-                  </SearchDraftProvider>
-                </RecentSearchesProvider>
-              </BrowserRouter>
-            </DictionaryProvider>
-          </QueryClientProvider>
-        </ReadingModeProvider>
+        <ArabicDisplayProvider>
+          <ReadingModeProvider>
+            <QueryClientProvider client={queryClient}>
+              <DictionaryProvider>
+                <BrowserRouter>
+                  <RecentSearchesProvider>
+                    <SearchDraftProvider>
+                      <ToastProvider>
+                        <AppRoutes />
+                      </ToastProvider>
+                    </SearchDraftProvider>
+                  </RecentSearchesProvider>
+                </BrowserRouter>
+              </DictionaryProvider>
+            </QueryClientProvider>
+          </ReadingModeProvider>
+        </ArabicDisplayProvider>
       </DataVersionGate>
     </ThemeProvider>
   );

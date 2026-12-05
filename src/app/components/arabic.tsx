@@ -2,16 +2,17 @@ import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { arabicForMode } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
+import { stripHarakat } from "../../lib/arabic/strip-harakat";
 
 /**
- * each arabic size and the default tailwind text size it uses. standalone sizes stay at or above
- * 22px and inline stays at or above 19px, so tashkeel stays legible.
+ * each arabic size and the utility that sets it (see `index.css`): tailwind's default text size for that place times the user's
+ * arabic text size setting, which is never below 1. standalone sizes stay at or above 22px and inline at or above 19px, so tashkeel stays legible.
  */
 export const ARABIC_SIZE_CLASSES = {
-  hero: "text-6xl",
-  row: "text-3xl",
-  ui: "text-2xl",
-  inline: "text-xl",
+  hero: "arabic-hero",
+  row: "arabic-row",
+  ui: "arabic-ui",
+  inline: "arabic-inline",
 } as const;
 
 /**
@@ -48,6 +49,9 @@ export function Arabic({
   ...props
 }: ArabicProps): React.JSX.Element {
   const { mode } = useReadingMode();
+  const shown: string = arabicForMode(children, mode);
+  // marks only need the taller line in amiri (see `index.css`) when the text being shown has any
+  const hasMarks: boolean = stripHarakat(shown) !== shown;
   return (
     <span
       lang="ar"
@@ -55,11 +59,12 @@ export function Arabic({
       className={cn(
         ARABIC_SIZE_CLASSES[size],
         BESIDE_ENGLISH_NUDGE[size],
+        hasMarks && "arabic-marked",
         className,
       )}
       {...props}
     >
-      {arabicForMode(children, mode)}
+      {shown}
     </span>
   );
 }
