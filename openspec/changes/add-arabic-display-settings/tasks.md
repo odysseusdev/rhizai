@@ -2,9 +2,9 @@
 
 ## 1. State and styles
 
-- [x] 1.1 Add `@fontsource/amiri` (arabic 400 and 700 imports in `fonts.css`), update the fonts test, and note the bundle size change from `bun run build:app` in the pr. verify `bun run test` (fonts test) and the build.
+- [x] 1.1 Add `@fontsource/amiri` (its arabic 400 and 700 files, declared in `index.css`), and note the bundle size change from `bun run build:app` in the pr. verify `bun run test` (fonts test) and the build.
 - [x] 1.2 Add `arabic-display.ts` (the two value lists, labels, storage keys, parse functions with defaults Noto and Standard) and its provider, which saves to storage and sets `data-arabic-font` and `data-arabic-size` on `<html>`. verify unit tests: parse falls back on missing or unknown values, storage failure still works for the session, the attributes follow the choice.
-- [x] 1.3 In the styles, add the Amiri face (no size adjustment, measured and noted in a css comment; a 110% twin for the search field), the `html[data-arabic-font]` swaps for `--font-arabic` and `--font-field`, the `--arabic-scale` values, and the four arabic size utilities that use it. verify the styles test and that `<Arabic>` classes still resolve at Standard exactly as today.
+- [x] 1.3 In the styles, add the Amiri face (declared by the app at 90% with a 1.8 line height, measured and noted in a css comment; a 100% twin for the search field), the `html[data-arabic-font]` swaps for `--font-arabic` and `--font-field`, the `--arabic-scale` values, and the four arabic size utilities that use it. verify the styles test and that `<Arabic>` classes still resolve at Standard exactly as today.
 - [x] 1.4 Extend the before-paint script in `index.html` to set both attributes, with a test that its keys and values match `arabic-display.ts`. verify a reload with Amiri and Larger saved starts in both.
 
 ## 2. Settings
@@ -20,5 +20,5 @@
 ## Workflow follow-up
 
 - check on a phone: Amiri and Larger read well, dots and harakat stay clear, the preview matches the page, nothing clips in the tab strip or rows, and the search field and mode button look the same at every size.
-- check Amiri by eye against Noto on the preview and a word page: it measures slightly larger, so confirm it does not feel too big.
+- check Amiri by eye against Noto on the preview, a header and a result row: it is drawn at 90% with a 1.8 line, so confirm it neither feels too big nor too small and that its marks no longer touch the lines around them.
 - archive this change after the pr is merged, and tidy `docs/design/dialogs-handoff.md` once the transliteration change has shipped too.

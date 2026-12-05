@@ -53,10 +53,12 @@
 html[data-arabic-font="amiri"] {
   --font-arabic: "Amiri", "Geeza Pro", "Segoe UI", ui-serif, serif;
   --font-field: "Inter", "Amiri Field", ui-sans-serif, system-ui, sans-serif;
+  /* amiri's marks reach far above and below its letters (up to 1.15 em above the baseline and 0.63 em below, against 0.95 and 0.21 in naskh),
+     so it needs a taller line than the default sizes give, or the marks run into the lines around it */
+  --arabic-leading: 1.8;
 }
 
-/* amiri draws about as large as noto naskh (alif 0.695 em against 0.671, average advance 0.567 against 0.552, measured from the font files), so it needs no size-adjust of its own.
-   the arabic text size the user chose in settings: one factor for every arabic size. it is never below 1, so the size floors hold. */
+/* the arabic text size the user chose in settings: one factor for every arabic size. it is never below 1, so the size floors hold. */
 html {
   --arabic-scale: 1;
 }
@@ -70,19 +72,19 @@ html[data-arabic-size="larger"] {
 /* the four arabic sizes: tailwind's own text sizes (hero is text-6xl, row text-3xl, ui text-2xl, inline text-xl) times the user's scale */
 @utility arabic-hero {
   font-size: calc(var(--text-6xl) * var(--arabic-scale));
-  line-height: var(--text-6xl--line-height);
+  line-height: var(--arabic-leading, var(--text-6xl--line-height));
 }
 @utility arabic-row {
   font-size: calc(var(--text-3xl) * var(--arabic-scale));
-  line-height: var(--text-3xl--line-height);
+  line-height: var(--arabic-leading, var(--text-3xl--line-height));
 }
 @utility arabic-ui {
   font-size: calc(var(--text-2xl) * var(--arabic-scale));
-  line-height: var(--text-2xl--line-height);
+  line-height: var(--arabic-leading, var(--text-2xl--line-height));
 }
 @utility arabic-inline {
   font-size: calc(var(--text-xl) * var(--arabic-scale));
-  line-height: var(--text-xl--line-height);
+  line-height: var(--arabic-leading, var(--text-xl--line-height));
 }
 
 /* naskh at 110% for the search field only. the field is text-xl (20px) so english is not oversized, and this lifts typed arabic to 22px, the standalone floor. same file as fonts.css, so no new download. */
@@ -96,13 +98,35 @@ html[data-arabic-size="larger"] {
     format("woff2");
 }
 
-/* amiri at 110% for the search field only, for the same reason as the naskh face above. */
+/* amiri at 90%. its tall letters (lam, kaf) and large marks make it look about a tenth bigger than naskh at the same size, which
+   crowded the preview and the headers. the marks are still larger than naskh's at 90% (the fatha is 0.17 em against 0.12 em).
+   measured from the font files, which come from the package, so there is no third-party request. */
+@font-face {
+  font-family: "Amiri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 90%;
+  src: url("../../../node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Amiri";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  size-adjust: 90%;
+  src: url("../../../node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2")
+    format("woff2");
+}
+
+/* amiri for the search field only: 90% of 110% is about 100%, the same lift naskh gets above, taken from amiri's own size. */
 @font-face {
   font-family: "Amiri Field";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  size-adjust: 110%;
+  size-adjust: 100%;
   src: url("../../../node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2")
     format("woff2");
 }

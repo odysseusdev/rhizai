@@ -11,7 +11,7 @@ arabic is the hero of the app, and how it reads is personal: the face that makes
 - the size choice scales arabic by one factor (1 for Standard, then 1.15 and 1.3), everywhere except the search field and the reading-mode button's glyph, which stay at their current size so they never press against their borders. english never changes, and layouts grow and wrap rather than clip.
 - the preview shows both choices live, with no code of its own: it already draws through the same arabic components.
 - both choices persist per device, are read defensively with fallbacks to Noto and Standard, and are applied before first paint so a saved choice never flashes the default.
-- adds one dependency: `@fontsource/amiri` (arabic subset, self-hosted like Noto, imported the same way).
+- adds one dependency: `@fontsource/amiri` (arabic subset, self-hosted like Noto, its font files declared by the app so Amiri can be drawn at 90%).
 
 non-goals:
 - no growth of the search field's arabic or the reading-mode glyph: they keep their size at every setting.

@@ -91,6 +91,14 @@ test("choosing amiri and larger in settings applies at once and survives a reloa
 
   expect(await fontSizeOf(heading)).toBe(78);
   expect(await fontFamilyOf(heading)).toContain("Amiri");
+  // amiri's marks reach far above and below its letters, so its line is taller than naskh's tight one
+  const lineHeightRatio: number = await heading.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return (
+      Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize)
+    );
+  });
+  expect(lineHeightRatio).toBeGreaterThanOrEqual(1.8);
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute(
