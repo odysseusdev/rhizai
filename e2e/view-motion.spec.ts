@@ -57,6 +57,21 @@ async function openWordWithRoot(page: Page): Promise<void> {
 test.describe("slide between views on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test("the root and pattern chips on a word slide forward like the tabs do", async ({
+    page,
+  }) => {
+    await recordSlides(page);
+    await openWordWithRoot(page);
+    await page.evaluate(() => {
+      (window as unknown as { slideNames: string[] }).slideNames.length = 0;
+    });
+    await page.getByRole("link", { name: /^Root/ }).click();
+    await expect(page).toHaveURL(/\/root\/\d+/);
+    await expect
+      .poll(() => slidesPlayed(page))
+      .toContain("slide-in-from-trailing");
+  });
+
   test("forward slides in from the trailing side, back from the leading side", async ({
     page,
   }) => {

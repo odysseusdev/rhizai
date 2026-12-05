@@ -1,8 +1,8 @@
-import { Link } from "react-router";
 import { patternPath, rootPath } from "@/routes/entry-paths";
 import { DETAIL_FLAGS, type DictionaryData } from "../../lib/schema";
 import { splitGlosses } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
+import { DirectedLink } from "./directed-link";
 import { EntryHeader } from "./entry-header";
 import { EtymologyRow } from "./etymology-row";
 import { FormsRow } from "./forms-row";
@@ -99,22 +99,24 @@ export function WordView({
       {(root !== undefined || pattern !== undefined) && (
         <p className="flex flex-wrap justify-center gap-3 px-4">
           {root !== undefined && lemma.rootId !== undefined && (
-            <Link
+            <DirectedLink
+              direction="forward"
               to={rootPath(lemma.rootId, searchText, lemmaId)}
               className={`${CHIP_CLASSES} bg-root text-root-foreground`}
             >
               <span className="text-sm">Root</span>
               <Arabic size="ui">{root.letters}</Arabic>
-            </Link>
+            </DirectedLink>
           )}
           {pattern !== undefined && lemma.patternId !== undefined && (
-            <Link
+            <DirectedLink
+              direction="forward"
               to={patternPath(lemma.patternId, searchText, lemmaId)}
               className={`${CHIP_CLASSES} bg-pattern text-pattern-foreground`}
             >
               <span className="text-sm">Pattern</span>
               <Arabic size="ui">{pattern.template}</Arabic>
-            </Link>
+            </DirectedLink>
           )}
         </p>
       )}
