@@ -63,7 +63,7 @@ The app SHALL use a display face for the wordmark only (always lowercase `rhizai
 
 ### Requirement: Arabic size floor
 
-Standalone arabic SHALL never render below 22px and inline arabic inside english text SHALL never render below 19px.
+Standalone arabic SHALL never have a CSS font size below 22px and inline arabic inside english text SHALL never have one below 19px. The floor applies to the font size set in CSS, before any font's own size adjustment (such as Amiri's 90%), so a face may draw its glyphs slightly smaller than the floor.
 
 #### Scenario: small screen
 - **WHEN** the viewport is 320px wide
