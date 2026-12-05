@@ -53,3 +53,11 @@ The reading mode SHALL persist per device. It SHALL fall back to full when stora
 #### Scenario: unknown stored value
 - **WHEN** storage holds a value that is not a mode
 - **THEN** the mode is full
+
+### Requirement: Mode in settings
+
+The reading mode SHALL also be selectable in Settings as Full, Vowels or Bare. The Settings control and the bottom bar button SHALL be one setting: changing either updates the other, the saved value and all Arabic in the app.
+
+#### Scenario: two controls, one mode
+- **WHEN** a user sets Vowels in Settings, closes it and presses the button
+- **THEN** the mode goes from vowels to bare, and Settings shows Bare when reopened
