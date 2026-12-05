@@ -7,18 +7,18 @@ defines the light and dark themes, semantic colour roles, font roles, the arabic
 ## Requirements
 
 ### Requirement: Theme modes
-The app SHALL offer light, dark and system themes, and SHALL start in light. System SHALL follow the operating system setting and update when it changes. The chosen mode SHALL persist per device, and fall back to light when nothing is saved, storage is unavailable or it holds an unknown value. The browser's theme colour SHALL match the theme the app is showing.
+The app SHALL offer light, dark and system themes, chosen in Settings, and SHALL start in light. System SHALL follow the operating system setting and update when it changes. The chosen mode SHALL persist per device, and fall back to light when nothing is saved, storage is unavailable or it holds an unknown value. The browser's theme colour SHALL match the theme the app is showing.
 
 #### Scenario: first visit
 - **WHEN** a user opens the app with nothing saved, on a device set to dark
 - **THEN** the app is in the light theme
 
 #### Scenario: choosing dark
-- **WHEN** a user picks dark in the menu
+- **WHEN** a user picks dark in Settings
 - **THEN** the whole app switches to the dark theme and it is still dark after a reload
 
 #### Scenario: choosing system
-- **WHEN** a user picks system in the menu
+- **WHEN** a user picks system in Settings
 - **THEN** the app follows the operating system setting, and it is still system after a reload
 
 #### Scenario: system changes while open
@@ -51,11 +51,11 @@ All colour SHALL come from semantic roles: background, foreground, card, popover
 
 ### Requirement: Font roles
 
-The app SHALL use a display face for the wordmark only (always lowercase `rhizai`), a sans face for all english text, and a naskh face for all arabic text. Fonts SHALL be served by the app itself, and text SHALL stay readable in a fallback face while they load.
+The app SHALL use a display face for the wordmark only (always lowercase `rhizai`), a sans face for all english text, and a naskh face for all arabic text, which is Noto Naskh Arabic unless the user chose Amiri in Settings. Fonts SHALL be served by the app itself, and text SHALL stay readable in a fallback face while they load.
 
 #### Scenario: arabic text
 - **WHEN** arabic text is shown
-- **THEN** it uses the naskh face and carries `lang="ar"` and `dir="rtl"`
+- **THEN** it uses the chosen arabic face (Noto by default) and carries `lang="ar"` and `dir="rtl"`
 
 #### Scenario: font fails to load
 - **WHEN** a font file fails to load
@@ -63,11 +63,15 @@ The app SHALL use a display face for the wordmark only (always lowercase `rhizai
 
 ### Requirement: Arabic size floor
 
-Standalone arabic SHALL never have a CSS font size below 22px and inline arabic inside english text SHALL never have one below 19px. The floor applies to the font size set in CSS, before any font's own size adjustment (such as Amiri's 90%), so a face may draw its glyphs slightly smaller than the floor.
+Standalone arabic SHALL never have a CSS font size below 22px and inline arabic inside english text SHALL never have one below 19px, at every arabic text size setting and in either arabic face. A larger setting SHALL only scale arabic up. The floor applies before any font's own size adjustment (such as Amiri's 90%), so a face may draw its glyphs slightly smaller than the floor.
 
 #### Scenario: small screen
 - **WHEN** the viewport is 320px wide
 - **THEN** standalone arabic is still at least 22px and inline arabic at least 19px
+
+#### Scenario: amiri at standard
+- **WHEN** Amiri is chosen with Standard size
+- **THEN** standalone arabic still has a CSS font size of at least 22px and inline arabic at least 19px
 
 ### Requirement: Reduced motion
 
