@@ -14,7 +14,7 @@ test("fonts come from bundled packages, never a third-party url", () => {
   const imports: string[] = [...fontsCss.matchAll(/@import\s+"([^"]+)"/g)].map(
     (match) => match[1] ?? "",
   );
-  expect(imports.length).toBe(6);
+  expect(imports.length).toBe(8);
   for (const path of imports) {
     expect(path).toMatch(/^@fontsource\//);
   }

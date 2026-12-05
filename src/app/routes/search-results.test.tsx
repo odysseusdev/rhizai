@@ -12,6 +12,7 @@ import {
 } from "vitest";
 import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
+import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
@@ -53,10 +54,12 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
     <MemoryRouter initialEntries={[path]}>
       <DictionaryProviders>
         <ThemeProvider>
-          <ReadingModeProvider>
-            <AppRoutes />
-            <BackButton />
-          </ReadingModeProvider>
+          <ArabicDisplayProvider>
+            <ReadingModeProvider>
+              <AppRoutes />
+              <BackButton />
+            </ReadingModeProvider>
+          </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
     </MemoryRouter>,

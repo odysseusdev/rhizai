@@ -5,14 +5,12 @@ import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { ARABIC_SIZE_CLASSES, Arabic, type ArabicSize } from "./arabic";
 import { Transliteration } from "./transliteration";
 
-/** the default tailwind text sizes in px (1rem is 16px), for checking the floors */
+/** each arabic size utility's size in px at the standard setting (tailwind's text sizes, 1rem is 16px), for checking the floors. a larger setting only scales up. */
 const TAILWIND_TEXT_PX: Record<string, number> = {
-  "text-xl": 20,
-  "text-2xl": 24,
-  "text-3xl": 30,
-  "text-4xl": 36,
-  "text-5xl": 48,
-  "text-6xl": 60,
+  "arabic-inline": 20,
+  "arabic-ui": 24,
+  "arabic-row": 30,
+  "arabic-hero": 60,
 };
 
 const VOWELLED = "كَاتِب";

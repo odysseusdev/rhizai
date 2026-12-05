@@ -13,6 +13,7 @@ import {
   test,
 } from "vitest";
 import { DETAIL_FILE_URLS } from "../data/dictionary-files";
+import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import {
@@ -46,7 +47,9 @@ function renderRows(
   render(
     <MemoryRouter>
       <DictionaryProviders>
-        <ReadingModeProvider>{children}</ReadingModeProvider>
+        <ArabicDisplayProvider>
+          <ReadingModeProvider>{children}</ReadingModeProvider>
+        </ArabicDisplayProvider>
       </DictionaryProviders>
     </MemoryRouter>,
   );

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { AppRoutes } from "./app";
+import { ArabicDisplayProvider } from "./state/arabic-display-provider";
 import { ReadingModeProvider } from "./state/reading-mode-provider";
 import { ThemeProvider } from "./state/theme-provider";
 import { DictionaryProviders } from "./test-utils/dictionary-wrapper";
@@ -17,9 +18,11 @@ function renderAt(path: string): ReturnType<typeof render> {
     <MemoryRouter initialEntries={[path]}>
       <DictionaryProviders>
         <ThemeProvider>
-          <ReadingModeProvider>
-            <AppRoutes />
-          </ReadingModeProvider>
+          <ArabicDisplayProvider>
+            <ReadingModeProvider>
+              <AppRoutes />
+            </ReadingModeProvider>
+          </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
     </MemoryRouter>,

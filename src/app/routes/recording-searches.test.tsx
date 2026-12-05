@@ -11,6 +11,7 @@ import {
   test,
 } from "vitest";
 import { AppRoutes } from "../app";
+import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { RECENT_SEARCHES_STORAGE_KEY } from "../state/recent-searches";
 import { ThemeProvider } from "../state/theme-provider";
@@ -38,9 +39,11 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
     <MemoryRouter initialEntries={[path]}>
       <DictionaryProviders>
         <ThemeProvider>
-          <ReadingModeProvider>
-            <AppRoutes />
-          </ReadingModeProvider>
+          <ArabicDisplayProvider>
+            <ReadingModeProvider>
+              <AppRoutes />
+            </ReadingModeProvider>
+          </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
     </MemoryRouter>,
@@ -103,9 +106,11 @@ describe("recording a search when an entry opens", () => {
       <MemoryRouter initialEntries={[path]}>
         <DictionaryProviders>
           <ThemeProvider>
-            <ReadingModeProvider>
-              <AppRoutes />
-            </ReadingModeProvider>
+            <ArabicDisplayProvider>
+              <ReadingModeProvider>
+                <AppRoutes />
+              </ReadingModeProvider>
+            </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>
       </MemoryRouter>,

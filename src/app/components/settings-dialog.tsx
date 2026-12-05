@@ -10,6 +10,15 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import {
+  ARABIC_FONT_LABELS,
+  ARABIC_FONTS,
+  ARABIC_SIZE_LABELS,
+  ARABIC_SIZES,
+  parseArabicFont,
+  parseArabicSize,
+} from "@/state/arabic-display";
+import { useArabicDisplay } from "@/state/arabic-display-provider";
+import {
   parseReadingMode,
   READING_MODE_LABELS,
   READING_MODES,
@@ -41,6 +50,7 @@ export function SettingsDialog({
 }: SettingsDialogProps): React.JSX.Element {
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { mode: readingMode, chooseMode } = useReadingMode();
+  const { font, size, setFont, setSize } = useArabicDisplay();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent finalFocus={finalFocus}>
@@ -68,6 +78,24 @@ export function SettingsDialog({
           }))}
           value={readingMode}
           onChange={(value) => chooseMode(parseReadingMode(value))}
+        />
+        <SegmentedControl
+          label="Arabic font"
+          options={ARABIC_FONTS.map((value) => ({
+            value,
+            label: ARABIC_FONT_LABELS[value],
+          }))}
+          value={font}
+          onChange={(value) => setFont(parseArabicFont(value))}
+        />
+        <SegmentedControl
+          label="Arabic text size"
+          options={ARABIC_SIZES.map((value) => ({
+            value,
+            label: ARABIC_SIZE_LABELS[value],
+          }))}
+          value={size}
+          onChange={(value) => setSize(parseArabicSize(value))}
         />
         <p className="text-muted-foreground">
           Settings are saved on this device.
