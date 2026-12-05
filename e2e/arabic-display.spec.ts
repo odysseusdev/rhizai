@@ -128,6 +128,21 @@ test("choosing amiri and larger in settings applies at once and survives a reloa
   expect(await fontSizeOf(reloaded)).toBe(78);
 });
 
+test("the preview in settings shows the saved face and size", async ({
+  page,
+}) => {
+  await startWith(page, "amiri", "larger");
+  await page.goto("/nowhere");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const sample = page
+    .getByRole("dialog", { name: "Settings" })
+    .getByRole("region", { name: "Preview" })
+    .locator("[lang=ar]");
+  expect(await fontSizeOf(sample)).toBe(78);
+  expect(await fontFamilyOf(sample)).toContain("Amiri");
+});
+
 test("the first paint already uses a saved choice", async ({ page }) => {
   await startWith(page, "amiri", "large");
   await page.goto("/nowhere");

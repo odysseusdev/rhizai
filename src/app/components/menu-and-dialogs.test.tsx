@@ -236,6 +236,23 @@ describe("settings modal", () => {
   });
 });
 
+describe("settings and support close on a scrim tap", () => {
+  test.each([
+    ["Settings", "Settings"],
+    ["Support", "Support rhizai"],
+  ])("%s", async (row, title) => {
+    // focus return after a scrim tap is checked in a real browser (e2e/menu.spec.ts), jsdom differs
+    const user = renderFrame();
+    await user.click(menuButton());
+    await user.click(screen.getByRole("button", { name: row }));
+    expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument();
+    const scrim = document.querySelector('[data-slot="dialog-overlay"]');
+    expect(scrim).not.toBeNull();
+    await user.click(scrim as HTMLElement);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
 describe("support modal", () => {
   test("links to wikimedia first, then to the two ways to support the app", async () => {
     const user = renderFrame();

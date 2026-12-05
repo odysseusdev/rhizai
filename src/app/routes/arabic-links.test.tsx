@@ -99,6 +99,21 @@ describe("arabic named in a word's text", () => {
     expect(window.localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY)).toBeNull();
   });
 
+  test("a link can be followed with the keyboard alone", async () => {
+    giveBookGlosses(["book", "verbal noun of كَتَبَ (kataba) (form I)"]);
+    const user = renderAt(`/word/${BOOK}`);
+    const pane = await entryPane();
+    const link = await within(pane).findByRole("link", { name: "كَتَبَ" });
+    link.focus();
+    expect(link).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "كَتَبَ",
+      ),
+    );
+  });
+
   test("the meaning line links too, and so does the arabic in it keep its face", async () => {
     giveBookGlosses(["book, see كَتَبَ"]);
     renderAt(`/word/${BOOK}`);
