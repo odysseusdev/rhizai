@@ -10,7 +10,7 @@ export function ReadingPreview(): React.JSX.Element {
   return (
     <section
       aria-label="Preview"
-      className="flex flex-col items-center gap-1 rounded-xl border bg-background px-4 py-3 text-center"
+      className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background px-4 py-3 text-center"
     >
       <p
         aria-hidden="true"

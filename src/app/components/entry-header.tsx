@@ -86,7 +86,7 @@ export function EntryHeader({
       {pill !== undefined && (
         <p
           className={cn(
-            "mt-3 max-w-prose rounded-2xl px-4 py-2 text-base",
+            "mt-3 max-w-prose rounded-2xl px-4 py-2 text-sm",
             PILL_TONES[pillTone],
           )}
         >

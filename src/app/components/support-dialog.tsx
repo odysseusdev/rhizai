@@ -47,7 +47,7 @@ export function SupportDialog({
           </ExternalLinkButton>
         </div>
         <p className="text-muted-foreground">Want to support rhizai itself?</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2">
           <ExternalLinkButton
             variant="outline"
             href="https://github.com/sponsors/odysseusdev?frequency=one-time"
