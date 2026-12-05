@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/odysseusdev/rhizai/compare/v1.3.0...v1.3.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **app:** slide the root and pattern chips and lists like the tabs do ([#36](https://github.com/odysseusdev/rhizai/issues/36)) ([ee2ec42](https://github.com/odysseusdev/rhizai/commit/ee2ec42db3f5f08dbd8d4a5756e86b2be89c60af))
+
 ## [1.3.0](https://github.com/odysseusdev/rhizai/compare/v1.2.0...v1.3.0) (2026-12-05)
 
 
