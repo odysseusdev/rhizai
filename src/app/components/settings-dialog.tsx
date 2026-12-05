@@ -1,0 +1,78 @@
+import type { RefObject } from "react";
+import { DialogSectionHeading } from "@/components/dialog-section-heading";
+import { ReadingPreview } from "@/components/reading-preview";
+import { SegmentedControl } from "@/components/segmented-control";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import {
+  parseReadingMode,
+  READING_MODE_LABELS,
+  READING_MODES,
+} from "@/state/reading-mode";
+import { useReadingMode } from "@/state/reading-mode-provider";
+import { parseThemeMode, THEME_LABELS, THEME_MODES } from "@/state/theme";
+import { useTheme } from "@/state/theme-provider";
+
+type SettingsDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
+  finalFocus: RefObject<HTMLElement | null>;
+};
+
+/**
+ * the settings modal: the theme, then the reading section with a live preview and the reading mode.
+ * the reading mode here is the same setting as the bottom bar button.
+ * @param props the dialog props
+ * @param props.open whether it is showing
+ * @param props.onOpenChange called when it wants to open or close
+ * @param props.finalFocus where focus returns on close
+ * @returns the dialog element
+ */
+export function SettingsDialog({
+  open,
+  onOpenChange,
+  finalFocus,
+}: SettingsDialogProps): React.JSX.Element {
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
+  const { mode: readingMode, chooseMode } = useReadingMode();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent finalFocus={finalFocus}>
+        <DialogHeader>
+          <DialogTitle>Settings</DialogTitle>
+        </DialogHeader>
+        <DialogSectionHeading>Appearance</DialogSectionHeading>
+        <SegmentedControl
+          label="Theme"
+          options={THEME_MODES.map((value) => ({
+            value,
+            label: THEME_LABELS[value],
+          }))}
+          value={themeMode}
+          onChange={(value) => setThemeMode(parseThemeMode(value))}
+        />
+        <Separator />
+        <DialogSectionHeading>Reading</DialogSectionHeading>
+        <ReadingPreview />
+        <SegmentedControl
+          label="Reading mode"
+          options={READING_MODES.map((value) => ({
+            value,
+            label: READING_MODE_LABELS[value],
+          }))}
+          value={readingMode}
+          onChange={(value) => chooseMode(parseReadingMode(value))}
+        />
+        <p className="text-muted-foreground">
+          Settings are saved on this device.
+        </p>
+      </DialogContent>
+    </Dialog>
+  );
+}

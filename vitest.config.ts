@@ -20,6 +20,8 @@ export default defineConfig({
       {
         // react code, rendered with testing library
         plugins: [react()],
+        // the same build-time year vite.config.ts sets, for the about modal's copyright line
+        define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
         resolve: {
           alias: {
             "@": fileURLToPath(new URL("./src/app", import.meta.url)),

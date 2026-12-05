@@ -1,28 +1,32 @@
 import { ChevronRight, Menu } from "lucide-react";
-import { type RefObject, useId, useState } from "react";
+import { type RefObject, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { parseThemeMode, THEME_LABELS, THEME_MODES } from "@/state/theme";
-import { useTheme } from "@/state/theme-provider";
 
 /** the modals the menu can open */
-export type MenuDialog = "about" | "attributions";
+export type MenuDialog = "settings" | "about" | "support" | "attributions";
+
+/** the menu's rows, in order */
+const MENU_ROWS: readonly { dialog: MenuDialog; label: string }[] = [
+  { dialog: "settings", label: "Settings" },
+  { dialog: "about", label: "About" },
+  { dialog: "support", label: "Support" },
+  { dialog: "attributions", label: "Attributions & licence" },
+];
 
 type MenuPopoverProps = {
   /** the menu button, so a modal can hand focus back to it once the popover has gone */
   triggerReference: RefObject<HTMLButtonElement | null>;
-  /** called when the user picks about or attributions. the popover closes first. */
+  /** called when the user picks a row. the popover closes first. */
   onOpenDialog: (dialog: MenuDialog) => void;
 };
 
 /**
- * the menu button and its popover: theme control, a divider, about, and attributions and licence.
+ * the menu button and its popover: settings, about, support, and attributions and licence.
  * the popover opens above the button, takes focus when it opens and gives it back when it closes.
  * @param props the menu props
  * @param props.triggerReference ref for the menu button
@@ -34,8 +38,6 @@ export function MenuPopover({
   onOpenDialog,
 }: MenuPopoverProps): React.JSX.Element {
   const [open, setOpen] = useState<boolean>(false);
-  const { mode, setMode } = useTheme();
-  const themeLabelId: string = useId();
 
   /**
    * closes the popover and asks for a modal.
@@ -69,49 +71,17 @@ export function MenuPopover({
         sideOffset={12}
         className="w-64 gap-2 rounded-3xl"
       >
-        <p id={themeLabelId} className="px-1 font-medium">
-          Theme
-        </p>
-        <ToggleGroup
-          aria-labelledby={themeLabelId}
-          value={[mode]}
-          onValueChange={(next: string[]) => {
-            // pressing the selected option again would empty the group. keep the current theme instead.
-            const choice: string | undefined = next[0];
-            if (choice !== undefined) {
-              setMode(parseThemeMode(choice));
-            }
-          }}
-          spacing={1}
-          className="w-full rounded-lg bg-muted p-1"
-        >
-          {THEME_MODES.map((themeMode) => (
-            <ToggleGroupItem
-              key={themeMode}
-              value={themeMode}
-              className="flex-1 hover:bg-accent aria-pressed:bg-background aria-pressed:shadow-xs"
-            >
-              {THEME_LABELS[themeMode]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <Separator />
-        <Button
-          variant="ghost"
-          className="justify-between"
-          onClick={() => openDialog("about")}
-        >
-          About
-          <ChevronRight aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          className="justify-between"
-          onClick={() => openDialog("attributions")}
-        >
-          Attributions &amp; licence
-          <ChevronRight aria-hidden="true" />
-        </Button>
+        {MENU_ROWS.map((row) => (
+          <Button
+            key={row.dialog}
+            variant="ghost"
+            className="justify-between"
+            onClick={() => openDialog(row.dialog)}
+          >
+            {row.label}
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        ))}
       </PopoverContent>
     </Popover>
   );
