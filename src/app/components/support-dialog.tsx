@@ -53,7 +53,7 @@ export function SupportDialog({
             href="https://github.com/sponsors/odysseusdev?frequency=one-time"
           >
             <Heart aria-hidden="true" />
-            Sponsor
+            Sponsor <span className="sr-only">on GitHub</span>
           </ExternalLinkButton>
           <ExternalLinkButton
             variant="outline"

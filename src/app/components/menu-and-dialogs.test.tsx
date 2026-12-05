@@ -217,6 +217,12 @@ describe("support modal", () => {
         within(dialog).getByRole("link", { name: new RegExp(outlined) }),
       ).not.toHaveClass("bg-primary");
     }
+    // the visible label is "Sponsor", and screen readers hear where it goes. the name still starts with the visible text.
+    expect(
+      within(dialog).getByRole("link", {
+        name: /^Sponsor on GitHub/,
+      }),
+    ).toBeInTheDocument();
     expect(dialog).toHaveTextContent("Want to support rhizai itself?");
   });
 
