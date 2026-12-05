@@ -3,6 +3,8 @@ import { AboutDialog } from "@/components/about-dialog";
 import { AttributionsDialog } from "@/components/attributions-dialog";
 import { type MenuDialog, MenuPopover } from "@/components/menu-popover";
 import { ReadingModeButton } from "@/components/reading-mode-button";
+import { SettingsDialog } from "@/components/settings-dialog";
+import { SupportDialog } from "@/components/support-dialog";
 import { UrlSearchPill } from "@/components/url-search-pill";
 import { playBarMotion } from "@/state/first-search-motion";
 
@@ -42,6 +44,16 @@ export function BottomBar(): React.JSX.Element {
         <MenuPopover
           triggerReference={menuButtonReference}
           onOpenDialog={setOpenDialog}
+        />
+        <SettingsDialog
+          open={openDialog === "settings"}
+          onOpenChange={(open) => !open && setOpenDialog(null)}
+          finalFocus={menuButtonReference}
+        />
+        <SupportDialog
+          open={openDialog === "support"}
+          onOpenChange={(open) => !open && setOpenDialog(null)}
+          finalFocus={menuButtonReference}
         />
         <AboutDialog
           open={openDialog === "about"}

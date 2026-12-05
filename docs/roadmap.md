@@ -4,12 +4,13 @@ what could come next, as minor releases. nothing here is committed to. each item
 
 ## next up
 
+- **arabic font and text size settings** (`add-arabic-display-settings`). noto naskh stays the default, amiri is the alternative, and text size has standard, large and larger. both sit in settings and drive its preview. follows `add-settings-and-support`.
+- **simple transliteration** (`add-simple-transliteration`). a full second scheme next to the scholarly one: doubled long vowels, capitals for the emphatic letters, numbers or marks for the glottal stop and ayn, chosen in settings.
 - **filter chips** (all, words, roots, patterns) above results, for english searches that return long lists.
 
 ## later
 
 - **saved words** on the device, with a csv export for anki.
-- **arabic font switcher** as a user preference. amiri is a candidate.
 - **beginner and intermediate setting** that controls which sections start expanded.
 - **long-press on the reading-mode button** to jump straight to a mode.
 - **shrinking header** on scroll, if the scroll-away wordmark ever feels wrong.

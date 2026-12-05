@@ -1,5 +1,8 @@
+import { Code, Tag } from "lucide-react";
 import type { RefObject } from "react";
+import { DialogSectionHeading } from "@/components/dialog-section-heading";
 import { ExternalLink } from "@/components/external-link";
+import { ExternalLinkButton } from "@/components/external-link-button";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
 
@@ -18,7 +22,7 @@ type AboutDialogProps = {
 };
 
 /**
- * the about modal: what rhizai is, its versions, the copyright line and who wrote the dictionary content.
+ * the about modal: what rhizai is, its versions, links to the code and releases, the copyright line and who wrote the dictionary content.
  * @param props the dialog props
  * @param props.open whether it is showing
  * @param props.onOpenChange called when it wants to open or close
@@ -40,14 +44,36 @@ export function AboutDialog({
             word and see the root it comes from and the pattern that shaped it.
           </DialogDescription>
         </DialogHeader>
+        <Separator />
+        <DialogSectionHeading>Source</DialogSectionHeading>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-muted-foreground">
-          <dt>Version</dt>
-          <dd className="text-foreground">{appVersion}</dd>
+          <dt>App version</dt>
+          <dd className="text-right text-foreground tabular-nums">
+            v{appVersion}
+          </dd>
           <dt>Dictionary data</dt>
-          <dd className="text-foreground">{manifest.dataVersion}</dd>
+          <dd className="text-right text-foreground tabular-nums">
+            {manifest.dataVersion}
+          </dd>
         </dl>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2">
+          <ExternalLinkButton
+            variant="outline"
+            href="https://github.com/odysseusdev/rhizai"
+          >
+            <Code aria-hidden="true" />
+            Source code
+          </ExternalLinkButton>
+          <ExternalLinkButton
+            variant="outline"
+            href="https://github.com/odysseusdev/rhizai/releases"
+          >
+            <Tag aria-hidden="true" />
+            Releases
+          </ExternalLinkButton>
+        </div>
         <p className="text-muted-foreground">
-          © 2026{" "}
+          © {__BUILD_YEAR__}{" "}
           <ExternalLink href="https://github.com/odysseusdev">
             odysseusdev
           </ExternalLink>

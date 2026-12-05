@@ -34,7 +34,7 @@ export function AttributionsDialog({
         <DialogHeader>
           <DialogTitle>Attributions &amp; licence</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-3 text-base">
+        <div className="flex flex-col gap-3 text-sm">
           <p>
             Dictionary content comes from the English{" "}
             <ExternalLink href="https://en.wiktionary.org">

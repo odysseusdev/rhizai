@@ -45,17 +45,24 @@ export function ToastProvider({
     undefined,
   );
 
-  useEffect(
-    () => () => {
+  // a child's own cleanup (the copy button dismisses its message) runs after this provider's, so it must not start a timer that outlives the page
+  const unmounted = useRef<boolean>(false);
+
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
       clearTimeout(hideTimer.current);
       clearTimeout(clearTimer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const dismissToast = useCallback((): void => {
     clearTimeout(hideTimer.current);
     clearTimeout(clearTimer.current);
+    if (unmounted.current) {
+      return;
+    }
     setShown(false);
     clearTimer.current = setTimeout(() => setMessage(""), EXIT_MILLISECONDS);
   }, []);
@@ -64,6 +71,9 @@ export function ToastProvider({
     (next: string, milliseconds: number): void => {
       clearTimeout(hideTimer.current);
       clearTimeout(clearTimer.current);
+      if (unmounted.current) {
+        return;
+      }
       setMessage(next);
       setShown(true);
       hideTimer.current = setTimeout(dismissToast, milliseconds);

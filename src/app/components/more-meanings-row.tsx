@@ -35,7 +35,7 @@ export function MoreMeaningsRow({
         return (
           <div className="flex flex-col gap-3">
             {meanings.length > 0 && (
-              <ol className="flex list-decimal flex-col gap-2 ps-6 text-base leading-7 text-foreground marker:text-muted-foreground">
+              <ol className="flex list-decimal flex-col gap-2 ps-6 text-sm leading-7 text-foreground marker:text-muted-foreground">
                 {meanings.map((meaning) => (
                   <li key={meaning}>
                     <TextWithArabic links={links}>{meaning}</TextWithArabic>

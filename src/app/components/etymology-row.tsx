@@ -23,7 +23,7 @@ export function EtymologyRow({
   return (
     <DetailFileRow title="Etymology" fileName="etymology" lemmaId={lemmaId}>
       {(text) => (
-        <p className="text-base leading-7 whitespace-pre-line text-foreground">
+        <p className="text-sm leading-7 whitespace-pre-line text-foreground">
           <TextWithArabic
             links={
               data === undefined ? undefined : { data, fromLemmaId: lemmaId }

@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // the logo and other static assets live in assets/ at the root
   publicDir: "assets",
+  // the year the app was built, for the copyright line
+  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
   build: {
     rolldownOptions: {
       output: {

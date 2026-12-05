@@ -20,7 +20,7 @@ export function TabSegment({
 }: TabSegmentProps): React.JSX.Element {
   return (
     <span className="flex flex-col items-center leading-tight">
-      <span className="text-sm">{label}</span>
+      <span className="text-xs">{label}</span>
       <Arabic size="ui">{arabic}</Arabic>
     </span>
   );

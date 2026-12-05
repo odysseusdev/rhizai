@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ToastProvider, useToast } from "./toast-provider";
 
@@ -18,6 +19,13 @@ function Controls(): React.JSX.Element {
       </button>
     </>
   );
+}
+
+/** @returns a child that dismisses the toast when it goes */
+function DismissesOnUnmount(): null {
+  const { dismissToast } = useToast();
+  useEffect(() => dismissToast, [dismissToast]);
+  return null;
 }
 
 /** @returns the chip, which is the polite live region */
@@ -89,6 +97,17 @@ describe("ToastProvider", () => {
       vi.advanceTimersByTime(300);
     });
     expect(chip()).toBeEmptyDOMElement();
+  });
+
+  test("a child that dismisses as it unmounts leaves no timer running", () => {
+    // the child's cleanup runs after the provider's, and its timer used to fire after the page was gone (an unhandled error in ci)
+    const view = render(
+      <ToastProvider>
+        <DismissesOnUnmount />
+      </ToastProvider>,
+    );
+    view.unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   test("useToast outside a provider throws", () => {

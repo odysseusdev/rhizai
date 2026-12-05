@@ -50,7 +50,7 @@ export function SearchedFormCallout({
       return null;
     }
     return (
-      <p className="mx-4 rounded-xl bg-secondary px-4 py-3 text-base text-secondary-foreground">
+      <p className="mx-4 rounded-xl bg-secondary px-4 py-3 text-sm text-secondary-foreground">
         You searched <Arabic size="inline">{searched}</Arabic>, the word{" "}
         {describeCliticSplit(split)}.
       </p>
@@ -59,7 +59,7 @@ export function SearchedFormCallout({
   const label: string | undefined =
     candidate[1] === undefined ? undefined : data.labels[candidate[1]];
   return (
-    <p className="mx-4 rounded-xl bg-secondary px-4 py-3 text-base text-secondary-foreground">
+    <p className="mx-4 rounded-xl bg-secondary px-4 py-3 text-sm text-secondary-foreground">
       You searched <Arabic size="inline">{searched}</Arabic>,{" "}
       {label === undefined ? "a form of this word" : `the ${label}`}.
     </p>
