@@ -4,7 +4,6 @@ what could come next, as minor releases. nothing here is committed to. each item
 
 ## next up
 
-- **tappable arabic words in text.** arabic inside meanings and etymology links to its entry when it is in the dictionary.
 - **filter chips** (all, words, roots, patterns) above results, for english searches that return long lists.
 
 ## later

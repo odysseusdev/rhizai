@@ -11,6 +11,7 @@ import { MoreMeaningsRow } from "./more-meanings-row";
 import { partOfSpeechName } from "./part-of-speech";
 import { SearchedFormCallout } from "./searched-form-callout";
 import { SourceLine } from "./source-line";
+import { type ArabicLinks, TextWithArabic } from "./text-with-arabic";
 
 /** the root and pattern chips: a link that dims a little under the pointer and when pressed. tailwind only applies hover where the device can hover, so nothing sticks after a tap. */
 const CHIP_CLASSES =
@@ -52,6 +53,8 @@ export function WordView({
   const { meanings, notes } = splitGlosses(lemma.glosses);
   const shownMeanings: string[] = meanings.length > 0 ? meanings : notes;
   const shownNotes: string[] = meanings.length > 0 ? notes : [];
+  // arabic in the meaning, the notes and the detail rows links to the words it names
+  const links: ArabicLinks = { data, fromLemmaId: lemmaId };
 
   return (
     <article className="flex flex-col gap-6 pb-4">
@@ -61,12 +64,20 @@ export function WordView({
         label={partOfSpeechName(lemma.partOfSpeech)}
         arabic={lemma.headword}
         transliteration={lemma.transliteration}
-        pill={shownMeanings.length > 0 ? shownMeanings.join(", ") : undefined}
+        pill={
+          shownMeanings.length > 0 ? (
+            <TextWithArabic links={links}>
+              {shownMeanings.join(", ")}
+            </TextWithArabic>
+          ) : undefined
+        }
       >
         {shownNotes.length > 0 && (
           <ul className="mt-3 flex flex-col gap-1 text-center text-sm text-muted-foreground">
             {shownNotes.map((note) => (
-              <li key={note}>{note}</li>
+              <li key={note}>
+                <TextWithArabic links={links}>{note}</TextWithArabic>
+              </li>
             ))}
           </ul>
         )}
@@ -114,7 +125,7 @@ export function WordView({
           className="mx-4 flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
         >
           {(detailFlags & DETAIL_FLAGS.moreMeanings) !== 0 && (
-            <MoreMeaningsRow lemmaId={lemmaId} />
+            <MoreMeaningsRow lemmaId={lemmaId} data={data} />
           )}
           {(detailFlags & DETAIL_FLAGS.forms) !== 0 && (
             <FormsRow
@@ -124,7 +135,7 @@ export function WordView({
             />
           )}
           {(detailFlags & DETAIL_FLAGS.etymology) !== 0 && (
-            <EtymologyRow lemmaId={lemmaId} />
+            <EtymologyRow lemmaId={lemmaId} data={data} />
           )}
         </div>
       )}
