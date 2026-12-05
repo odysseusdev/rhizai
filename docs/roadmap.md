@@ -1,6 +1,6 @@
 # roadmap
 
-what could come after v1.0.0, as minor releases. nothing here is committed to. each item becomes an openspec change when it is picked up (`/openspec-explore`, then `/openspec-propose`), and leaves this list when it ships.
+what could come next, as minor releases. nothing here is committed to. each item becomes an openspec change when it is picked up (`/openspec-explore`, then `/openspec-propose`), and leaves this list when it ships.
 
 ## next up
 
