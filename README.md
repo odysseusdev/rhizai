@@ -4,6 +4,11 @@
 
 # rhizai
 
+[![ci](https://img.shields.io/github/actions/workflow/status/odysseusdev/rhizai/ci.yml?style=for-the-badge&labelColor=363a4f&label=ci&logo=github&logoColor=white)](https://github.com/odysseusdev/rhizai/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/odysseusdev/rhizai?style=for-the-badge&labelColor=363a4f&color=f5a97f&logo=github&logoColor=white)](https://github.com/odysseusdev/rhizai/releases)
+[![platform](https://img.shields.io/badge/platform-web_%2B_pwa-eed49f?style=for-the-badge&labelColor=363a4f&logo=pwa&logoColor=white)](https://rhizai.odysseusdev.io)
+![license](https://img.shields.io/badge/license-MIT-a6da95?style=for-the-badge&labelColor=363a4f)
+
 a root-first arabic dictionary.
 
 a dictionary for arabic learners where every word shows the root and pattern it's built from. named for the greek word for roots.
