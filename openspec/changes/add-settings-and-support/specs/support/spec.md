@@ -23,7 +23,7 @@ The dialog SHALL open with a tinted card saying "Every definition here was writt
 
 ### Requirement: Supporting the app
 
-Below the card the dialog SHALL say "Want to support rhizai itself?" and show two equal-width outlined buttons: "GitHub Sponsors" linking to `https://github.com/sponsors/odysseusdev?frequency=one-time` and "Ko-fi" linking to `https://ko-fi.com/odysseusdev#linkModal`.
+Below the card the dialog SHALL say "Want to support rhizai itself?" and show two equal-width outlined buttons: "Sponsor" linking to `https://github.com/sponsors/odysseusdev?frequency=one-time` and "Ko-fi" linking to `https://ko-fi.com/odysseusdev#linkModal`.
 
 #### Scenario: sponsor links
 - **WHEN** the dialog opens

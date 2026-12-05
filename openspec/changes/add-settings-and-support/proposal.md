@@ -8,7 +8,7 @@ the menu has grown past what a popover holds well. theme sits in it as a control
 
 - the menu popover becomes four plain rows, each with a trailing chevron: Settings, About, Support, Attributions & licence. the theme control leaves it.
 - new **Settings** dialog with an Appearance section (theme: Light, Dark, System), a Reading section (a live preview card and the reading mode: Full, Vowels, Bare) and the note "Settings are saved on this device." the reading mode here and the bottom bar button are one setting, so changing either updates both.
-- new **Support** dialog: a Wikimedia card with one filled button ("Donate to Wikimedia"), then "Want to support rhizai itself?" with two outlined buttons, GitHub Sponsors and Ko-fi. all links open in a new tab.
+- new **Support** dialog: a Wikimedia card with one filled button ("Donate to Wikimedia"), then "Want to support rhizai itself?" with two outlined buttons, "Sponsor" (GitHub Sponsors) and "Ko-fi". all links open in a new tab.
 - **About** gets the design's layout: "App version" with a `v` prefix, "Dictionary data" from the manifest, a "Source" heading, "Source code" and "Releases" link buttons, and a copyright year that follows the build instead of a hard-coded 2026.
 - every dialog takes the design's type sizes (smaller title and body than today), so About, Attributions, Settings and Support match. no raw values: the shared dialog component's own scale carries it.
 - attributions content is unchanged.

@@ -47,7 +47,7 @@ export function FormsRow({
     >
       {(forms) =>
         forms.length === 0 ? (
-          <p className="text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No forms are listed for this word.
           </p>
         ) : (
@@ -64,7 +64,7 @@ export function FormsRow({
                   )}
                 >
                   <span className="flex flex-col">
-                    <span className="text-base text-foreground">{label}</span>
+                    <span className="text-sm text-foreground">{label}</span>
                     {wasSearched && (
                       <span className="text-sm text-muted-foreground">
                         You searched this

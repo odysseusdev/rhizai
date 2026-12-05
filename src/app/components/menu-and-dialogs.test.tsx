@@ -212,7 +212,7 @@ describe("support modal", () => {
     expect(
       within(dialog).getByRole("link", { name: /Donate to Wikimedia/ }),
     ).toHaveClass("bg-primary");
-    for (const outlined of ["GitHub Sponsors", "Ko-fi"]) {
+    for (const outlined of ["Sponsor", "Ko-fi"]) {
       expect(
         within(dialog).getByRole("link", { name: new RegExp(outlined) }),
       ).not.toHaveClass("bg-primary");
