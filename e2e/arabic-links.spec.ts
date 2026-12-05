@@ -31,6 +31,14 @@ for (const [name, viewport] of [
       await expect(page).toHaveURL(/\/word\/\d+/);
       expect(page.url()).not.toBe(bookAddress);
       await expect(page.getByText(/You searched/)).toHaveCount(0);
+      // the opened word takes focus on its heading, and it is the verb the note named
+      const heading = page.getByRole("heading", { level: 1 });
+      await expect(heading).toBeFocused();
+      await expect(heading).toContainText("كَتَبَ");
+      // the root and pattern tabs belong to the new word, not the book
+      await expect(
+        page.getByRole("tab", { name: /Root|ك ت ب/ }).first(),
+      ).toBeVisible();
     });
 
     for (const theme of ["light", "dark"] as const) {

@@ -63,7 +63,7 @@ The app SHALL use a display face for the wordmark only (always lowercase `rhizai
 
 ### Requirement: Arabic size floor
 
-Standalone arabic SHALL never render below 22px and inline arabic inside english text SHALL never render below 19px, at every arabic text size setting and in either arabic face. A larger setting SHALL only scale arabic up.
+Standalone arabic SHALL never have a CSS font size below 22px and inline arabic inside english text SHALL never have one below 19px, at every arabic text size setting and in either arabic face. A larger setting SHALL only scale arabic up. The floor applies before any font's own size adjustment (such as Amiri's 90%), so a face may draw its glyphs slightly smaller than the floor.
 
 #### Scenario: small screen
 - **WHEN** the viewport is 320px wide
@@ -71,7 +71,7 @@ Standalone arabic SHALL never render below 22px and inline arabic inside english
 
 #### Scenario: amiri at standard
 - **WHEN** Amiri is chosen with Standard size
-- **THEN** standalone arabic still measures at least 22px and inline arabic at least 19px
+- **THEN** standalone arabic still has a CSS font size of at least 22px and inline arabic at least 19px
 
 ### Requirement: Reduced motion
 

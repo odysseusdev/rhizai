@@ -14,6 +14,7 @@ import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
   dictionaryServer,
   requestCounts,
@@ -52,9 +53,11 @@ function renderAt(
       <DictionaryProviders>
         <ThemeProvider>
           <ArabicDisplayProvider>
-            <ReadingModeProvider>
-              <AppRoutes />
-            </ReadingModeProvider>
+            <TransliterationStyleProvider>
+              <ReadingModeProvider>
+                <AppRoutes />
+              </ReadingModeProvider>
+            </TransliterationStyleProvider>
           </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>

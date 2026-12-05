@@ -15,6 +15,7 @@ import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
   dictionaryServer,
   fileHandler,
@@ -51,10 +52,12 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
       <DictionaryProviders>
         <ThemeProvider>
           <ArabicDisplayProvider>
-            <ReadingModeProvider>
-              <AppRoutes />
-              <GoToWord lemmaId={3} />
-            </ReadingModeProvider>
+            <TransliterationStyleProvider>
+              <ReadingModeProvider>
+                <AppRoutes />
+                <GoToWord lemmaId={3} />
+              </ReadingModeProvider>
+            </TransliterationStyleProvider>
           </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>

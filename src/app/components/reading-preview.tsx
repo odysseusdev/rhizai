@@ -18,9 +18,9 @@ export function ReadingPreview(): React.JSX.Element {
       >
         Preview
       </p>
-      <Arabic size="hero">كَاتِب</Arabic>
-      <Transliteration>kātib</Transliteration>
-      <p className="text-muted-foreground">writer, author</p>
+      <Arabic size="hero">الْعَرَبِيّ</Arabic>
+      <Transliteration>al-ʿarabī</Transliteration>
+      <p className="text-muted-foreground">Arabic, Arab</p>
     </section>
   );
 }

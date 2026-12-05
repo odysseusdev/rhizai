@@ -16,6 +16,7 @@ import { DETAIL_FILE_URLS } from "../data/dictionary-files";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
   detailFileHandler,
   detailRequestCounts,
@@ -48,7 +49,9 @@ function renderRows(
     <MemoryRouter>
       <DictionaryProviders>
         <ArabicDisplayProvider>
-          <ReadingModeProvider>{children}</ReadingModeProvider>
+          <TransliterationStyleProvider>
+            <ReadingModeProvider>{children}</ReadingModeProvider>
+          </TransliterationStyleProvider>
         </ArabicDisplayProvider>
       </DictionaryProviders>
     </MemoryRouter>,

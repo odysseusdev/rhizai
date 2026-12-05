@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { wordPath } from "@/routes/entry-paths";
-import { showsTransliteration } from "@/state/reading-mode";
-import { useReadingMode } from "@/state/reading-mode-provider";
 import type { DictionaryData } from "../../lib/schema";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { plainGloss } from "../../lib/split-glosses";
@@ -10,6 +8,7 @@ import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
+import { Transliteration } from "./transliteration";
 
 /** how many words the root view lists before "Show all" */
 export const ROOT_WORDS_SHOWN = 10;
@@ -46,7 +45,6 @@ export function RootView({
   keepTab = false,
   embedded = false,
 }: RootViewProps): React.JSX.Element | null {
-  const { mode } = useReadingMode();
   const [showAll, setShowAll] = useState<boolean>(false);
   const root = data.roots[rootId];
   if (root === undefined) {
@@ -104,9 +102,11 @@ export function RootView({
                 to={wordPath(lemmaId, searchText, keepTab ? "root" : undefined)}
                 title={plainGloss(lemma.glosses) ?? lemma.headword}
                 subtitle={[
-                  showsTransliteration(mode)
-                    ? lemma.transliteration
-                    : undefined,
+                  lemma.transliteration === undefined ? undefined : (
+                    <Transliteration key="transliteration">
+                      {lemma.transliteration}
+                    </Transliteration>
+                  ),
                   pattern === undefined ? undefined : (
                     <>
                       <Arabic size="inline" className="text-pattern-foreground">
