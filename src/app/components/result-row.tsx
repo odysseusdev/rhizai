@@ -1,11 +1,12 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import type { NavigationDirection } from "../../lib/navigation-direction";
 import type { Lemma, Pattern, Root } from "../../lib/schema";
 import { glossForQuery } from "../../lib/search/gloss-for-query";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
+import { DirectedLink } from "./directed-link";
 import { partOfSpeechName } from "./part-of-speech";
 import { Transliteration, TransliterationText } from "./transliteration";
 
@@ -22,6 +23,8 @@ type ResultRowProps = {
   arabicClassName?: string;
   /** marks the row for the entry being looked at: highlighted, and announced to screen readers */
   current?: boolean;
+  /** set when following the row changes the view in place, so the view slides that way. left out for a plain link. */
+  direction?: NavigationDirection;
 };
 
 /**
@@ -33,6 +36,7 @@ type ResultRowProps = {
  * @param props.arabic the arabic text
  * @param props.arabicClassName extra classes for the arabic
  * @param props.current whether this is the entry in view
+ * @param props.direction which way the view slides when the row is followed, if it should
  * @returns the list item
  */
 export function ResultRow({
@@ -42,14 +46,16 @@ export function ResultRow({
   arabic,
   arabicClassName,
   current = false,
+  direction,
 }: ResultRowProps): React.JSX.Element {
   const parts: ReactNode[] = subtitle.filter(
     (part) => part !== null && part !== undefined && part !== "",
   );
   return (
     <li className="border-border border-b last:border-b-0">
-      <Link
+      <DirectedLink
         to={to}
+        direction={direction}
         aria-current={current ? "true" : undefined}
         className={cn(
           "flex min-h-16 items-center justify-between gap-4 px-4 py-2 text-foreground outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
@@ -75,7 +81,7 @@ export function ResultRow({
         <Arabic size="row" className={cn("shrink-0", arabicClassName)}>
           {arabic}
         </Arabic>
-      </Link>
+      </DirectedLink>
     </li>
   );
 }

@@ -118,6 +118,8 @@ export function RootView({
                 ]}
                 arabic={lemma.headword}
                 current={lemmaId === currentLemmaId}
+                // on narrow screens the word opens in place of this view, so it slides back to the start of the strip
+                direction={keepTab ? undefined : "back"}
               />
             );
           })}
