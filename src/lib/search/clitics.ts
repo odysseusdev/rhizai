@@ -1,10 +1,51 @@
+/** what kind of word a particle can sit in front of */
+export type StemNeeds = "any" | "nominal" | "nominalOrVerb" | "verb";
+
 /** a particle or pronoun that can be written onto a word, and what it means in English */
 type Clitic = {
   /** the letters, in the normalised spelling */
   text: string;
   /** a short English meaning, such as "in the". empty for nothing. */
   meaning: string;
+  /** what the word after a front particle has to be. leave out for a conjunction or a pronoun, which put no limit on it. */
+  needs?: StemNeeds;
 };
+
+/** the kinds of word that can follow a preposition or the article: nouns, adjectives, names, numbers, adverbs, and pronouns and determiners */
+const NOMINAL: ReadonlySet<string> = new Set([
+  "noun",
+  "adj",
+  "name",
+  "num",
+  "adv",
+  "pron",
+  "det",
+]);
+
+/** entries that are only part of a word, or not a word at all, and so are never the stem of an attached word */
+const NOT_A_STEM: ReadonlySet<string> = new Set([
+  "character",
+  "symbol",
+  "punct",
+  "prefix",
+  "suffix",
+  "interfix",
+  "article",
+  "abbrev",
+]);
+
+/** the kinds of word a pronoun can end: nouns (my book), verbs (he saw her), prepositions (from him), adverbs, and particles such as إِنَّ */
+const TAKES_PRONOUN: ReadonlySet<string> = new Set([
+  "noun",
+  "adj",
+  "name",
+  "num",
+  "verb",
+  "prep",
+  "adv",
+  "particle",
+  "conj",
+]);
 
 /** the shortest stem worth looking up, so a split never leaves one stray letter */
 const MIN_STEM_LENGTH: number = 2;
@@ -22,15 +63,16 @@ const CONJUNCTIONS: Clitic[] = [
 /** what can follow the conjunction: nothing, one preposition, the article, both, or the future marker */
 const PARTICLES: Clitic[] = [
   { text: "", meaning: "" },
-  { text: "ب", meaning: "in" },
-  { text: "ك", meaning: "like" },
-  { text: "ل", meaning: "for" },
-  { text: "ال", meaning: "the" },
-  { text: "بال", meaning: "in the" },
-  { text: "كال", meaning: "like the" },
+  { text: "ب", meaning: "in", needs: "nominal" },
+  { text: "ك", meaning: "like", needs: "nominal" },
+  // ل can also open a verb: لِيَكْتُبَ "so that he writes"
+  { text: "ل", meaning: "for", needs: "nominalOrVerb" },
+  { text: "ال", meaning: "the", needs: "nominal" },
+  { text: "بال", meaning: "in the", needs: "nominal" },
+  { text: "كال", meaning: "like the", needs: "nominal" },
   // ل and ال join as لل, so the stem is left without its article
-  { text: "لل", meaning: "for the" },
-  { text: "س", meaning: "will" },
+  { text: "لل", meaning: "for the", needs: "nominal" },
+  { text: "س", meaning: "will", needs: "verb" },
 ];
 
 /** the pronouns that can end a word, and nothing. longer ones are tried as well as the short ones they end with. */
@@ -57,6 +99,7 @@ const FRONTS: Clitic[] = CONJUNCTIONS.flatMap((conjunction) =>
     meaning: [conjunction.meaning, particle.meaning]
       .filter((part) => part !== "")
       .join(" "),
+    needs: particle.needs ?? "any",
   })),
 ).filter(
   (front, position, fronts) =>
@@ -69,6 +112,8 @@ export type CliticSplit = {
   prefix: string;
   /** its English meaning, such as "and the" */
   prefixMeaning: string;
+  /** what kind of word the front particle can sit before */
+  stemNeeds: StemNeeds;
   /** what was taken off the back, such as `ها`. empty when nothing was. */
   suffix: string;
   /** its English meaning, such as "her" */
@@ -133,6 +178,7 @@ export function cliticSplits(key: string): CliticSplit[] {
         splits.push({
           prefix: front.text,
           prefixMeaning: front.meaning,
+          stemNeeds: front.needs ?? "any",
           suffix: back.text,
           suffixMeaning: back.meaning,
           stem: candidate,
@@ -163,4 +209,25 @@ export function describeCliticSplit(split: CliticSplit): string {
     parts.push(`“${split.suffixMeaning}” at the end`);
   }
   return parts.length === 0 ? "" : `with ${parts.join(" and ")}`;
+}
+
+/**
+ * says whether a word of the given kind can be the stem of a split. the article and the prepositions only go before nouns and the like,
+ * the future marker only before a verb, and a pronoun only ends a word that can take one. this keeps chance matches out: `كتابها`
+ * is not "like" + the verb `تَابَ` + "her".
+ * @param split how the query was read
+ * @param partOfSpeech the kind of the word the stem belongs to, such as "noun"
+ * @returns true when the word fits both ends of the split
+ */
+export function stemFits(split: CliticSplit, partOfSpeech: string): boolean {
+  if (NOT_A_STEM.has(partOfSpeech)) {
+    return false;
+  }
+  const frontFits: boolean =
+    split.stemNeeds === "any" ||
+    (split.stemNeeds === "verb"
+      ? partOfSpeech === "verb"
+      : NOMINAL.has(partOfSpeech) ||
+        (split.stemNeeds === "nominalOrVerb" && partOfSpeech === "verb"));
+  return frontFits && (split.suffix === "" || TAKES_PRONOUN.has(partOfSpeech));
 }

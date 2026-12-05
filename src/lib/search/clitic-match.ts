@@ -1,6 +1,6 @@
 import { normalise } from "../arabic/normalise";
 import type { DictionaryData } from "../schema";
-import { type CliticSplit, cliticSplits } from "./clitics";
+import { type CliticSplit, cliticSplits, stemFits } from "./clitics";
 
 /** a word reached by taking particles or pronouns off a query */
 export type CliticMatch = {
@@ -9,11 +9,34 @@ export type CliticMatch = {
   split: CliticSplit;
   /** whether the stem is the word's own spelling, rather than one of its inflected forms */
   isOwnSpelling: boolean;
+  /** whether the stem still starts with the article (`الكتاب`), when a reading that takes it off may also exist */
+  leavesArticle: boolean;
 };
+
+/** the article, in the normalised spelling */
+const ARTICLE = "ال";
+
+/**
+ * whether one reading of a word is better than another: its own spelling first, then one that takes the article off.
+ * `بالكتاب` is "in the book" far more often than "in the Quran", which is the entry `الكتاب`.
+ * @param candidate a reading
+ * @param existing the best reading so far
+ * @returns true when the candidate should replace the existing one
+ */
+function isBetter(candidate: CliticMatch, existing: CliticMatch): boolean {
+  if (candidate.isOwnSpelling !== existing.isOwnSpelling) {
+    return candidate.isOwnSpelling;
+  }
+  if (candidate.leavesArticle !== existing.leavesArticle) {
+    return !candidate.leavesArticle;
+  }
+  return false;
+}
 
 /**
  * finds the words a query is a stem with something attached to. a stem counts only when it is exactly a word's spelling or one of its forms.
- * each word is reported once, with its best split: one that leaves the word's own spelling, then one that takes off the fewest letters.
+ * the stem's kind of word has to fit what was attached (see `stemFits`).
+ * each word is reported once, with its best split: one that leaves the word's own spelling, then one that takes the article off, then one that takes off the fewest letters.
  * @param data the dictionary
  * @param key the normalised query
  * @param onlyLemmaId when given, only this word is looked for
@@ -30,15 +53,20 @@ export function findCliticMatches(
       if (onlyLemmaId !== undefined && lemmaId !== onlyLemmaId) {
         continue;
       }
-      const isOwnSpelling: boolean =
-        normalise(data.lemmas[lemmaId]?.headword ?? "") === split.stem;
+      const lemma = data.lemmas[lemmaId];
+      if (lemma === undefined || !stemFits(split, lemma.partOfSpeech)) {
+        continue;
+      }
+      const candidate: CliticMatch = {
+        lemmaId,
+        split,
+        isOwnSpelling: normalise(lemma.headword) === split.stem,
+        leavesArticle: split.stem.startsWith(ARTICLE),
+      };
       const existing: CliticMatch | undefined = found.get(lemmaId);
-      // the splits come fewest-letters first, so a later one only wins by leaving the word's own spelling
-      if (
-        existing === undefined ||
-        (isOwnSpelling && !existing.isOwnSpelling)
-      ) {
-        found.set(lemmaId, { lemmaId, split, isOwnSpelling });
+      // the splits come fewest-letters first, so a later one only wins by being better in another way
+      if (existing === undefined || isBetter(candidate, existing)) {
+        found.set(lemmaId, candidate);
       }
     }
   }

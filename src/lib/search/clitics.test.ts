@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type CliticSplit, cliticSplits, describeCliticSplit } from "./clitics";
+import {
+  type CliticSplit,
+  cliticSplits,
+  describeCliticSplit,
+  stemFits,
+} from "./clitics";
 
 /**
  * finds the split with the given front and back.
@@ -105,5 +110,99 @@ describe("describeCliticSplit", () => {
     expect(describeCliticSplit(splitOf("وكتابها", "و", "ها"))).toBe(
       "with “and” at the start and “her” at the end",
     );
+  });
+});
+
+describe("stemFits", () => {
+  /**
+   * reads one split of a query.
+   * @param key the query
+   * @param prefix what was taken off the front
+   * @param suffix what was taken off the back
+   * @returns the split
+   */
+  function splitOf(key: string, prefix: string, suffix: string): CliticSplit {
+    const split: CliticSplit | undefined = cliticSplits(key).find(
+      (candidate) => candidate.prefix === prefix && candidate.suffix === suffix,
+    );
+    if (split === undefined) {
+      throw new Error(`no split of ${key}`);
+    }
+    return split;
+  }
+
+  it("lets the article and the prepositions go before nouns and the like, not verbs", () => {
+    for (const [key, prefix] of [
+      ["بالكتاب", "بال"],
+      ["والكتاب", "وال"],
+      ["بكتاب", "ب"],
+      ["ككتاب", "ك"],
+    ] as const) {
+      const split: CliticSplit = splitOf(key, prefix, "");
+      for (const kind of ["noun", "adj", "name", "num", "adv", "pron", "det"]) {
+        expect(stemFits(split, kind), `${key} before ${kind}`).toBe(true);
+      }
+      for (const kind of ["verb", "prep", "conj", "particle", "intj"]) {
+        expect(stemFits(split, kind), `${key} before ${kind}`).toBe(false);
+      }
+    }
+  });
+
+  it("lets ل go before a verb as well, as in لِيَكْتُبَ", () => {
+    const split: CliticSplit = splitOf("ليكتب", "ل", "");
+    expect(stemFits(split, "verb")).toBe(true);
+    expect(stemFits(split, "noun")).toBe(true);
+  });
+
+  it("lets the future marker go before a verb only", () => {
+    const split: CliticSplit = splitOf("سيكتب", "س", "");
+    expect(stemFits(split, "verb")).toBe(true);
+    expect(stemFits(split, "noun")).toBe(false);
+  });
+
+  it("puts no limit on a bare conjunction", () => {
+    const split: CliticSplit = splitOf("وكتاب", "و", "");
+    for (const kind of ["noun", "verb", "prep", "conj", "particle", "adv"]) {
+      expect(stemFits(split, kind), kind).toBe(true);
+    }
+  });
+
+  it("lets a pronoun end words that can take one", () => {
+    const split: CliticSplit = splitOf("كتابها", "", "ها");
+    for (const kind of [
+      "noun",
+      "adj",
+      "name",
+      "verb",
+      "prep",
+      "adv",
+      "particle",
+      "conj",
+    ]) {
+      expect(stemFits(split, kind), kind).toBe(true);
+    }
+    for (const kind of ["pron", "intj", "det"]) {
+      expect(stemFits(split, kind), kind).toBe(false);
+    }
+  });
+
+  it("never uses a part of a word, or something that is not a word, as a stem", () => {
+    for (const split of [
+      splitOf("وكتاب", "و", ""),
+      splitOf("كتابها", "", "ها"),
+    ]) {
+      for (const kind of [
+        "suffix",
+        "prefix",
+        "interfix",
+        "character",
+        "symbol",
+        "punct",
+        "article",
+        "abbrev",
+      ]) {
+        expect(stemFits(split, kind), kind).toBe(false);
+      }
+    }
   });
 });

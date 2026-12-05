@@ -82,3 +82,54 @@ describe("findCliticSplitForLemma", () => {
     ).toBeUndefined();
   });
 });
+
+describe("which words a split can reach", () => {
+  /**
+   * a dictionary with a book (noun), a name for the Quran, a verb and a preposition that share spellings.
+   * @returns the dictionary
+   */
+  function crowdedDictionary(): DictionaryData {
+    const lemma = (headword: string, partOfSpeech: string) => ({
+      headword,
+      partOfSpeech,
+      glosses: ["x"],
+      pageTitle: headword,
+    });
+    return {
+      ...FIXTURE_DICTIONARY,
+      lemmas: [
+        lemma("كِتَاب", "noun"),
+        lemma("اَلْكِتَاب", "name"),
+        lemma("تَابَ", "verb"),
+        lemma("لِـ", "prep"),
+        lemma("اللَّٰه", "name"),
+      ],
+      forms: {
+        كتاب: [[0]],
+        الكتاب: [[1]],
+        تاب: [[2]],
+        له: [[3]],
+        الله: [[4]],
+      },
+    };
+  }
+
+  const ids = (data: DictionaryData, key: string): number[] =>
+    findCliticMatches(data, key).map((match) => match.lemmaId);
+
+  it("does not put a verb after a preposition, so كتابها is not like + تَابَ + her", () => {
+    expect(ids(crowdedDictionary(), "كتابها")).toEqual([0]);
+  });
+
+  it("does not put the article before a preposition, so بالله is not in + the + له", () => {
+    expect(ids(crowdedDictionary(), "بالله")).toEqual([4]);
+  });
+
+  it("reads بالكتاب as in the book, with the article taken off, rather than as the Quran", () => {
+    const matches = findCliticMatches(crowdedDictionary(), "بالكتاب");
+    const book = matches.find((match) => match.lemmaId === 0);
+    const quran = matches.find((match) => match.lemmaId === 1);
+    expect(book?.leavesArticle).toBe(false);
+    expect(quran?.leavesArticle).toBe(true);
+  });
+});
