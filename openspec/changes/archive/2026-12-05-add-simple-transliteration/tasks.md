@@ -2,8 +2,8 @@
 
 ## 1. The mapping
 
-- [ ] 1.1 Add `toSimpleTransliteration` in `src/lib/transliteration/` with the table from the design (capital-preserving, unknown characters pass through). verify a table test for every row, a test that `Ḏ Ḥ Ḡ` become `Dh H Gh`, and a test that plain ASCII is unchanged.
-- [ ] 1.2 Add the real-data test: every transliteration in `lemmas.json` and every root's latin letters convert with no non-ASCII letter left. verify it passes on the committed data and would fail on an unmapped character.
+- [x] 1.1 Add `toSimpleTransliteration` in `src/lib/transliteration/` with the table from the design (capital-preserving, unknown characters pass through). verify a table test for every row, a test that `Ḏ Ḥ Ḡ` become `Dh H Gh`, and a test that plain ASCII is unchanged.
+- [x] 1.2 Add the real-data test: every transliteration in `lemmas.json` and every root's latin letters convert with no non-ASCII letter left. verify it passes on the committed data and would fail on an unmapped character.
 
 ## 2. State and display
 
