@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/odysseusdev/rhizai/compare/v1.2.0...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* **app:** add settings and support dialogs and rework the menu and about ([#28](https://github.com/odysseusdev/rhizai/issues/28)) ([b24197a](https://github.com/odysseusdev/rhizai/commit/b24197aed7bc50fb57d74a548b5f299406637715))
+* **app:** choose scholarly or simple transliteration in settings ([#34](https://github.com/odysseusdev/rhizai/issues/34)) ([d1933c4](https://github.com/odysseusdev/rhizai/commit/d1933c45278bf97f150d87a3b6a4840e4e4dd007))
+* **app:** choose the arabic font and text size in settings ([#30](https://github.com/odysseusdev/rhizai/issues/30)) ([766b8fd](https://github.com/odysseusdev/rhizai/commit/766b8fdad9351bdcaf0f16d62f812a8a1adc651a))
+
 ## [1.2.0](https://github.com/odysseusdev/rhizai/compare/v1.1.0...v1.2.0) (2026-12-05)
 
 
