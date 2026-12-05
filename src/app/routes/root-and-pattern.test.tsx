@@ -17,6 +17,7 @@ import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
   dictionaryServer,
   fileHandler,
@@ -53,10 +54,12 @@ function renderAt(path: string): ReturnType<typeof userEvent.setup> {
       <DictionaryProviders>
         <ThemeProvider>
           <ArabicDisplayProvider>
-            <ReadingModeProvider>
-              <AppRoutes />
-              <BackButton />
-            </ReadingModeProvider>
+            <TransliterationStyleProvider>
+              <ReadingModeProvider>
+                <AppRoutes />
+                <BackButton />
+              </ReadingModeProvider>
+            </TransliterationStyleProvider>
           </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>

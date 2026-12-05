@@ -16,4 +16,4 @@ The Reading section SHALL have a "Transliteration" control with two options labe
 
 #### Scenario: preview
 - **WHEN** the style is simple and the reading mode is full
-- **THEN** the preview shows `kaatib`
+- **THEN** the preview shows `al-3arabii`

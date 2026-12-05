@@ -23,7 +23,7 @@ The app SHALL have two transliteration styles: scholarly, as the dictionary data
 
 ### Requirement: Simple mapping
 
-In the simple style, long vowels SHALL be doubled (`ā ī ū ō ē` as `aa ii uu oo ee`), the glottal stop SHALL be `2` and ayn `3`, the hard letters SHALL be capitals (`ṣ ḍ ṭ` as `S D T`, `ẓ` as `DH`, `ḥ` as `H`) and the soft digraphs lowercase (`ṯ ḏ š ḵ ḡ ž` as `th dh sh kh gh zh`). Other characters SHALL be unchanged, and a capital in the source SHALL stay a capital.
+In the simple style, long vowels SHALL be doubled (`ā ī ū ō ē` as `aa ii uu oo ee`), the glottal stop (`ʔ ʾ ’`) SHALL be `2` and ayn (`ʕ ʿ ‘`) `3`, stress accents SHALL be dropped, the hard letters SHALL be capitals (`ṣ ḍ ṭ` as `S D T`, `ẓ` as `DH`, `ḥ` as `H`) and the soft digraphs lowercase (`ṯ ḏ š ḵ ḡ ž` as `th dh sh kh gh zh`). Other characters SHALL be unchanged, and a capital in the source SHALL stay a capital.
 
 #### Scenario: long vowels and hamza
 - **WHEN** `kātib` and `ʔana` are shown in simple
@@ -64,3 +64,15 @@ The style SHALL persist per device, and SHALL fall back to scholarly when storag
 #### Scenario: unknown stored value
 - **WHEN** storage holds a value that is not a style
 - **THEN** the style is scholarly and no error is shown
+
+### Requirement: Screen readers
+
+In the simple style, the visible transliteration SHALL be hidden from screen readers, and the scholarly text SHALL be offered to them in its place, so digits such as `2` and `3` are never read out. In the scholarly style nothing is hidden.
+
+#### Scenario: simple style
+- **WHEN** a screen reader reaches a word's transliteration in the simple style
+- **THEN** it reads the scholarly form, such as `kitāb`, and skips `kitaab`
+
+#### Scenario: scholarly style
+- **WHEN** the style is scholarly
+- **THEN** the transliteration is read as shown

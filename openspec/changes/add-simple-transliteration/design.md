@@ -21,17 +21,18 @@ transliteration reaches the screen in three ways: `<Transliteration>` (hides it 
    | scholarly | simple |
    |---|---|
    | ā ī ū ō ē | aa ii uu oo ee |
-   | ʔ ʾ | 2 |
-   | ʕ ʿ | 3 |
+   | ʔ ʾ ’ | 2 |
+   | ʕ ʿ ‘ | 3 |
+   | á í ú | a i u |
    | ḥ | H |
    | ṣ ḍ ṭ | S D T |
    | ẓ | DH |
    | ṯ ḏ š ḵ ḡ ž | th dh sh kh gh zh |
 
-   the apostrophe forms (`'`, `’`, `‘`) in a handful of words pass through as they are.
+   the survey of the real file found curly quotes standing for hamza and ayn (`’arnūb`, `ʔanwā‘`) and one name with stress accents (`al-mámlaka l-muttáḥida`), so the table covers them too. the plain apostrophe `'` passes through.
 3. **One hook for every display path.** `useTransliterationStyle()` gives the style, and `useFormatTransliteration()` gives a function that applies it. `<Transliteration>` uses it for its children, and `result-row`, `root-view`, `pattern-view` and the root letters line call it for the strings they build. `latinRootLetters` stays as it is: its output (`ʾ`, `ʿ`, `ḥ`...) is scholarly input to the same function, which already covers every character it can produce.
 4. **State like the other reading settings.** a provider holds the style, persists it with `safe-storage.ts` under `rhizai-transliteration-style`, and falls back to scholarly on a missing or unknown value. there is no before-paint script: the style only affects text React renders after load, so nothing flashes.
-5. **The option labels are examples.** the two segments read `kātib` and `kaatib`, as the handoff has them, so the setting explains itself. both are Latin text, not Arabic.
+5. **The option labels are examples.** the two segments read `kātib` and `kaatib`, as the handoff has them, so the setting explains itself. both are Latin text, not Arabic. the preview's sample word is الْعَرَبِيّ (`al-ʿarabī` or `al-3arabii`), chosen because it shows the ayn and a long vowel, and its joined letters, shadda and marks show the difference between fonts well.
 6. **Completeness is a test, not a promise.** a real-data test runs every `transliteration` in `lemmas.json` through the function and fails on any letter that is neither ASCII nor a character the table deliberately leaves (none), so a data refresh that brings a new letter fails loudly. a second test checks the root letters line the same way.
 
 ## Risks / Trade-offs

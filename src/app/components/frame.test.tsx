@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
 import { Frame } from "./frame";
 
@@ -15,9 +16,11 @@ describe("Frame", () => {
         <DictionaryProviders>
           <ThemeProvider>
             <ArabicDisplayProvider>
-              <ReadingModeProvider>
-                <Frame />
-              </ReadingModeProvider>
+              <TransliterationStyleProvider>
+                <ReadingModeProvider>
+                  <Frame />
+                </ReadingModeProvider>
+              </TransliterationStyleProvider>
             </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>
@@ -35,11 +38,13 @@ describe("Frame", () => {
         <DictionaryProviders>
           <ThemeProvider>
             <ArabicDisplayProvider>
-              <ReadingModeProvider>
-                <Frame secondary={<p>side content</p>}>
-                  <p>main content</p>
-                </Frame>
-              </ReadingModeProvider>
+              <TransliterationStyleProvider>
+                <ReadingModeProvider>
+                  <Frame secondary={<p>side content</p>}>
+                    <p>main content</p>
+                  </Frame>
+                </ReadingModeProvider>
+              </TransliterationStyleProvider>
             </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>
@@ -56,9 +61,11 @@ describe("Frame", () => {
         <DictionaryProviders>
           <ThemeProvider>
             <ArabicDisplayProvider>
-              <ReadingModeProvider>
-                <Frame />
-              </ReadingModeProvider>
+              <TransliterationStyleProvider>
+                <ReadingModeProvider>
+                  <Frame />
+                </ReadingModeProvider>
+              </TransliterationStyleProvider>
             </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>
@@ -84,9 +91,11 @@ describe("Frame", () => {
         <DictionaryProviders>
           <ThemeProvider>
             <ArabicDisplayProvider>
-              <ReadingModeProvider>
-                <Frame />
-              </ReadingModeProvider>
+              <TransliterationStyleProvider>
+                <ReadingModeProvider>
+                  <Frame />
+                </ReadingModeProvider>
+              </TransliterationStyleProvider>
             </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>
@@ -112,11 +121,13 @@ describe("Frame", () => {
         <DictionaryProviders>
           <ThemeProvider>
             <ArabicDisplayProvider>
-              <ReadingModeProvider>
-                <Frame layout="results">
-                  <p>results here</p>
-                </Frame>
-              </ReadingModeProvider>
+              <TransliterationStyleProvider>
+                <ReadingModeProvider>
+                  <Frame layout="results">
+                    <p>results here</p>
+                  </Frame>
+                </ReadingModeProvider>
+              </TransliterationStyleProvider>
             </ArabicDisplayProvider>
           </ThemeProvider>
         </DictionaryProviders>

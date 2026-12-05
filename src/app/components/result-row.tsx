@@ -2,19 +2,18 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
-import { showsTransliteration } from "@/state/reading-mode";
-import { useReadingMode } from "@/state/reading-mode-provider";
 import type { Lemma, Pattern, Root } from "../../lib/schema";
 import { glossForQuery } from "../../lib/search/gloss-for-query";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
 import { partOfSpeechName } from "./part-of-speech";
+import { Transliteration, TransliterationText } from "./transliteration";
 
 type ResultRowProps = {
   /** where the row goes */
   to: string;
   /** the english meaning, on top */
-  title: string;
+  title: ReactNode;
   /** the line under the title. empty parts are left out and the rest are joined with a dot. */
   subtitle: ReactNode[];
   /** the arabic, on the trailing side */
@@ -105,13 +104,16 @@ export function WordResultRow({
   searchText,
   formLabel,
 }: WordResultRowProps): React.JSX.Element {
-  const { mode } = useReadingMode();
   return (
     <ResultRow
       to={wordPath(lemmaId, searchText)}
       title={glossForQuery(lemma.glosses, searchText) ?? lemma.headword}
       subtitle={[
-        showsTransliteration(mode) ? lemma.transliteration : undefined,
+        lemma.transliteration === undefined ? undefined : (
+          <Transliteration key="transliteration">
+            {lemma.transliteration}
+          </Transliteration>
+        ),
         formLabel ?? partOfSpeechName(lemma.partOfSpeech),
       ]}
       arabic={lemma.headword}
@@ -142,8 +144,15 @@ export function RootResultRow({
   return (
     <ResultRow
       to={rootPath(rootId, searchText)}
-      title={root.gloss ?? latin}
-      subtitle={root.gloss === undefined ? ["root"] : ["root", latin]}
+      title={root.gloss ?? <TransliterationText>{latin}</TransliterationText>}
+      subtitle={
+        root.gloss === undefined
+          ? ["root"]
+          : [
+              "root",
+              <TransliterationText key="latin">{latin}</TransliterationText>,
+            ]
+      }
       arabic={root.letters}
     />
   );
