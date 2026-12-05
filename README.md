@@ -4,6 +4,11 @@
 
 # rhizai
 
+[![ci](https://img.shields.io/github/actions/workflow/status/odysseusdev/rhizai/ci.yml?style=for-the-badge&labelColor=363a4f&label=ci&logo=github&logoColor=white)](https://github.com/odysseusdev/rhizai/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/odysseusdev/rhizai?style=for-the-badge&labelColor=363a4f&color=f5a97f&logo=github&logoColor=white)](https://github.com/odysseusdev/rhizai/releases)
+[![platform](https://img.shields.io/badge/platform-web_%2B_pwa-eed49f?style=for-the-badge&labelColor=363a4f&logo=pwa&logoColor=white)](https://rhizai.odysseusdev.io)
+![license](https://img.shields.io/badge/license-MIT-a6da95?style=for-the-badge&labelColor=363a4f)
+
 a root-first arabic dictionary.
 
 a dictionary for arabic learners where every word shows the root and pattern it's built from. named for the greek word for roots.
@@ -16,12 +21,16 @@ a dictionary for arabic learners where every word shows the root and pattern it'
 
 ## what is rhizai?
 
-- look up a word and see its root (like `ك ت ب`, "writing") and its pattern (like `فَاعِل`, "the one who does it") side by side, with the formula that joins them.
-- search with inflected forms: `كاتبون` finds `كَاتِب` and tells you which form you searched. harakat, alif and hamza variants are ignored, and so are particles and pronouns stuck onto a word (`بالكتاب`, `كتابها`).
-- open a word's extra meanings, plurals and forms, and etymology, which load only when you ask for them.
-- three reading modes (full, vowels, bare), light and dark themes, and arabic always the biggest thing on screen.
-- phones and wide screens: one column with swipeable views on a phone, and a word beside its root and pattern on a fold or laptop.
-- small conveniences: copy the heading word, Cmd or Ctrl+K to search, your last searches on the landing screen, and install it as an app.
+most arabic words are built from a root, usually three letters that carry a core idea, fitted into a pattern that shapes the meaning. the root `ك ت ب` is about writing, and the pattern `فَاعِل` means "the one who does it", so together they make `كَاتِب`, "writer". learning roots and patterns lets you work out whole families of words instead of memorising each one. rhizai is a dictionary that shows you this for every word.
+
+what you can do:
+
+- **see how a word is built.** open a word and its root and pattern sit beside it, with a short line showing how they combine.
+- **search the way you read.** type arabic or english, with or without vowel marks, and without worrying about alif and hamza spelling variants. you can type a word as it appears in a sentence and still find it: `كاتبون` ("writers") finds `كَاتِب` and tells you which form you searched. words with "the", "with" or "her" joined on, like `بالكتاب` ("with the book") or `كتابها` ("her book"), find the word underneath.
+- **look closer when you want to.** extra meanings, plurals and other forms, and where a word comes from open when you tap them. arabic in these notes links to the words it names, so you can follow one word to the next.
+- **read it your way.** arabic is always the biggest thing on screen. a reading mode shows everything (vowel marks and transliteration, the arabic written in latin letters), just the vowel marks, or the bare letters. settings (in the menu) also let you pick light, dark or system, the arabic font (noto naskh or amiri), the arabic text size, and a scholarly transliteration (`kātib`) or a simple one (`kaatib`, with `3` for ayn and `2` for the glottal stop). a live preview shows each choice, and they are saved on your device.
+- **use it anywhere.** one column with swipeable views on a phone, and a word beside its root and pattern on a fold or laptop. you can install it as an app.
+- **small extras.** copy the heading word, press Cmd or Ctrl+K to search, see your last searches on the landing screen, and open the about, support, and attributions and licence dialogs from the menu.
 
 built for a single learner's lookups, not as a full dictionary.
 
