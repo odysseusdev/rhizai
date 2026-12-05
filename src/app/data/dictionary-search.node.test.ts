@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it } from "vitest";
+import {
+  linkArabicRun,
+  resolveArabicLink,
+} from "../../lib/resolve-arabic-link";
 import type { DictionaryData } from "../../lib/schema";
 import { baseWordOfRoot } from "../../lib/search/base-word-of-root";
 import {
@@ -170,5 +174,39 @@ describe("search on the real data", () => {
       expect(fastest).toBeLessThan(250);
       expect(results.words.length).toBeLessThanOrEqual(30);
     }
+  });
+});
+
+describe("arabic mentioned in text, on the real data", () => {
+  it("opens كَتَبَ from the note on كِتَاب", () => {
+    const book: number = data.lemmas.findIndex(
+      (lemma) => lemma.headword === "كِتَاب" && lemma.partOfSpeech === "noun",
+    );
+    const note: string | undefined = data.lemmas[book]?.glosses.find((gloss) =>
+      gloss.startsWith("verbal noun of كَتَبَ"),
+    );
+    expect(note).toBeDefined();
+    const target = resolveArabicLink(data, "كَتَبَ", book);
+    expect(target?.kind).toBe("word");
+    if (target?.kind === "word") {
+      expect(data.lemmas[target.lemmaId]?.headword).toBe("كَتَبَ");
+    }
+  });
+
+  it("sends a spelling shared by several words to the search results", () => {
+    expect(resolveArabicLink(data, "كتب")).toEqual({
+      kind: "search",
+      text: "كتب",
+    });
+  });
+
+  it("never links a lone letter", () => {
+    expect(resolveArabicLink(data, "ب")).toBeUndefined();
+  });
+
+  it("splits a phrase into the words that link", () => {
+    const pieces = linkArabicRun(data, "كَتَبَ يَكْتُبُ");
+    expect(pieces.map((piece) => piece.text).join("")).toBe("كَتَبَ يَكْتُبُ");
+    expect(pieces.some((piece) => piece.target !== undefined)).toBe(true);
   });
 });
