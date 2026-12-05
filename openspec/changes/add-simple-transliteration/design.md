@@ -38,10 +38,10 @@ transliteration reaches the screen in three ways: `<Transliteration>` (hides it 
 
 - [`DH`, `TH`-style capitals read oddly in a name with a real capital] → three words, and the result is still a correct spelling, only the capital is doubled in meaning. accepted by Jimmy.
 - [digraphs are ambiguous: `sh` could be ش or س then ه] → this is how chat Arabic works, and what Duolingo's table does.
-- [digits in a transliteration confuse screen readers] → today the transliteration is not hidden from them. see the open question.
+- [digits in a transliteration confuse screen readers] → the visible transliteration is hidden from them and the scholarly reading is offered instead (see decisions).
 - [the scholarly text inside Wiktionary prose stays scholarly] → deliberate, and said in the setting's help text so the mix is not a surprise.
 
 ## Open Questions
 
-- whether to mark transliteration `aria-hidden` so screen readers read only the Arabic. it would help the simple style (digits) but is a change for the scholarly style too, and a screen reader user may like the Latin as a pronunciation aid. this changes behaviour, so Jimmy decides before the apply.
+- decided: screen readers get the scholarly reading whichever style is shown. the visible transliteration is `aria-hidden` and a visually hidden (`sr-only`) scholarly text sits beside it, so the digits in the simple style are never read out.
 - whether the setting's help line should mention that text written by Wiktionary keeps its own spelling. a short note under the control is cheap, and the wording is for Jimmy to approve when the settings change is applied.

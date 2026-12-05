@@ -21,6 +21,6 @@
 
 ## Workflow follow-up
 
-- check on a phone that `2`, `3`, `H` and `DH` in a word read clearly, and that a screen reader does not read the transliteration.
+- check on a phone that `2`, `3`, `H` and `DH` in a word read clearly, and that a screen reader reads the scholarly form, not the simple one.
 - add "search by simple spelling" to `docs/roadmap.md` (`kitaab`, `3ilm`, `7ubb` finding words) and remove this item once it ships.
 - archive after the pr is merged, and tidy `docs/design/dialogs-handoff.md` once all three setting changes have shipped.
