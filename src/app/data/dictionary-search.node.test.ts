@@ -88,6 +88,25 @@ describe("search on the real data", () => {
     expect(headwords(search("والمدرسة"))[0]).toBe("مَدْرَسَة");
   });
 
+  it("lists the book before the name for بالكتاب, which has the article attached", () => {
+    const listed: string[] = headwords(search("بالكتاب"));
+    expect(listed[0]).toBe("كِتَاب");
+    expect(listed).toContain("اَلْكِتَاب");
+  });
+
+  it("still finds اللَّٰه for بالله, where the article is part of the word", () => {
+    expect(headwords(search("بالله"))[0]).toBe("اللَّٰه");
+  });
+
+  it("does not put a verb after a preposition or the article", () => {
+    expect(headwords(search("كتابها"))).not.toContain("تَابَ");
+    expect(headwords(search("بالتاب"))).not.toContain("تَابَ");
+  });
+
+  it("leaves out affixes and other things that are not words on their own", () => {
+    expect(headwords(search("وبيته"))).not.toContain("ـِيَّة");
+  });
+
   it("does not take a real word apart", () => {
     expect(headwords(search("كتاب"))).not.toContain("تَابَ");
   });

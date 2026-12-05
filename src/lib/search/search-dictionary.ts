@@ -234,7 +234,7 @@ function addAttachedMatches(
   const byLemma: Map<number, ArabicMatch> = new Map(
     words.map((word) => [word.lemmaId, word]),
   );
-  for (const { lemmaId, split, isOwnSpelling } of attached) {
+  for (const { lemmaId, split, isOwnSpelling, leavesArticle } of attached) {
     const rank: number = isOwnSpelling
       ? MATCH_RANK.attachedHeadword
       : MATCH_RANK.attachedForm;
@@ -245,6 +245,7 @@ function addAttachedMatches(
     byLemma.set(lemmaId, {
       lemmaId,
       rank,
+      leavesArticle,
       stripped: split.prefix.length + split.suffix.length,
       length: normalise(data.lemmas[lemmaId]?.headword ?? "").length,
       isExact: false,

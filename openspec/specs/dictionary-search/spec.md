@@ -239,3 +239,28 @@ When a pronoun is taken off the back, the app SHALL also try the stem with a ت 
 #### Scenario: the five nouns
 - **WHEN** a user searches `أبوه`
 - **THEN** the word `أَب` is a result
+
+### Requirement: Attached words must fit what was attached
+A word SHALL be reached by taking particles or pronouns off a query only when its kind of word fits what was attached. The article and the prepositions ب ك ل SHALL only go before nouns, adjectives, names, numbers, adverbs, pronouns and determiners, ل SHALL also go before a verb, and س SHALL only go before a verb. A pronoun SHALL only end a noun, adjective, name, number, verb, preposition, adverb, particle or conjunction.
+
+#### Scenario: a verb after a preposition
+- **WHEN** a user searches `كتابها`
+- **THEN** the verb `تَابَ` is not a result, since the preposition ك does not go before a verb
+
+#### Scenario: the article before a preposition
+- **WHEN** a user searches `بالله`
+- **THEN** the name `اللَّٰه` is the result, and `لِـ` is not, since the article does not go before a preposition
+
+### Requirement: Affixes are never stems
+Parts of words and things that are not words (prefixes, suffixes, letters, symbols and the article itself) SHALL never be the stem of a word reached by taking particles or pronouns off a query.
+
+#### Scenario: affixes are not stems
+- **WHEN** a user searches a word with a pronoun attached
+- **THEN** a suffix such as `ـِيَّة` is never listed
+
+### Requirement: The article is taken off first
+When a query can be read both with the article taken off and with it left on the stem, the reading that takes it off SHALL be listed first.
+
+#### Scenario: the book before the name
+- **WHEN** a user searches `بالكتاب`
+- **THEN** `كِتَاب` (book) is listed before `اَلْكِتَاب` (the Quran), which is reached with the article left on its stem

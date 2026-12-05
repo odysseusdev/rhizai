@@ -20,6 +20,8 @@ export type MatchRank = (typeof MATCH_RANK)[keyof typeof MATCH_RANK];
 export type RankedWord = {
   lemmaId: number;
   rank: number;
+  /** whether the word was reached with the article still on its stem (attached matches only). a reading that takes the article off comes first. */
+  leavesArticle?: boolean;
   /** how many letters were taken off the query to reach the word (attached matches only), so a word that needed less is first */
   stripped?: number;
   /** how long the word's own spelling is, so shorter words come first */
@@ -40,6 +42,8 @@ export function compareRankedWords(
 ): number {
   return (
     left.rank - right.rank ||
+    Number(left.leavesArticle ?? false) -
+      Number(right.leavesArticle ?? false) ||
     (left.stripped ?? 0) - (right.stripped ?? 0) ||
     left.length - right.length ||
     left.lemmaId - right.lemmaId
