@@ -13,6 +13,7 @@ import { RecentSearchesProvider } from "@/state/recent-searches-provider";
 import { SearchDraftProvider } from "@/state/search-draft-provider";
 import { ThemeProvider } from "@/state/theme-provider";
 import { ToastProvider } from "@/state/toast-provider";
+import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
 import { useScrollRestoration } from "@/state/use-scroll-restoration";
 import { useSearchShortcut } from "@/state/use-search-shortcut";
 import manifest from "../../data/generated/manifest.json";
@@ -58,21 +59,23 @@ export function App(): React.JSX.Element {
     <ThemeProvider>
       <DataVersionGate manifest={manifest}>
         <ArabicDisplayProvider>
-          <ReadingModeProvider>
-            <QueryClientProvider client={queryClient}>
-              <DictionaryProvider>
-                <BrowserRouter>
-                  <RecentSearchesProvider>
-                    <SearchDraftProvider>
-                      <ToastProvider>
-                        <AppRoutes />
-                      </ToastProvider>
-                    </SearchDraftProvider>
-                  </RecentSearchesProvider>
-                </BrowserRouter>
-              </DictionaryProvider>
-            </QueryClientProvider>
-          </ReadingModeProvider>
+          <TransliterationStyleProvider>
+            <ReadingModeProvider>
+              <QueryClientProvider client={queryClient}>
+                <DictionaryProvider>
+                  <BrowserRouter>
+                    <RecentSearchesProvider>
+                      <SearchDraftProvider>
+                        <ToastProvider>
+                          <AppRoutes />
+                        </ToastProvider>
+                      </SearchDraftProvider>
+                    </RecentSearchesProvider>
+                  </BrowserRouter>
+                </DictionaryProvider>
+              </QueryClientProvider>
+            </ReadingModeProvider>
+          </TransliterationStyleProvider>
         </ArabicDisplayProvider>
       </DataVersionGate>
     </ThemeProvider>

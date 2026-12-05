@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test } from "vitest";
 import { READING_MODE_STORAGE_KEY } from "@/state/reading-mode";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
 import { ARABIC_SIZE_CLASSES, Arabic, type ArabicSize } from "./arabic";
 import { Transliteration } from "./transliteration";
 
@@ -26,8 +27,10 @@ function renderWord(storedMode?: string): ReturnType<typeof render> {
   }
   return render(
     <ReadingModeProvider>
-      <Arabic size="row">{VOWELLED}</Arabic>
-      <Transliteration>kātib</Transliteration>
+      <TransliterationStyleProvider>
+        <Arabic size="row">{VOWELLED}</Arabic>
+        <Transliteration>kātib</Transliteration>
+      </TransliterationStyleProvider>
     </ReadingModeProvider>,
   );
 }
@@ -60,7 +63,9 @@ describe("Arabic and Transliteration", () => {
     window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
     render(
       <ReadingModeProvider>
-        <Arabic size="ui">كتاب</Arabic>
+        <TransliterationStyleProvider>
+          <Arabic size="ui">كتاب</Arabic>
+        </TransliterationStyleProvider>
       </ReadingModeProvider>,
     );
     expect(screen.getByText("كتاب")).toBeInTheDocument();
@@ -100,7 +105,9 @@ describe("Arabic marks class", () => {
     window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
     render(
       <ReadingModeProvider>
-        <Arabic size="row">كتب</Arabic>
+        <TransliterationStyleProvider>
+          <Arabic size="row">كتب</Arabic>
+        </TransliterationStyleProvider>
       </ReadingModeProvider>,
     );
     expect(screen.getByText("كتب")).not.toHaveClass("arabic-marked");

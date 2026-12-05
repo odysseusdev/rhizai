@@ -9,6 +9,7 @@ import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { THEME_STORAGE_KEY } from "../state/theme";
 import { ThemeProvider } from "../state/theme-provider";
+import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
 import { Frame } from "./frame";
 
@@ -19,9 +20,11 @@ function renderFrame(): ReturnType<typeof userEvent.setup> {
       <DictionaryProviders>
         <ThemeProvider>
           <ArabicDisplayProvider>
-            <ReadingModeProvider>
-              <Frame />
-            </ReadingModeProvider>
+            <TransliterationStyleProvider>
+              <ReadingModeProvider>
+                <Frame />
+              </ReadingModeProvider>
+            </TransliterationStyleProvider>
           </ArabicDisplayProvider>
         </ThemeProvider>
       </DictionaryProviders>
@@ -176,17 +179,17 @@ describe("settings modal", () => {
     const preview = within(
       within(dialog).getByRole("region", { name: "Preview" }),
     );
-    expect(preview.getByText("كَاتِب")).toBeInTheDocument();
-    expect(preview.getByText("kātib")).toBeInTheDocument();
-    expect(preview.getByText("writer, author")).toBeInTheDocument();
+    expect(preview.getByText("الْعَرَبِيّ")).toBeInTheDocument();
+    expect(preview.getByText("al-ʿarabī")).toBeInTheDocument();
+    expect(preview.getByText("Arabic, Arab")).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Vowels" }));
-    expect(preview.getByText("كَاتِب")).toBeInTheDocument();
-    expect(preview.queryByText("kātib")).toBeNull();
+    expect(preview.getByText("الْعَرَبِيّ")).toBeInTheDocument();
+    expect(preview.queryByText("al-ʿarabī")).toBeNull();
 
     await user.click(within(dialog).getByRole("button", { name: "Bare" }));
-    expect(preview.getByText("كاتب")).toBeInTheDocument();
-    expect(preview.queryByText("kātib")).toBeNull();
+    expect(preview.getByText("العربي")).toBeInTheDocument();
+    expect(preview.queryByText("al-ʿarabī")).toBeNull();
   });
 
   test("the arabic font and size apply to the page and are saved", async () => {
@@ -225,6 +228,47 @@ describe("settings modal", () => {
       "larger",
     );
     expect(window.localStorage.getItem("rhizai-arabic-size")).toBe("larger");
+  });
+
+  test("the transliteration style applies, is saved and drives the preview", async () => {
+    const user = renderFrame();
+    const dialog = await openSettings(user);
+    const group = within(
+      within(dialog).getByRole("group", { name: "Transliteration" }),
+    );
+    expect(group.getByRole("button", { name: "kātib" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const preview = within(
+      within(dialog).getByRole("region", { name: "Preview" }),
+    );
+    expect(preview.getByText("al-ʿarabī")).toBeInTheDocument();
+
+    await user.click(group.getByRole("button", { name: "kaatib" }));
+    expect(window.localStorage.getItem("rhizai-transliteration-style")).toBe(
+      "simple",
+    );
+    expect(preview.getByText("al-3arabii")).toBeInTheDocument();
+    // pressing the selected one again keeps it
+    await user.click(group.getByRole("button", { name: "kaatib" }));
+    expect(group.getByRole("button", { name: "kaatib" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("simple saved: the option opens pressed", async () => {
+    window.localStorage.setItem("rhizai-transliteration-style", "simple");
+    const user = renderFrame();
+    const dialog = await openSettings(user);
+    const group = within(
+      within(dialog).getByRole("group", { name: "Transliteration" }),
+    );
+    expect(group.getByRole("button", { name: "kaatib" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   test("closes with escape and hands focus back to the menu button", async () => {

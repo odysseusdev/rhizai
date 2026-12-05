@@ -1,12 +1,11 @@
 import { wordPath } from "@/routes/entry-paths";
-import { showsTransliteration } from "@/state/reading-mode";
-import { useReadingMode } from "@/state/reading-mode-provider";
 import type { DictionaryData } from "../../lib/schema";
 import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
+import { Transliteration } from "./transliteration";
 
 type PatternViewProps = {
   data: DictionaryData;
@@ -40,7 +39,6 @@ export function PatternView({
   keepTab = false,
   embedded = false,
 }: PatternViewProps): React.JSX.Element | null {
-  const { mode } = useReadingMode();
   const pattern = data.patterns[patternId];
   if (pattern === undefined) {
     return null;
@@ -81,9 +79,11 @@ export function PatternView({
                 )}
                 title={plainGloss(lemma.glosses) ?? lemma.headword}
                 subtitle={[
-                  showsTransliteration(mode)
-                    ? lemma.transliteration
-                    : undefined,
+                  lemma.transliteration === undefined ? undefined : (
+                    <Transliteration key="transliteration">
+                      {lemma.transliteration}
+                    </Transliteration>
+                  ),
                   root === undefined ? undefined : (
                     <Arabic
                       key="root"

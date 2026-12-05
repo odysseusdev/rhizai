@@ -26,6 +26,12 @@ import {
 import { useReadingMode } from "@/state/reading-mode-provider";
 import { parseThemeMode, THEME_LABELS, THEME_MODES } from "@/state/theme";
 import { useTheme } from "@/state/theme-provider";
+import {
+  parseTransliterationStyle,
+  TRANSLITERATION_STYLE_LABELS,
+  TRANSLITERATION_STYLES,
+} from "@/state/transliteration-style";
+import { useTransliterationStyle } from "@/state/transliteration-style-provider";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -35,7 +41,7 @@ type SettingsDialogProps = {
 };
 
 /**
- * the settings modal: the theme, then the reading section with a live preview and the reading mode.
+ * the settings modal: the theme, then the reading section with a live preview, the reading mode, the arabic face and size, and the transliteration style.
  * the reading mode here is the same setting as the bottom bar button.
  * @param props the dialog props
  * @param props.open whether it is showing
@@ -51,6 +57,7 @@ export function SettingsDialog({
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { mode: readingMode, chooseMode } = useReadingMode();
   const { font, size, setFont, setSize } = useArabicDisplay();
+  const { style, setStyle } = useTransliterationStyle();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent finalFocus={finalFocus}>
@@ -96,6 +103,15 @@ export function SettingsDialog({
           }))}
           value={size}
           onChange={(value) => setSize(parseArabicSize(value))}
+        />
+        <SegmentedControl
+          label="Transliteration"
+          options={TRANSLITERATION_STYLES.map((value) => ({
+            value,
+            label: TRANSLITERATION_STYLE_LABELS[value],
+          }))}
+          value={style}
+          onChange={(value) => setStyle(parseTransliterationStyle(value))}
         />
         <p className="text-muted-foreground">
           Settings are saved on this device.

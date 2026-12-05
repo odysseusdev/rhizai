@@ -4,7 +4,7 @@ what could come next, as minor releases. nothing here is committed to. each item
 
 ## next up
 
-- **simple transliteration** (`add-simple-transliteration`). a full second scheme next to the scholarly one: doubled long vowels, capitals for the emphatic letters, numbers or marks for the glottal stop and ayn, chosen in settings.
+- **search by simple spelling**. typing the simple scheme finds words (`kitaab`, `3ilm`, `7ubb`). search already folds macrons and dots, so `kitab` works today.
 - **filter chips** (all, words, roots, patterns) above results, for english searches that return long lists.
 
 ## later
