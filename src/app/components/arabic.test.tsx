@@ -83,3 +83,26 @@ describe("Arabic and Transliteration", () => {
     }
   });
 });
+
+describe("Arabic marks class", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  test("text that shows harakat is marked, so amiri gives it a taller line", () => {
+    renderWord("full");
+    expect(screen.getByText(VOWELLED)).toHaveClass("arabic-marked");
+  });
+
+  test("the bare mode and text with no harakat are not marked", () => {
+    renderWord("bare");
+    expect(screen.getByText("كاتب")).not.toHaveClass("arabic-marked");
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    render(
+      <ReadingModeProvider>
+        <Arabic size="row">كتب</Arabic>
+      </ReadingModeProvider>,
+    );
+    expect(screen.getByText("كتب")).not.toHaveClass("arabic-marked");
+  });
+});

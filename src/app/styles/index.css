@@ -53,8 +53,11 @@
 html[data-arabic-font="amiri"] {
   --font-arabic: "Amiri", "Geeza Pro", "Segoe UI", ui-serif, serif;
   --font-field: "Inter", "Amiri Field", ui-sans-serif, system-ui, sans-serif;
-  /* amiri's marks reach far above and below its letters (up to 1.15 em above the baseline and 0.63 em below, against 0.95 and 0.21 in naskh),
-     so it needs a taller line than the default sizes give, or the marks run into the lines around it */
+}
+/* amiri's marks reach far above and below its letters (up to 1.15 em above the baseline and 0.63 em below, against 0.95 and 0.21 in naskh),
+   so text that shows them needs a taller line than the default sizes give, or the marks run into the lines around it.
+   text without marks (the bare reading mode) keeps the default line, so it leaves no gaps. <Arabic> adds the class only when the text it shows has marks. */
+html[data-arabic-font="amiri"] .arabic-marked {
   --arabic-leading: 1.8;
 }
 

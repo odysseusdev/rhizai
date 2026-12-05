@@ -100,6 +100,21 @@ test("choosing amiri and larger in settings applies at once and survives a reloa
   });
   expect(lineHeightRatio).toBeGreaterThanOrEqual(1.8);
 
+  // with no marks to make room for (the bare reading mode) the line goes back to the tight default
+  await page.getByRole("button", { name: /^Reading mode/ }).click();
+  await page.getByRole("button", { name: /^Reading mode/ }).click();
+  await expect(
+    page.getByRole("button", { name: "Reading mode: Bare" }),
+  ).toBeVisible();
+  const bareRatio: number = await heading.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return (
+      Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize)
+    );
+  });
+  expect(bareRatio).toBeLessThan(1.8);
+  await page.getByRole("button", { name: /^Reading mode/ }).click();
+
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute(
     "data-arabic-font",
