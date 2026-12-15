@@ -3,13 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import indexHtml from "../../../index.html?raw";
 import { stubSystemTheme } from "../test-utils/match-media";
-import {
-  DEFAULT_THEME_MODE,
-  isDarkTheme,
-  parseThemeMode,
-  THEME_MODES,
-  THEME_STORAGE_KEY,
-} from "./theme";
+import { parseStoredSetting } from "./stored-setting";
+import { isDarkTheme, THEME_SETTING } from "./theme";
 import { ThemeProvider, useTheme } from "./theme-provider";
 
 /**
@@ -21,7 +16,7 @@ function ThemeProbe(): React.JSX.Element {
   return (
     <div>
       <output aria-label="current theme">{mode}</output>
-      {THEME_MODES.map((option) => (
+      {THEME_SETTING.options.map((option) => (
         <button key={option} type="button" onClick={() => setMode(option)}>
           {option}
         </button>
@@ -53,17 +48,6 @@ afterEach(() => {
 });
 
 describe("pure helpers", () => {
-  test("parseThemeMode accepts the three modes", () => {
-    for (const mode of THEME_MODES) {
-      expect(parseThemeMode(mode)).toBe(mode);
-    }
-  });
-
-  test("parseThemeMode falls back to light for null and unknown text", () => {
-    expect(parseThemeMode(null)).toBe(DEFAULT_THEME_MODE);
-    expect(parseThemeMode("purple")).toBe("light");
-  });
-
   test("isDarkTheme follows the system only in system mode", () => {
     expect(isDarkTheme("system", true)).toBe(true);
     expect(isDarkTheme("system", false)).toBe(false);
@@ -86,7 +70,7 @@ describe("ThemeProvider", () => {
     const first = renderProbe();
     await user.click(screen.getByRole("button", { name: "system" }));
     expect(isDarkPage()).toBe(true);
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("system");
+    expect(window.localStorage.getItem(THEME_SETTING.key)).toBe("system");
     first.unmount();
     document.documentElement.classList.remove("dark");
     renderProbe();
@@ -122,7 +106,7 @@ describe("ThemeProvider", () => {
     const first = renderProbe();
     await user.click(screen.getByRole("button", { name: "dark" }));
     expect(isDarkPage()).toBe(true);
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(window.localStorage.getItem(THEME_SETTING.key)).toBe("dark");
 
     first.unmount();
     document.documentElement.classList.remove("dark");
@@ -172,7 +156,7 @@ describe("ThemeProvider", () => {
 
   test("an unknown stored value falls back to light", () => {
     stubSystemTheme(true);
-    window.localStorage.setItem(THEME_STORAGE_KEY, "purple");
+    window.localStorage.setItem(THEME_SETTING.key, "purple");
     renderProbe();
     expect(screen.getByLabelText("current theme")).toHaveTextContent("light");
     expect(isDarkPage()).toBe(false);
@@ -198,7 +182,7 @@ describe("no-flash script in index.html", () => {
     document.documentElement.classList.remove("dark");
     window.localStorage.clear();
     if (stored !== null) {
-      window.localStorage.setItem(THEME_STORAGE_KEY, stored);
+      window.localStorage.setItem(THEME_SETTING.key, stored);
     }
     stubSystemTheme(systemDark);
     new Function(scriptText)();
@@ -206,7 +190,7 @@ describe("no-flash script in index.html", () => {
   }
 
   test("uses the same storage key and values as the provider", () => {
-    expect(scriptText).toContain(`"${THEME_STORAGE_KEY}"`);
+    expect(scriptText).toContain(`"${THEME_SETTING.key}"`);
     expect(scriptText).toContain('"dark"');
     expect(scriptText).toContain('"system"');
     expect(scriptText).toContain("data-dark");
@@ -214,10 +198,10 @@ describe("no-flash script in index.html", () => {
   });
 
   test("agrees with the provider's rules", () => {
-    for (const stored of [...THEME_MODES, "purple", null]) {
+    for (const stored of [...THEME_SETTING.options, "purple", null]) {
       for (const systemDark of [true, false]) {
         const expected: boolean = isDarkTheme(
-          parseThemeMode(stored),
+          parseStoredSetting(THEME_SETTING, stored),
           systemDark,
         );
         expect(

@@ -1,17 +1,6 @@
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import { readStoredValue, writeStoredValue } from "./safe-storage";
-import {
-  isDarkTheme,
-  parseThemeMode,
-  THEME_STORAGE_KEY,
-  type ThemeMode,
-} from "./theme";
+import { createContext, type ReactNode, useContext, useEffect } from "react";
+import { useStoredSetting } from "./stored-setting";
+import { isDarkTheme, THEME_SETTING, type ThemeMode } from "./theme";
 
 type ThemeContextValue = {
   mode: ThemeMode;
@@ -35,9 +24,7 @@ type ThemeProviderProps = {
 export function ThemeProvider({
   children,
 }: ThemeProviderProps): React.JSX.Element {
-  const [mode, setModeState] = useState<ThemeMode>(() =>
-    parseThemeMode(readStoredValue(THEME_STORAGE_KEY)),
-  );
+  const [mode, setMode] = useStoredSetting(THEME_SETTING);
 
   useEffect(() => {
     const query: MediaQueryList = window.matchMedia(DARK_QUERY);
@@ -62,15 +49,6 @@ export function ThemeProvider({
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
   }, [mode]);
-
-  /**
-   * changes the theme and remembers it.
-   * @param nextMode the mode the user picked
-   */
-  function setMode(nextMode: ThemeMode): void {
-    setModeState(nextMode);
-    writeStoredValue(THEME_STORAGE_KEY, nextMode);
-  }
 
   return <ThemeContext value={{ mode, setMode }}>{children}</ThemeContext>;
 }

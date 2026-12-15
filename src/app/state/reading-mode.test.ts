@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   arabicForMode,
-  DEFAULT_READING_MODE,
   nextReadingMode,
-  parseReadingMode,
-  READING_MODES,
   showsHarakat,
   showsTransliteration,
 } from "./reading-mode";
@@ -14,14 +11,6 @@ describe("reading mode", () => {
     expect(nextReadingMode("full")).toBe("vowels");
     expect(nextReadingMode("vowels")).toBe("bare");
     expect(nextReadingMode("bare")).toBe("full");
-  });
-
-  test("parses every mode and falls back to full otherwise", () => {
-    for (const mode of READING_MODES) {
-      expect(parseReadingMode(mode)).toBe(mode);
-    }
-    expect(parseReadingMode(null)).toBe(DEFAULT_READING_MODE);
-    expect(parseReadingMode("sparkly")).toBe("full");
   });
 
   test("harakat show in full and vowels, transliteration in full only", () => {

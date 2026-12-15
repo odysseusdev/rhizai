@@ -1,9 +1,8 @@
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { toSimpleTransliteration } from "../../lib/transliteration/to-simple-transliteration";
-import { readStoredValue, writeStoredValue } from "./safe-storage";
+import { useStoredSetting } from "./stored-setting";
 import {
-  parseTransliterationStyle,
-  TRANSLITERATION_STYLE_STORAGE_KEY,
+  TRANSLITERATION_STYLE_SETTING,
   type TransliterationStyle,
 } from "./transliteration-style";
 
@@ -29,20 +28,7 @@ type TransliterationStyleProviderProps = {
 export function TransliterationStyleProvider({
   children,
 }: TransliterationStyleProviderProps): React.JSX.Element {
-  const [style, setStyleState] = useState<TransliterationStyle>(() =>
-    parseTransliterationStyle(
-      readStoredValue(TRANSLITERATION_STYLE_STORAGE_KEY),
-    ),
-  );
-
-  /**
-   * sets the style and remembers it.
-   * @param nextStyle the style to use
-   */
-  function setStyle(nextStyle: TransliterationStyle): void {
-    setStyleState(nextStyle);
-    writeStoredValue(TRANSLITERATION_STYLE_STORAGE_KEY, nextStyle);
-  }
+  const [style, setStyle] = useStoredSetting(TRANSLITERATION_STYLE_SETTING);
 
   return (
     <TransliterationStyleContext value={{ style, setStyle }}>

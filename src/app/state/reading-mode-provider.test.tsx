@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { READING_MODE_STORAGE_KEY } from "./reading-mode";
+import { READING_MODE_SETTING } from "./reading-mode";
 import { ReadingModeProvider, useReadingMode } from "./reading-mode-provider";
 
 /** @returns a consumer that shows the mode and has a cycle button */
@@ -45,19 +45,19 @@ describe("ReadingModeProvider", () => {
     await user.click(screen.getByRole("button", { name: "cycle" }));
     expect(screen.getByLabelText("current mode")).toHaveTextContent("vowels");
     await user.click(screen.getByRole("button", { name: "cycle" }));
-    expect(window.localStorage.getItem(READING_MODE_STORAGE_KEY)).toBe("bare");
+    expect(window.localStorage.getItem(READING_MODE_SETTING.key)).toBe("bare");
     await user.click(screen.getByRole("button", { name: "cycle" }));
     expect(screen.getByLabelText("current mode")).toHaveTextContent("full");
   });
 
   test("restores the stored mode on reload", () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderProbe();
     expect(screen.getByLabelText("current mode")).toHaveTextContent("bare");
   });
 
   test("falls back to full for an unknown stored value", () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "sparkly");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "sparkly");
     renderProbe();
     expect(screen.getByLabelText("current mode")).toHaveTextContent("full");
   });

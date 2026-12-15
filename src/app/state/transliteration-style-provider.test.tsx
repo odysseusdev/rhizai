@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { TRANSLITERATION_STYLE_STORAGE_KEY } from "./transliteration-style";
+import { TRANSLITERATION_STYLE_SETTING } from "./transliteration-style";
 import {
   TransliterationStyleProvider,
   useFormatTransliteration,
@@ -53,7 +53,7 @@ describe("TransliterationStyleProvider", () => {
     const first = renderProbe();
     await user.click(screen.getByRole("button", { name: "simple" }));
     expect(screen.getByLabelText("word")).toHaveTextContent("kaatib");
-    expect(window.localStorage.getItem(TRANSLITERATION_STYLE_STORAGE_KEY)).toBe(
+    expect(window.localStorage.getItem(TRANSLITERATION_STYLE_SETTING.key)).toBe(
       "simple",
     );
     first.unmount();
@@ -62,7 +62,7 @@ describe("TransliterationStyleProvider", () => {
   });
 
   test("an unknown stored value falls back to scholarly", () => {
-    window.localStorage.setItem(TRANSLITERATION_STYLE_STORAGE_KEY, "morse");
+    window.localStorage.setItem(TRANSLITERATION_STYLE_SETTING.key, "morse");
     renderProbe();
     expect(screen.getByLabelText("style")).toHaveTextContent("scholarly");
   });

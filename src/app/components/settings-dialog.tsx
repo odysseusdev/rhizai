@@ -10,27 +10,16 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import {
-  ARABIC_FONT_LABELS,
-  ARABIC_FONTS,
-  ARABIC_SIZE_LABELS,
-  ARABIC_SIZES,
-  parseArabicFont,
-  parseArabicSize,
+  ARABIC_FONT_SETTING,
+  ARABIC_SIZE_SETTING,
 } from "@/state/arabic-display";
 import { useArabicDisplay } from "@/state/arabic-display-provider";
-import {
-  parseReadingMode,
-  READING_MODE_LABELS,
-  READING_MODES,
-} from "@/state/reading-mode";
+import { READING_MODE_SETTING } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
-import { parseThemeMode, THEME_LABELS, THEME_MODES } from "@/state/theme";
+import { settingOptions } from "@/state/stored-setting";
+import { THEME_SETTING } from "@/state/theme";
 import { useTheme } from "@/state/theme-provider";
-import {
-  parseTransliterationStyle,
-  TRANSLITERATION_STYLE_LABELS,
-  TRANSLITERATION_STYLES,
-} from "@/state/transliteration-style";
+import { TRANSLITERATION_STYLE_SETTING } from "@/state/transliteration-style";
 import { useTransliterationStyle } from "@/state/transliteration-style-provider";
 
 type SettingsDialogProps = {
@@ -67,51 +56,36 @@ export function SettingsDialog({
         <DialogSectionHeading>Appearance</DialogSectionHeading>
         <SegmentedControl
           label="Theme"
-          options={THEME_MODES.map((value) => ({
-            value,
-            label: THEME_LABELS[value],
-          }))}
+          options={settingOptions(THEME_SETTING)}
           value={themeMode}
-          onChange={(value) => setThemeMode(parseThemeMode(value))}
+          onChange={setThemeMode}
         />
         <Separator />
         <DialogSectionHeading>Reading</DialogSectionHeading>
         <ReadingPreview />
         <SegmentedControl
           label="Reading mode"
-          options={READING_MODES.map((value) => ({
-            value,
-            label: READING_MODE_LABELS[value],
-          }))}
+          options={settingOptions(READING_MODE_SETTING)}
           value={readingMode}
-          onChange={(value) => chooseMode(parseReadingMode(value))}
+          onChange={chooseMode}
         />
         <SegmentedControl
           label="Arabic font"
-          options={ARABIC_FONTS.map((value) => ({
-            value,
-            label: ARABIC_FONT_LABELS[value],
-          }))}
+          options={settingOptions(ARABIC_FONT_SETTING)}
           value={font}
-          onChange={(value) => setFont(parseArabicFont(value))}
+          onChange={setFont}
         />
         <SegmentedControl
           label="Arabic text size"
-          options={ARABIC_SIZES.map((value) => ({
-            value,
-            label: ARABIC_SIZE_LABELS[value],
-          }))}
+          options={settingOptions(ARABIC_SIZE_SETTING)}
           value={size}
-          onChange={(value) => setSize(parseArabicSize(value))}
+          onChange={setSize}
         />
         <SegmentedControl
           label="Transliteration"
-          options={TRANSLITERATION_STYLES.map((value) => ({
-            value,
-            label: TRANSLITERATION_STYLE_LABELS[value],
-          }))}
+          options={settingOptions(TRANSLITERATION_STYLE_SETTING)}
           value={style}
-          onChange={(value) => setStyle(parseTransliterationStyle(value))}
+          onChange={setStyle}
         />
         <p className="text-muted-foreground">
           Settings are saved on this device.

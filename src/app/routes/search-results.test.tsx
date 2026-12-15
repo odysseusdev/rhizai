@@ -14,7 +14,7 @@ import type { Lemma } from "../../lib/schema";
 import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
 import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
@@ -332,7 +332,7 @@ describe("results", () => {
   });
 
   test("hides transliteration in the bare reading mode", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderAt("/search?q=كتب");
     await screen.findByText(/results? for/);
     expect(
@@ -341,7 +341,7 @@ describe("results", () => {
   });
 
   test("without transliteration a row has no dangling separator before the part of speech", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderAt("/search?q=كتب");
     await screen.findByText(/results? for/);
     const row = screen.getByRole("link", { name: /to write/ });
@@ -350,7 +350,7 @@ describe("results", () => {
   });
 
   test("with transliteration a row separates it from the part of speech", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "full");
     renderAt("/search?q=كتب");
     await screen.findByText(/results? for/);
     expect(screen.getByRole("link", { name: /to write/ })).toHaveTextContent(

@@ -14,7 +14,7 @@ import type { Lemma } from "../../lib/schema";
 import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
 import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
@@ -179,7 +179,7 @@ describe("root view", () => {
   });
 
   test("without transliteration a root row has no dangling separator", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderAt("/root/0");
     await entryPane();
     const row = screen.getByRole("link", { name: /writer/ });
@@ -188,7 +188,7 @@ describe("root view", () => {
   });
 
   test("without transliteration a pattern's example row has no dangling separator", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderAt("/pattern/2");
     await entryPane();
     const row = screen.getByRole("link", { name: /writer/ });
@@ -262,7 +262,7 @@ describe("root view", () => {
   });
 
   test("hides transliteration in the bare reading mode", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     renderAt("/root/0");
     const pane = await entryPane();
     expect(pane).not.toHaveTextContent("kātib");

@@ -1,19 +1,11 @@
+import { createContext, type ReactNode, useContext, useEffect } from "react";
 import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import {
-  ARABIC_FONT_STORAGE_KEY,
-  ARABIC_SIZE_STORAGE_KEY,
+  ARABIC_FONT_SETTING,
+  ARABIC_SIZE_SETTING,
   type ArabicFont,
   type ArabicSizeChoice,
-  parseArabicFont,
-  parseArabicSize,
 } from "./arabic-display";
-import { readStoredValue, writeStoredValue } from "./safe-storage";
+import { useStoredSetting } from "./stored-setting";
 
 type ArabicDisplayContextValue = {
   font: ArabicFont;
@@ -41,35 +33,13 @@ type ArabicDisplayProviderProps = {
 export function ArabicDisplayProvider({
   children,
 }: ArabicDisplayProviderProps): React.JSX.Element {
-  const [font, setFontState] = useState<ArabicFont>(() =>
-    parseArabicFont(readStoredValue(ARABIC_FONT_STORAGE_KEY)),
-  );
-  const [size, setSizeState] = useState<ArabicSizeChoice>(() =>
-    parseArabicSize(readStoredValue(ARABIC_SIZE_STORAGE_KEY)),
-  );
+  const [font, setFont] = useStoredSetting(ARABIC_FONT_SETTING);
+  const [size, setSize] = useStoredSetting(ARABIC_SIZE_SETTING);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-arabic-font", font);
     document.documentElement.setAttribute("data-arabic-size", size);
   }, [font, size]);
-
-  /**
-   * sets the face and remembers it.
-   * @param nextFont the face to use
-   */
-  function setFont(nextFont: ArabicFont): void {
-    setFontState(nextFont);
-    writeStoredValue(ARABIC_FONT_STORAGE_KEY, nextFont);
-  }
-
-  /**
-   * sets the text size and remembers it.
-   * @param nextSize the size to use
-   */
-  function setSize(nextSize: ArabicSizeChoice): void {
-    setSizeState(nextSize);
-    writeStoredValue(ARABIC_SIZE_STORAGE_KEY, nextSize);
-  }
 
   return (
     <ArabicDisplayContext value={{ font, size, setFont, setSize }}>

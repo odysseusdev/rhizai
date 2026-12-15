@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test } from "vitest";
-import { READING_MODE_STORAGE_KEY } from "@/state/reading-mode";
+import { READING_MODE_SETTING } from "@/state/reading-mode";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { Arabic } from "./arabic";
 import { ReadingModeButton } from "./reading-mode-button";
@@ -74,6 +74,6 @@ describe("ReadingModeButton", () => {
       screen.getByRole("button", { name: "Reading mode: Vowels" }),
     );
     expect(screen.getByText("كاتب")).toBeInTheDocument();
-    expect(window.localStorage.getItem(READING_MODE_STORAGE_KEY)).toBe("bare");
+    expect(window.localStorage.getItem(READING_MODE_SETTING.key)).toBe("bare");
   });
 });

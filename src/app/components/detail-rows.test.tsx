@@ -14,7 +14,7 @@ import {
 } from "vitest";
 import { DETAIL_FILE_URLS } from "../data/dictionary-files";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
@@ -274,7 +274,7 @@ describe("forms", () => {
   });
 
   test("shows the forms without vowels in the bare reading mode", async () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     const user = renderRows(
       <FormsRow lemmaId={0} partOfSpeech="verb" searchText="" />,
     );
