@@ -162,10 +162,11 @@ for (const size of ["standard", "larger"] as const) {
     await openBook(page);
     const field = page.getByRole("searchbox", { name: "Search" });
     const glyph = page.locator("[data-round-button] [lang=ar]").first();
-    // they follow the face but never the scale: the same pixels at every size
-    expect(await fontSizeOf(field)).toBe(20);
-    expect(await fontSizeOf(glyph)).toBe(20);
-    expect(await fontFamilyOf(glyph)).toContain("Amiri");
+    // they follow the face but never the scale: the same pixels at every size.
+    // polled, because the view change can swap the element out mid-read, which reads as NaN or ""
+    await expect.poll(() => fontSizeOf(field)).toBe(20);
+    await expect.poll(() => fontSizeOf(glyph)).toBe(20);
+    await expect.poll(() => fontFamilyOf(glyph)).toContain("Amiri");
   });
 }
 
