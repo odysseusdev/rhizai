@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { wordPath } from "@/routes/entry-paths";
+import { orderRootMembers } from "../../lib/root-members";
 import type { DictionaryData } from "../../lib/schema";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
+import { partOfSpeechName } from "./part-of-speech";
 import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
 import { Transliteration } from "./transliteration";
@@ -27,7 +29,7 @@ type RootViewProps = {
 
 /**
  * the root view: the root, its core idea (when it has one), the words built from it with their patterns, and the source link.
- * the list starts with a few words and a button shows the rest.
+ * the words are in reading order (see `orderRootMembers`). the list starts with a few words and a button shows the rest.
  * @param props the view props
  * @param props.data the dictionary
  * @param props.rootId the root's id
@@ -50,9 +52,10 @@ export function RootView({
   if (root === undefined) {
     return null;
   }
+  const orderedIds: number[] = orderRootMembers(data, root.memberIds);
   const memberIds: number[] = showAll
-    ? root.memberIds
-    : root.memberIds.slice(0, ROOT_WORDS_SHOWN);
+    ? orderedIds
+    : orderedIds.slice(0, ROOT_WORDS_SHOWN);
   const hasMore: boolean = root.memberIds.length > ROOT_WORDS_SHOWN;
 
   return (
@@ -107,14 +110,19 @@ export function RootView({
                       {lemma.transliteration}
                     </Transliteration>
                   ),
-                  pattern === undefined ? undefined : (
-                    <>
-                      <Arabic size="inline" className="text-pattern-foreground">
-                        {pattern.template}
-                      </Arabic>{" "}
-                      {pattern.meaning}
-                    </>
-                  ),
+                  <>
+                    {pattern !== undefined && (
+                      <>
+                        <Arabic
+                          size="inline"
+                          className="text-pattern-foreground"
+                        >
+                          {pattern.template}
+                        </Arabic>{" "}
+                      </>
+                    )}
+                    {partOfSpeechName(lemma.partOfSpeech)}
+                  </>,
                 ]}
                 arabic={lemma.headword}
                 current={lemmaId === currentLemmaId}

@@ -86,24 +86,96 @@ describe("root view", () => {
     expect(pane).toHaveTextContent("writing");
   });
 
-  test("lists the words with their meaning, transliteration and pattern", async () => {
+  test("lists the words with their meaning, transliteration, pattern and part of speech", async () => {
     renderAt("/root/0");
     await entryPane();
     const list = screen.getByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(5);
     const writer = within(list).getByRole("link", { name: /writer/ });
     expect(writer).toHaveTextContent("kātib");
-    expect(writer).toHaveTextContent("the doer");
+    expect(writer).toHaveTextContent("فَاعِل");
+    expect(writer).toHaveTextContent("noun");
     expect(writer).toHaveAttribute("href", "/word/2");
   });
 
-  test("a word with no pattern shows its transliteration and no pattern", async () => {
+  test("a row does not repeat the pattern's long meaning", async () => {
+    renderAt("/root/0");
+    await entryPane();
+    const list = screen.getByRole("list");
+    expect(list).not.toHaveTextContent("the doer");
+    expect(list).not.toHaveTextContent("place of");
+    expect(list).not.toHaveTextContent("a plural pattern");
+  });
+
+  test("a word with no pattern shows its transliteration and part of speech, and no pattern", async () => {
     renderAt("/root/0");
     await entryPane();
     const row = screen.getByRole("link", { name: /kitāb/ });
-    expect(row).toHaveTextContent("kitāb");
-    expect(row).not.toHaveTextContent("the doer");
-    expect(row).not.toHaveTextContent("a plural pattern");
+    expect(row).toHaveTextContent("kitāb · noun");
+    expect(row).not.toHaveTextContent("فَاعِل");
+  });
+
+  test("starts with the basic verb, then the other words in the data's order", async () => {
+    renderAt("/root/0");
+    await entryPane();
+    const titles: string[] = within(screen.getByRole("list"))
+      .getAllByRole("link")
+      .map((link) => link.textContent ?? "");
+    expect(titles[0]).toContain("to write");
+    expect(titles[1]).toContain("office");
+    expect(titles[2]).toContain("book");
+    expect(titles[3]).toContain("writer");
+    expect(titles[4]).toContain("books");
+  });
+
+  test("words that only point at another word come last, behind show all", async () => {
+    const extra: Lemma[] = [
+      {
+        headword: "كِتَابَة",
+        partOfSpeech: "noun",
+        glosses: ["verbal noun of كَتَبَ (kataba) (form I)"],
+        transliteration: "kitāba",
+        rootId: 0,
+      },
+      ...Array.from(
+        { length: 6 },
+        (_unused: unknown, position: number): Lemma => ({
+          headword: `كَتَبَ${position}`,
+          partOfSpeech: "noun",
+          glosses: [`extra ${position}`],
+          rootId: 0,
+        }),
+      ),
+    ];
+    const lemmas = [...FIXTURE_DICTIONARY.lemmas, ...extra];
+    dictionaryServer.use(
+      fileHandler("lemmas", lemmas),
+      fileHandler("roots", [
+        {
+          letters: "ك ت ب",
+          // the note-only word is listed first in the data
+          memberIds: [
+            8,
+            4,
+            3,
+            2,
+            0,
+            1,
+            ...extra.slice(1).map((_e, i) => 9 + i),
+          ],
+          gloss: "writing",
+        },
+        FIXTURE_DICTIONARY.roots[1],
+      ]),
+    );
+    const user = renderAt("/root/0");
+    await entryPane();
+    expect(screen.getAllByRole("listitem")).toHaveLength(10);
+    expect(screen.queryByText(/verbal noun of/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Show all" }));
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(12);
+    expect(rows[11]).toHaveTextContent("verbal noun of");
   });
 
   test("a root with no core idea has no pill and nothing is guessed", async () => {
