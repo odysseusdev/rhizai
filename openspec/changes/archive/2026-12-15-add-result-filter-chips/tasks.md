@@ -3,7 +3,7 @@
 ## 1. Filtered search (pure code)
 
 - [x] 1.1 Add `src/lib/search/result-filter.ts` with the `ResultFilter` type, the values in chip order and `parseResultFilter`, with a `result-filter.test.ts` covering each value, `null` and an unknown string. verify with `bun run test`.
-- [x] 1.2 Give `searchDictionary` an optional `filter` and lower `SEARCH_LIMITS` to 5 each, add `FILTERED_SEARCH_LIMITS` (200 each), applied only to the picked group, with totals and `patternTotal` unchanged. update the existing cap test and add cases to `search-dictionary.test.ts` for the 5 default, a words list longer than 25, a larger roots list, the same totals in every filter, and a one-letter query still capped. verify with `bun run test`.
+- [x] 1.2 Make `SEARCH_LIMITS` the hard limit (200 each) so the search keeps every group up to it, with no filter argument, and take patterns from the best 30 words. the screen decides how many rows to list. update the existing cap test and add cases to `search-dictionary.test.ts` for keeping every word and root up to the limit, stopping at the limit while still counting everything found, and patterns from the best words. verify with `bun run test`.
 
 ## 2. Filter in the url, driving the results
 
@@ -14,9 +14,9 @@
 ## 3. Chips
 
 - [x] 3.1 Add `result-filter-chips.tsx` (single-select toggle group, counts, disabled when empty, 44px, own horizontal scroll, `Filter results` name) and render it above the results in `ResultsView`, hidden when nothing matched. verify with component tests by role: selected state, disabled chip, keyboard Enter and Space, focus kept on the chip.
-- [x] 3.2 Add the "Showing N of M" line under a cut picked list, and the `aria-live` line for what is listed now. verify in a test that picking Patterns updates it and that the existing `role="status"` count line is unchanged.
-- [x] 3.3 Add Show more under a picked list, and under each column of All on wide screens (10 a press, hidden below the `md` breakpoint): reveals 25 per press (the last press shows what is left), keeps focus on the button, resets on a new search or chip, goes at the end of the list, and is replaced by the narrow-your-search note at the hard limit. verify in component tests by role, including the reset and the 200 limit.
-- [x] 3.4 Add an e2e check in `e2e/`: search `write`, pick Words, see more rows than before, press Show more, reload and keep the filter (back at 25 rows), type and land on All. add an axe pass for the chips in both themes and a 320px check for no sideways scroll. verify with `bun run e2e`.
+- [x] 3.2 Add the "Showing N of M" line under a cut list (a picked group, and each column of All on wide screens), and the `aria-live` line for what is listed now. verify in a test that picking Patterns updates it and that the existing `role="status"` count line is unchanged.
+- [x] 3.3 Add Show more under a picked list, and under each column of All on wide screens (10 a press, hidden below the `md` breakpoint): reveals 25 per press in a picked list and 10 per press in a column of All (the last press shows what is left), keeps focus on the button, resets on a new search or chip, goes at the end of the list, and is replaced by the narrow-your-search note at the hard limit. verify in component tests by role, including the reset and the 200 limit.
+- [x] 3.4 Add an e2e check in `e2e/`: search `write` (5 words), pick Words (25 rows), press Show more, reload and keep the filter (back at 25 rows), check a wide column of All has its own Show more and a phone does not, type and land on All. add an axe pass for the chips in both themes and a 320px check for no sideways scroll. verify with `bun run e2e`.
 
 ## 4. Docs
 
