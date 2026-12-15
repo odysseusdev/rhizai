@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/odysseusdev/rhizai/compare/v1.3.1...v1.4.0) (2026-12-15)
+
+
+### Features
+
+* **app:** add filter chips and show more to search results ([#41](https://github.com/odysseusdev/rhizai/issues/41)) ([4edb49d](https://github.com/odysseusdev/rhizai/commit/4edb49d47c5acd55a52e860fb5efdc2b9f4e5c21))
+* **app:** order the root word list and quieten its rows ([#40](https://github.com/odysseusdev/rhizai/issues/40)) ([37e1d76](https://github.com/odysseusdev/rhizai/commit/37e1d7643363cb6790574588d7dd0b6b18583bf3))
+
+
+### Bug Fixes
+
+* **app:** hide the separator in result rows when transliteration is off ([#44](https://github.com/odysseusdev/rhizai/issues/44)) ([c10909a](https://github.com/odysseusdev/rhizai/commit/c10909a19b0ef7be23c8d19945054223c8441406))
+
 ## [1.3.1](https://github.com/odysseusdev/rhizai/compare/v1.3.0...v1.3.1) (2026-12-05)
 
 
