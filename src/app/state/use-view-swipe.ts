@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useEffectEvent } from "react";
 import { classifySwipe } from "../../lib/classify-swipe";
 import type { NavigationDirection } from "../../lib/navigation-direction";
 
@@ -61,9 +61,8 @@ export function useViewSwipe({
   onSwipe,
   enabled = true,
 }: ViewSwipeOptions): void {
-  // the latest handler, so the listeners below do not need to be rebound on every render
-  const handler = useRef(onSwipe);
-  handler.current = onSwipe;
+  // always calls the latest handler, so the listeners below do not need to be rebound on every render
+  const reportSwipe = useEffectEvent(onSwipe);
 
   useEffect(() => {
     const element: HTMLElement | null = area.current;
@@ -99,7 +98,7 @@ export function useViewSwipe({
       });
       start = undefined;
       if (direction !== undefined) {
-        handler.current(direction);
+        reportSwipe(direction);
       }
     }
 

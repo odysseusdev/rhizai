@@ -112,6 +112,20 @@ describe("useViewSwipe", () => {
     expect(onSwipe).not.toHaveBeenCalled();
   });
 
+  test("calls the handler from the latest render", () => {
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = render(<Area onSwipe={first} />);
+    rerender(<Area onSwipe={latest} />);
+    drag(
+      screen.getByText("plain text"),
+      { x: 250, y: 300 },
+      { x: 100, y: 300 },
+    );
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledWith("forward");
+  });
+
   test("a swipe that starts on content scrolling sideways is ignored", () => {
     const onSwipe = vi.fn();
     render(<Area onSwipe={onSwipe} />);
