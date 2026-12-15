@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { DictionaryData } from "../schema";
+import type { DictionaryData, Lemma } from "../schema";
 import { baseWordOfRoot } from "./base-word-of-root";
 import { buildSearchIndex } from "./build-search-index";
 import { FIXTURE_DICTIONARY } from "./fixture-dictionary";
-import { SEARCH_LIMITS, searchDictionary } from "./search-dictionary";
+import {
+  FILTERED_SEARCH_LIMITS,
+  SEARCH_LIMITS,
+  searchDictionary,
+} from "./search-dictionary";
 
 const INDEX = buildSearchIndex(FIXTURE_DICTIONARY);
 
@@ -279,5 +283,121 @@ describe("attached particles and pronouns", () => {
     expect(
       results.words.map((word) => data.lemmas[word.lemmaId]?.headword),
     ).toEqual(["كِتَاب", "بالكتابات"]);
+  });
+});
+
+describe("filtered search", () => {
+  /**
+   * a dictionary with 80 words that all match `كتب`. the first ten have one pattern and the rest another, so the
+   * first five words show one pattern and the best thirty show both.
+   * @returns the dictionary
+   */
+  function manyWordsData(): DictionaryData {
+    const lemmas: Lemma[] = Array.from(
+      { length: 80 },
+      (_unused: unknown, position: number): Lemma => ({
+        headword: `كَتَب${"ا".repeat(position)}`,
+        partOfSpeech: "noun",
+        glosses: [`thing ${position}`],
+        patternId: position < 10 ? 0 : 1,
+      }),
+    );
+    const forms: Record<string, [number][]> = {};
+    lemmas.forEach((lemma, lemmaId) => {
+      forms[lemma.headword.replace(/َ/g, "")] = [[lemmaId]];
+    });
+    return {
+      ...FIXTURE_DICTIONARY,
+      lemmas,
+      patterns: FIXTURE_DICTIONARY.patterns.slice(0, 2),
+      forms: Object.fromEntries(Object.entries(forms).sort()),
+    };
+  }
+
+  it("lists a few of each group by default", () => {
+    const data = manyWordsData();
+    const results = searchDictionary(data, buildSearchIndex(data), "كتب");
+    expect(results.words).toHaveLength(5);
+    expect(results.wordTotal).toBe(80);
+  });
+
+  it("lists more words when the words group is picked, in the same order", () => {
+    const data = manyWordsData();
+    const index = buildSearchIndex(data);
+    const all = searchDictionary(data, index, "كتب");
+    const picked = searchDictionary(data, index, "كتب", "words");
+    expect(picked.words).toHaveLength(80);
+    expect(picked.words.length).toBeLessThanOrEqual(
+      FILTERED_SEARCH_LIMITS.words,
+    );
+    expect(picked.words.slice(0, all.words.length)).toEqual(all.words);
+  });
+
+  it("lists more roots when the roots group is picked", () => {
+    const roots = Array.from(
+      { length: 12 },
+      (_unused: unknown, position: number) => ({
+        letters: `ك ت ب ${position}`,
+        memberIds: [0],
+        gloss: "writing things",
+      }),
+    );
+    const data: DictionaryData = { ...FIXTURE_DICTIONARY, roots };
+    const index = buildSearchIndex(data);
+    expect(searchDictionary(data, index, "writing").roots).toHaveLength(5);
+    const picked = searchDictionary(data, index, "writing", "roots");
+    expect(picked.roots).toHaveLength(12);
+    expect(picked.rootTotal).toBe(12);
+  });
+
+  it("still caps a picked list, and counts everything found", () => {
+    const lemmas: Lemma[] = Array.from(
+      { length: FILTERED_SEARCH_LIMITS.words + 50 },
+      (_unused: unknown, position: number): Lemma => ({
+        headword: `كَتَب${"ا".repeat(position)}`,
+        partOfSpeech: "noun",
+        glosses: [`write ${position}`],
+      }),
+    );
+    const data: DictionaryData = { ...FIXTURE_DICTIONARY, lemmas };
+    const results = searchDictionary(
+      data,
+      buildSearchIndex(data),
+      "write",
+      "words",
+    );
+    expect(results.words).toHaveLength(FILTERED_SEARCH_LIMITS.words);
+    expect(results.wordTotal).toBe(FILTERED_SEARCH_LIMITS.words + 50);
+  });
+
+  it("only lists more of the picked group", () => {
+    const data = manyWordsData();
+    const results = searchDictionary(
+      data,
+      buildSearchIndex(data),
+      "كتب",
+      "roots",
+    );
+    expect(results.words).toHaveLength(SEARCH_LIMITS.words);
+  });
+
+  it("keeps every total the same whichever group is picked", () => {
+    const data = manyWordsData();
+    const index = buildSearchIndex(data);
+    const all = searchDictionary(data, index, "كتب");
+    for (const filter of ["words", "roots", "patterns"] as const) {
+      const picked = searchDictionary(data, index, "كتب", filter);
+      expect(picked.wordTotal, filter).toBe(all.wordTotal);
+      expect(picked.rootTotal, filter).toBe(all.rootTotal);
+      expect(picked.patternTotal, filter).toBe(all.patternTotal);
+      expect(picked.patternsFrom, filter).toBe(all.patternsFrom);
+    }
+  });
+
+  it("takes patterns from the best words, not only the few listed", () => {
+    const data = manyWordsData();
+    const results = searchDictionary(data, buildSearchIndex(data), "كتب");
+    // the first five words alone would only show one of the two patterns
+    expect(results.patternTotal).toBe(2);
   });
 });

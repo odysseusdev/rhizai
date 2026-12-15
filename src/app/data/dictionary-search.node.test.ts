@@ -10,6 +10,7 @@ import {
   buildSearchIndex,
   type SearchIndex,
 } from "../../lib/search/build-search-index";
+import type { ResultFilter } from "../../lib/search/result-filter";
 import {
   type SearchResults,
   searchDictionary,
@@ -41,10 +42,11 @@ beforeAll(async () => {
 /**
  * searches the real data.
  * @param query what the user typed
+ * @param filter the group picked with a chip, which lists more of that group
  * @returns the results
  */
-function search(query: string): SearchResults {
-  return searchDictionary(data, index, query);
+function search(query: string, filter: ResultFilter = "all"): SearchResults {
+  return searchDictionary(data, index, query, filter);
 }
 
 /**
@@ -148,7 +150,8 @@ describe("search on the real data", () => {
   });
 
   it("finds كَتَبَ for the english to write", () => {
-    expect(headwords(search("to write"))).toContain("كَتَبَ");
+    // the default list is short, so this looks in the longer list a Words chip gives
+    expect(headwords(search("to write", "words"))).toContain("كَتَبَ");
   });
 
   it("opens the root ك ت ب on the verb كَتَبَ", () => {

@@ -8,14 +8,28 @@ import {
   MATCH_RANK,
   type RankedWord,
 } from "./rank-results";
+import type { ResultFilter } from "./result-filter";
 import { findPrefixRange } from "./sorted-prefix";
 
-/** the most results listed in each group. the totals still count everything found. */
+/** the most results listed in each group on the all view. the totals still count everything found. */
 export const SEARCH_LIMITS = {
-  words: 30,
-  roots: 10,
-  patterns: 10,
+  words: 5,
+  roots: 5,
+  patterns: 5,
 } as const;
+
+/** the most results listed in the one group a filter chip picks. the screen shows them a page at a time. */
+export const FILTERED_SEARCH_LIMITS = {
+  words: 200,
+  roots: 200,
+  patterns: 200,
+} as const;
+
+/**
+ * how many of the best words the patterns of the words are taken from. a constant of its own, so the patterns
+ * (and the Patterns chip count) are the same whatever the filter and however many words are listed.
+ */
+const PATTERN_SOURCE_WORDS: number = 30;
 
 /** most form keys read for one prefix, so a one-letter query stays quick */
 const MAX_PREFIX_KEYS: number = 4000;
@@ -417,13 +431,25 @@ function patternsOfWords(
  * @param data the loaded dictionary
  * @param index the search index built from it
  * @param rawQuery what the user typed
+ * @param filter the group picked with a chip, which is listed up to a larger cap. all lists a few of each.
  * @returns grouped, ordered, capped results with totals
  */
 export function searchDictionary(
   data: DictionaryData,
   index: SearchIndex,
   rawQuery: string,
+  filter: ResultFilter = "all",
 ): SearchResults {
+  const limits: { words: number; roots: number; patterns: number } = {
+    words:
+      filter === "words" ? FILTERED_SEARCH_LIMITS.words : SEARCH_LIMITS.words,
+    roots:
+      filter === "roots" ? FILTERED_SEARCH_LIMITS.roots : SEARCH_LIMITS.roots,
+    patterns:
+      filter === "patterns"
+        ? FILTERED_SEARCH_LIMITS.patterns
+        : SEARCH_LIMITS.patterns,
+  };
   const query: string = rawQuery.trim();
   if (query === "") {
     return EMPTY_RESULTS;
@@ -453,15 +479,13 @@ export function searchDictionary(
     patternIds = [];
   }
 
-  const words: WordResult[] = rankedWords
-    .slice(0, SEARCH_LIMITS.words)
-    .map((word) => {
-      const result: WordResult = { lemmaId: word.lemmaId };
-      if ("matchedForm" in word && word.matchedForm !== undefined) {
-        result.matchedForm = word.matchedForm;
-      }
-      return result;
-    });
+  const words: WordResult[] = rankedWords.slice(0, limits.words).map((word) => {
+    const result: WordResult = { lemmaId: word.lemmaId };
+    if ("matchedForm" in word && word.matchedForm !== undefined) {
+      result.matchedForm = word.matchedForm;
+    }
+    return result;
+  });
 
   let patterns: PatternResult[];
   let patternTotal: number;
@@ -469,7 +493,7 @@ export function searchDictionary(
   if (patternIds.length > 0) {
     patternsFrom = "query";
     patternTotal = patternIds.length;
-    patterns = patternIds.slice(0, SEARCH_LIMITS.patterns).map((patternId) => {
+    patterns = patternIds.slice(0, limits.patterns).map((patternId) => {
       const exampleLemmaId: number | undefined =
         data.patterns[patternId]?.exampleIds[0];
       return exampleLemmaId === undefined
@@ -478,9 +502,12 @@ export function searchDictionary(
     });
   } else {
     patternsFrom = "words";
-    const fromWords: PatternResult[] = patternsOfWords(data, words);
+    const fromWords: PatternResult[] = patternsOfWords(
+      data,
+      rankedWords.slice(0, PATTERN_SOURCE_WORDS),
+    );
     patternTotal = fromWords.length;
-    patterns = fromWords.slice(0, SEARCH_LIMITS.patterns);
+    patterns = fromWords.slice(0, limits.patterns);
   }
 
   const exactWord: RankedWord | undefined = rankedWords.find(
@@ -491,7 +518,7 @@ export function searchDictionary(
     ...(exactWord === undefined ? {} : { exactLemmaId: exactWord.lemmaId }),
     words,
     wordTotal: rankedWords.length,
-    roots: rootIds.slice(0, SEARCH_LIMITS.roots).map((rootId) => ({ rootId })),
+    roots: rootIds.slice(0, limits.roots).map((rootId) => ({ rootId })),
     rootTotal: rootIds.length,
     patterns,
     patternTotal,

@@ -6,6 +6,7 @@ import { ResultsSkeleton } from "@/components/results-skeleton";
 import { ResultsView } from "@/components/results-view";
 import { useRequiredDictionary } from "@/data/dictionary-provider";
 import { useRecentSearches } from "@/state/recent-searches-provider";
+import { useResultFilter } from "@/state/use-result-filter";
 import { useSearchText } from "@/state/use-search-text";
 import { useSettledText } from "@/state/use-settled-text";
 import {
@@ -21,13 +22,19 @@ export function SearchResultsScreen(): React.JSX.Element {
   const { text } = useSearchText();
   const { recents } = useRecentSearches();
   const settledText: string = useSettledText(text);
+  const { filter, setFilter } = useResultFilter();
   const dictionary = useRequiredDictionary();
   const results: SearchResults | undefined = useMemo(
     () =>
       dictionary.status === "ready" && settledText.trim() !== ""
-        ? searchDictionary(dictionary.data, dictionary.index, settledText)
+        ? searchDictionary(
+            dictionary.data,
+            dictionary.index,
+            settledText,
+            filter,
+          )
         : undefined,
-    [dictionary, settledText],
+    [dictionary, settledText, filter],
   );
 
   // one tree for both cases, so the frame and the pill in it stay mounted when the text is cleared
@@ -47,7 +54,12 @@ export function SearchResultsScreen(): React.JSX.Element {
         ) : dictionary.status === "ready" && results !== undefined ? (
           // keyed on the query, so each new list fades in from part way, with no blank frame. see `results-in` in the styles.
           <div key={results.query} className="results-in">
-            <ResultsView results={results} data={dictionary.data} />
+            <ResultsView
+              results={results}
+              data={dictionary.data}
+              filter={filter}
+              onFilterChange={setFilter}
+            />
           </div>
         ) : dictionary.status === "error" ? (
           <LoadState status="error" onRetry={dictionary.retry} />
