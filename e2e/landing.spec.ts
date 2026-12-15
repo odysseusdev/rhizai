@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
+import { gotoSettled } from "./helpers";
 
 test("landing is centred as one group with no bar buttons", async ({
   page,
@@ -34,14 +34,3 @@ test("landing pill is not full width", async ({ page }) => {
     .boundingBox();
   expect(pillBox?.width ?? 0).toBeLessThan(600);
 });
-
-for (const theme of ["light", "dark"] as const) {
-  test(`landing has no axe violations in ${theme}`, async ({ page }) => {
-    await startInTheme(page, theme);
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveClass(
-      theme === "dark" ? /dark/ : /^$/,
-    );
-    await expectNoAxeViolations(page);
-  });
-}

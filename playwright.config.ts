@@ -13,9 +13,9 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // tests run against the built app, the same files that would ship
+  // tests run against the built app, the same files that would ship. ci builds it in an earlier step
   webServer: {
-    command: `bun run build:app && bun run preview --port ${port} --strictPort`,
+    command: `${process.env.CI ? "" : "bun run build:app && "}bun run preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

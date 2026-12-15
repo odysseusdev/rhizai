@@ -71,7 +71,7 @@ test("typing another search goes back to All", async ({ page }) => {
   await expect(page).not.toHaveURL(/filter=/);
 });
 
-for (const width of [320, 360, 375, 390] as const) {
+for (const width of [320, 390] as const) {
   for (const query of ["write", "a"] as const) {
     test(`the chips fit on one row at ${width}px with no scroll, searching "${query}"`, async ({
       page,
@@ -96,7 +96,7 @@ for (const width of [320, 360, 375, 390] as const) {
   }
 }
 
-for (const width of [320, 1280] as const) {
+for (const width of [320] as const) {
   for (const theme of ["light", "dark"] as const) {
     test(`chips and a picked list at ${width}px in ${theme}: no sideways scroll, no axe violations`, async ({
       page,

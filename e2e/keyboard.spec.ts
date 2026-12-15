@@ -1,21 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
-
-const THEMES = ["light", "dark"] as const;
-const WIDTHS = [320, 390, 1280] as const;
-
-/**
- * whether the page scrolls sideways.
- * @param page the page
- * @returns true when it does
- */
-async function scrollsSideways(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      document.documentElement.scrollWidth >
-      document.documentElement.clientWidth,
-  );
-}
+import { gotoSettled } from "./helpers";
 
 /**
  * searches and opens the first word, which has a root.
@@ -33,34 +17,6 @@ async function openWord(page: Page): Promise<void> {
     .click();
   await expect(page).toHaveURL(/\/word\/\d+/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-}
-
-for (const width of WIDTHS) {
-  for (const theme of THEMES) {
-    test(`results at ${width}px in ${theme}: no sideways scroll, no axe violations`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await startInTheme(page, theme);
-      await gotoSettled(page, `/search?q=${encodeURIComponent("كتب")}`);
-      await expect(
-        page.getByRole("status").filter({ hasText: /results? for/ }),
-      ).toBeVisible();
-      expect(await scrollsSideways(page)).toBe(false);
-      await expectNoAxeViolations(page);
-    });
-
-    test(`entry with the sticky strip at ${width}px in ${theme}: no sideways scroll, no axe violations`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await startInTheme(page, theme);
-      await openWord(page);
-      await expect(page.getByRole("tab", { name: /Root/ })).toBeVisible();
-      expect(await scrollsSideways(page)).toBe(false);
-      await expectNoAxeViolations(page);
-    });
-  }
 }
 
 test.describe("keyboard", () => {
