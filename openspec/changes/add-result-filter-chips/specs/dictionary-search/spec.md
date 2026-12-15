@@ -165,11 +165,11 @@ Within words, exact matches SHALL come before words reached by taking attached p
 
 ### Requirement: Results layout
 
-On wide screens the results screen SHALL use the full width in two equal columns, with words on the left and roots above patterns on the right, and SHALL NOT show the pinned wordmark. On narrow screens the groups SHALL stack in one column. While a group is picked with a filter chip, only that group SHALL be shown, as one column that reads comfortably on any width. The page title SHALL name the query, or the screen when there is none.
+On wide screens the results screen SHALL use the full width in two equal columns, with words on the left and roots above patterns on the right, and SHALL show the pinned wordmark above them, as the word screen does. On narrow screens the groups SHALL stack in one column. While a group is picked with a filter chip, only that group SHALL be shown, as one column that reads comfortably on any width. The page title SHALL name the query, or the screen when there is none.
 
 #### Scenario: wide results
 - **WHEN** results are shown on a wide screen
-- **THEN** words are in the left column and roots, then patterns, are one under the other in the right column, across the full width, with no pinned wordmark
+- **THEN** words are in the left column and roots, then patterns, are one under the other in the right column, across the full width, under the pinned wordmark
 
 #### Scenario: narrow results
 - **WHEN** results are shown on a narrow screen
@@ -181,7 +181,7 @@ On wide screens the results screen SHALL use the full width in two equal columns
 
 #### Scenario: filtered on a wide screen
 - **WHEN** a user picks Words on a wide screen
-- **THEN** the words are listed in one column, not in the left of two, and no wordmark is pinned
+- **THEN** the words are listed in one column, not in the left of two, under the pinned wordmark
 
 ### Requirement: Grouped results
 

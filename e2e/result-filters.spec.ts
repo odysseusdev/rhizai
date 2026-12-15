@@ -71,25 +71,29 @@ test("typing another search goes back to All", async ({ page }) => {
   await expect(page).not.toHaveURL(/filter=/);
 });
 
-for (const query of ["write", "a"] as const) {
-  test(`the chips fit on one row at 320px with no scroll, searching "${query}"`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    await gotoSettled(page, `/search?q=${query}`);
-    const chips = page.getByRole("group", { name: "Filter results" });
-    await expect(chips).toBeVisible();
-    const fits: boolean = await chips.evaluate(
-      (row: HTMLElement) => row.scrollWidth <= row.clientWidth,
-    );
-    expect(fits).toBe(true);
-    const tops: number[] = await chips
-      .getByRole("button")
-      .evaluateAll((buttons: HTMLElement[]) =>
-        buttons.map((button) => Math.round(button.getBoundingClientRect().top)),
+for (const width of [320, 360, 375, 390] as const) {
+  for (const query of ["write", "a"] as const) {
+    test(`the chips fit on one row at ${width}px with no scroll, searching "${query}"`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoSettled(page, `/search?q=${query}`);
+      const chips = page.getByRole("group", { name: "Filter results" });
+      await expect(chips).toBeVisible();
+      const fits: boolean = await chips.evaluate(
+        (row: HTMLElement) => row.scrollWidth <= row.clientWidth,
       );
-    expect(new Set(tops).size).toBe(1);
-  });
+      expect(fits).toBe(true);
+      const tops: number[] = await chips
+        .getByRole("button")
+        .evaluateAll((buttons: HTMLElement[]) =>
+          buttons.map((button) =>
+            Math.round(button.getBoundingClientRect().top),
+          ),
+        );
+      expect(new Set(tops).size).toBe(1);
+    });
+  }
 }
 
 for (const width of [320, 1280] as const) {

@@ -66,7 +66,7 @@ export function ResultFilterChips({
         }
       }}
       spacing={1}
-      className="w-full gap-1 overflow-x-auto pb-1 md:gap-2"
+      className="w-full gap-1 overflow-x-auto pb-1 min-[375px]:gap-1.5 md:gap-2"
     >
       {RESULT_FILTERS.map((value) => {
         const count: number | undefined =
@@ -77,12 +77,12 @@ export function ResultFilterChips({
             value={value}
             disabled={count === 0 && value !== filter}
             // the picked chip has a border and heavier text as well as a fill, so it is not colour alone
-            className="h-11 min-w-0 rounded-full border border-border px-2 text-[13px] hover:bg-accent md:px-4 md:text-base aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold"
+            className="h-11 min-w-0 rounded-full border border-border px-2 text-[13px] hover:bg-accent min-[375px]:px-3 min-[375px]:text-sm md:px-4 md:text-base aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold"
           >
             {CHIP_LABELS[value]}
             {count !== undefined && " "}
             {count !== undefined && (
-              <span className="ms-0.5 text-xs font-normal text-muted-foreground md:ms-1 md:text-sm">
+              <span className="ms-0.5 text-xs font-normal text-muted-foreground min-[375px]:ms-1 md:text-sm">
                 {countText(count, value === "words" && wordsAreLowerBound)}
               </span>
             )}

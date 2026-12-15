@@ -161,7 +161,7 @@ test.describe("on a wide screen", () => {
     ).toBeVisible();
   });
 
-  test("results show words on the left and roots over patterns on the right, with no pinned wordmark", async ({
+  test("results show words on the left and roots over patterns on the right, with the wordmark pinned above them", async ({
     page,
   }) => {
     await searchFromLanding(page, "كتب");
@@ -188,9 +188,10 @@ test.describe("on a wide screen", () => {
     expect(roots?.x).toBe(patterns?.x);
     expect(words?.x).toBeLessThan(roots?.x ?? 0);
     expect(roots?.y).toBeLessThan(patterns?.y ?? 0);
+    // the wordmark is pinned above the results, as it is beside a word
     await expect(
       page.getByRole("link", { name: "rhizai, back to the start" }),
-    ).toBeHidden();
+    ).toBeVisible();
   });
 });
 
