@@ -190,6 +190,15 @@ export function useRequestDictionary(): () => void {
 }
 
 /**
+ * reads where the dictionary is up to without starting the fetch, for things that only use it once it is here,
+ * such as Enter in the search pill.
+ * @returns the dictionary state
+ */
+export function useDictionaryState(): DictionaryState {
+  return useDictionaryContext().state;
+}
+
+/**
  * for views that cannot show anything without the dictionary: starts the fetch when the view appears
  * and returns where it is up to.
  * @returns the dictionary state
