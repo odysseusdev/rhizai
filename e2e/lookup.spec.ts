@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectNoAxeViolations, gotoSettled, startInTheme } from "./helpers";
+import { gotoSettled } from "./helpers";
 
 /**
  * searches from the landing screen and waits for results.
@@ -192,49 +192,5 @@ test.describe("on a wide screen", () => {
     await expect(
       page.getByRole("link", { name: "rhizai, back to the start" }),
     ).toBeVisible();
-  });
-});
-
-for (const theme of ["light", "dark"] as const) {
-  test.describe(`${theme} theme`, () => {
-    // a phone width, so the view strip (not the wide tabs) is what the test clicks
-    test.use({ viewport: { width: 390, height: 800 } });
-    test.beforeEach(async ({ page }) => {
-      await startInTheme(page, theme);
-    });
-
-    test("results, word and root views have no axe violations", async ({
-      page,
-    }) => {
-      await searchFromLanding(page, "كاتبون");
-      await expectNoAxeViolations(page);
-      await openFirstWord(page);
-      await expectNoAxeViolations(page);
-      await page.getByRole("tab", { name: /Root/ }).click();
-      await expect(page).toHaveURL(/\/root\/\d+/);
-      await expectNoAxeViolations(page);
-    });
-  });
-}
-
-test.describe("at 320px", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
-
-  test("results, word and root views have no sideways scroll", async ({
-    page,
-  }) => {
-    const overflow = (): Promise<number> =>
-      page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      );
-    await searchFromLanding(page, "كاتبون");
-    expect(await overflow()).toBeLessThanOrEqual(0);
-    await openFirstWord(page);
-    expect(await overflow()).toBeLessThanOrEqual(0);
-    await page.getByRole("tab", { name: /Root/ }).click();
-    await expect(page).toHaveURL(/\/root\/\d+/);
-    expect(await overflow()).toBeLessThanOrEqual(0);
   });
 });

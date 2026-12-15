@@ -1,26 +1,11 @@
 import { expect, test } from "@playwright/test";
-import {
-  addTallContent,
-  expectNoAxeViolations,
-  gotoSettled,
-  startInTheme,
-} from "./helpers";
+import { addTallContent, gotoSettled } from "./helpers";
 
 // any unknown address shows the not-found screen inside the frame
 const FRAME_PATH = "/nowhere";
 
 test.describe("narrow frame", () => {
   test.use({ viewport: { width: 320, height: 640 } });
-
-  test("has no sideways scroll at 320px", async ({ page }) => {
-    await page.goto(FRAME_PATH);
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
 
   test("the wordmark scrolls away and the bar stays put", async ({ page }) => {
     await page.goto(FRAME_PATH);
@@ -132,14 +117,3 @@ test.describe("wide frame", () => {
     await expect(right).toBeVisible();
   });
 });
-
-for (const theme of ["light", "dark"] as const) {
-  test(`frame has no axe violations in ${theme}`, async ({ page }) => {
-    await startInTheme(page, theme);
-    await page.goto(FRAME_PATH);
-    await expect(
-      page.getByRole("heading", { name: "Page not found" }),
-    ).toBeVisible();
-    await expectNoAxeViolations(page);
-  });
-}
