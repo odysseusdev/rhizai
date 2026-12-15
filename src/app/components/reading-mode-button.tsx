@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   nextReadingMode,
-  READING_MODE_LABELS,
+  READING_MODE_SETTING,
   type ReadingMode,
   showsHarakat,
 } from "@/state/reading-mode";
@@ -14,7 +14,7 @@ import { useReadingMode } from "@/state/reading-mode-provider";
  * @returns for example "Reading mode: Full"
  */
 function describeMode(mode: ReadingMode): string {
-  return `Reading mode: ${READING_MODE_LABELS[mode]}`;
+  return `Reading mode: ${READING_MODE_SETTING.labels[mode]}`;
 }
 
 /**
@@ -50,7 +50,7 @@ export function ReadingModeButton(): React.JSX.Element {
           className={`font-arabic text-xl leading-none ${showsHarakat(mode) ? "before:content-['حَ']" : "before:content-['ح']"}`}
         />
         <span aria-hidden="true" className="text-xs leading-none">
-          {READING_MODE_LABELS[mode]}
+          {READING_MODE_SETTING.labels[mode]}
         </span>
       </Button>
       <span role="status" className="sr-only">

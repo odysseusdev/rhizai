@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, test } from "vitest";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
-import { THEME_STORAGE_KEY } from "../state/theme";
+import { THEME_SETTING } from "../state/theme";
 import { ThemeProvider } from "../state/theme-provider";
 import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
@@ -132,7 +132,7 @@ describe("settings modal", () => {
       "false",
     );
     expect(document.documentElement).toHaveClass("dark");
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(window.localStorage.getItem(THEME_SETTING.key)).toBe("dark");
   });
 
   test("pressing the selected theme again keeps it selected", async () => {
@@ -154,7 +154,7 @@ describe("settings modal", () => {
       "true",
     );
     await user.click(mode.getByRole("button", { name: "Bare" }));
-    expect(window.localStorage.getItem(READING_MODE_STORAGE_KEY)).toBe("bare");
+    expect(window.localStorage.getItem(READING_MODE_SETTING.key)).toBe("bare");
     // the button sits behind the modal, so look for it without the accessibility filter
     expect(
       screen.getByRole("button", { name: "Reading mode: Bare", hidden: true }),

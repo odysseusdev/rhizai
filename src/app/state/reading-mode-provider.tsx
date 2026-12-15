@@ -1,11 +1,10 @@
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import {
   nextReadingMode,
-  parseReadingMode,
-  READING_MODE_STORAGE_KEY,
+  READING_MODE_SETTING,
   type ReadingMode,
 } from "./reading-mode";
-import { readStoredValue, writeStoredValue } from "./safe-storage";
+import { useStoredSetting } from "./stored-setting";
 
 type ReadingModeContextValue = {
   mode: ReadingMode;
@@ -29,24 +28,11 @@ type ReadingModeProviderProps = {
 export function ReadingModeProvider({
   children,
 }: ReadingModeProviderProps): React.JSX.Element {
-  const [mode, setMode] = useState<ReadingMode>(() =>
-    parseReadingMode(readStoredValue(READING_MODE_STORAGE_KEY)),
-  );
+  const [mode, chooseMode] = useStoredSetting(READING_MODE_SETTING);
 
   /** moves to the next mode and remembers it */
   function cycleMode(): void {
-    const nextMode: ReadingMode = nextReadingMode(mode);
-    setMode(nextMode);
-    writeStoredValue(READING_MODE_STORAGE_KEY, nextMode);
-  }
-
-  /**
-   * sets a mode and remembers it.
-   * @param nextMode the mode to use
-   */
-  function chooseMode(nextMode: ReadingMode): void {
-    setMode(nextMode);
-    writeStoredValue(READING_MODE_STORAGE_KEY, nextMode);
+    chooseMode(nextReadingMode(mode));
   }
 
   return (

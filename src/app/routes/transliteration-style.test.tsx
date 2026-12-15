@@ -12,10 +12,10 @@ import {
 import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { ThemeProvider } from "../state/theme-provider";
-import { TRANSLITERATION_STYLE_STORAGE_KEY } from "../state/transliteration-style";
+import { TRANSLITERATION_STYLE_SETTING } from "../state/transliteration-style";
 import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
 import {
   dictionaryServer,
@@ -66,7 +66,7 @@ async function entryPane(): Promise<HTMLElement> {
 
 /** saves the simple style before the page opens */
 function chooseSimple(): void {
-  window.localStorage.setItem(TRANSLITERATION_STYLE_STORAGE_KEY, "simple");
+  window.localStorage.setItem(TRANSLITERATION_STYLE_SETTING.key, "simple");
 }
 
 describe("transliteration style on the screens", () => {
@@ -127,7 +127,7 @@ describe("transliteration style on the screens", () => {
 
   test("the reading mode still decides whether any shows", async () => {
     chooseSimple();
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "vowels");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "vowels");
     renderAt(`/word/${WRITER}`);
     const pane = await entryPane();
     expect(pane).not.toHaveTextContent("kaatib");

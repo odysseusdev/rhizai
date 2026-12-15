@@ -2,18 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import indexHtml from "../../../index.html?raw";
-import {
-  ARABIC_FONT_STORAGE_KEY,
-  ARABIC_FONTS,
-  ARABIC_SIZE_STORAGE_KEY,
-  ARABIC_SIZES,
-  parseArabicFont,
-  parseArabicSize,
-} from "./arabic-display";
+import { ARABIC_FONT_SETTING, ARABIC_SIZE_SETTING } from "./arabic-display";
 import {
   ArabicDisplayProvider,
   useArabicDisplay,
 } from "./arabic-display-provider";
+import { parseStoredSetting } from "./stored-setting";
 
 /** @returns a consumer that shows both choices and has a button for each */
 function Probe(): React.JSX.Element {
@@ -78,13 +72,13 @@ describe("ArabicDisplayProvider", () => {
       "data-arabic-size",
       "larger",
     );
-    expect(window.localStorage.getItem(ARABIC_FONT_STORAGE_KEY)).toBe("amiri");
-    expect(window.localStorage.getItem(ARABIC_SIZE_STORAGE_KEY)).toBe("larger");
+    expect(window.localStorage.getItem(ARABIC_FONT_SETTING.key)).toBe("amiri");
+    expect(window.localStorage.getItem(ARABIC_SIZE_SETTING.key)).toBe("larger");
   });
 
   test("starts from what is saved, and ignores values it does not know", () => {
-    window.localStorage.setItem(ARABIC_FONT_STORAGE_KEY, "amiri");
-    window.localStorage.setItem(ARABIC_SIZE_STORAGE_KEY, "gigantic");
+    window.localStorage.setItem(ARABIC_FONT_SETTING.key, "amiri");
+    window.localStorage.setItem(ARABIC_SIZE_SETTING.key, "gigantic");
     renderProbe();
     expect(screen.getByLabelText("font")).toHaveTextContent("amiri");
     expect(screen.getByLabelText("size")).toHaveTextContent("standard");
@@ -119,10 +113,10 @@ describe("before-paint script in index.html", () => {
   function runScript(font: string | null, size: string | null): void {
     window.localStorage.clear();
     if (font !== null) {
-      window.localStorage.setItem(ARABIC_FONT_STORAGE_KEY, font);
+      window.localStorage.setItem(ARABIC_FONT_SETTING.key, font);
     }
     if (size !== null) {
-      window.localStorage.setItem(ARABIC_SIZE_STORAGE_KEY, size);
+      window.localStorage.setItem(ARABIC_SIZE_SETTING.key, size);
     }
     document.documentElement.removeAttribute("data-arabic-font");
     document.documentElement.removeAttribute("data-arabic-size");
@@ -130,25 +124,25 @@ describe("before-paint script in index.html", () => {
   }
 
   test("uses the same keys and values as the provider", () => {
-    expect(scriptText).toContain(`"${ARABIC_FONT_STORAGE_KEY}"`);
-    expect(scriptText).toContain(`"${ARABIC_SIZE_STORAGE_KEY}"`);
-    for (const font of ARABIC_FONTS) {
+    expect(scriptText).toContain(`"${ARABIC_FONT_SETTING.key}"`);
+    expect(scriptText).toContain(`"${ARABIC_SIZE_SETTING.key}"`);
+    for (const font of ARABIC_FONT_SETTING.options) {
       expect(scriptText).toContain(`"${font}"`);
     }
-    for (const size of ARABIC_SIZES) {
+    for (const size of ARABIC_SIZE_SETTING.options) {
       expect(scriptText).toContain(`"${size}"`);
     }
   });
 
   test("agrees with the provider's rules for every saved value", () => {
-    for (const font of [...ARABIC_FONTS, "comic", null]) {
-      for (const size of [...ARABIC_SIZES, "huge", null]) {
+    for (const font of [...ARABIC_FONT_SETTING.options, "comic", null]) {
+      for (const size of [...ARABIC_SIZE_SETTING.options, "huge", null]) {
         runScript(font, size);
         expect(document.documentElement.getAttribute("data-arabic-font")).toBe(
-          parseArabicFont(font),
+          parseStoredSetting(ARABIC_FONT_SETTING, font),
         );
         expect(document.documentElement.getAttribute("data-arabic-size")).toBe(
-          parseArabicSize(size),
+          parseStoredSetting(ARABIC_SIZE_SETTING, size),
         );
       }
     }

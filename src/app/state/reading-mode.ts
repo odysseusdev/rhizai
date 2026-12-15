@@ -1,31 +1,18 @@
 import { stripHarakat } from "../../lib/arabic/strip-harakat";
+import type { StoredSetting } from "./stored-setting";
 
 /** the three reading modes, in the order the button cycles through them */
-export const READING_MODES = ["full", "vowels", "bare"] as const;
+const READING_MODES = ["full", "vowels", "bare"] as const;
 
 export type ReadingMode = (typeof READING_MODES)[number];
 
-/** how each reading mode is named on the button */
-export const READING_MODE_LABELS: Record<ReadingMode, string> = {
-  full: "Full",
-  vowels: "Vowels",
-  bare: "Bare",
+/** the reading mode, named on the button and in settings */
+export const READING_MODE_SETTING: StoredSetting<ReadingMode> = {
+  key: "rhizai-reading-mode",
+  options: READING_MODES,
+  labels: { full: "Full", vowels: "Vowels", bare: "Bare" },
+  defaultValue: "full",
 };
-
-/** local storage key for the reading mode */
-export const READING_MODE_STORAGE_KEY = "rhizai-reading-mode";
-
-/** the mode to use when nothing valid is stored */
-export const DEFAULT_READING_MODE: ReadingMode = "full";
-
-/**
- * narrows stored text to a reading mode.
- * @param value text from storage, or null
- * @returns the mode, or the default when the text is missing or not a mode
- */
-export function parseReadingMode(value: string | null): ReadingMode {
-  return READING_MODES.find((mode) => mode === value) ?? DEFAULT_READING_MODE;
-}
 
 /**
  * finds the mode after this one, going full, vowels, bare, then back to full.
@@ -35,7 +22,8 @@ export function parseReadingMode(value: string | null): ReadingMode {
 export function nextReadingMode(mode: ReadingMode): ReadingMode {
   const index: number = READING_MODES.indexOf(mode);
   return (
-    READING_MODES[(index + 1) % READING_MODES.length] ?? DEFAULT_READING_MODE
+    READING_MODES[(index + 1) % READING_MODES.length] ??
+    READING_MODE_SETTING.defaultValue
   );
 }
 

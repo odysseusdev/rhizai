@@ -12,7 +12,7 @@ import {
 } from "vitest";
 import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_STORAGE_KEY } from "../state/reading-mode";
+import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
 import { RECENT_SEARCHES_STORAGE_KEY } from "../state/recent-searches";
 import { ThemeProvider } from "../state/theme-provider";
@@ -90,7 +90,7 @@ describe("recent searches on the landing screen", () => {
   });
 
   test("Arabic follows the reading mode", () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "bare");
     seed(["كَتَبَ"]);
     renderAt("/");
     expect(

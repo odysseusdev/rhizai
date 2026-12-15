@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test } from "vitest";
-import { READING_MODE_STORAGE_KEY } from "@/state/reading-mode";
+import { READING_MODE_SETTING } from "@/state/reading-mode";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
 import { ARABIC_SIZE_CLASSES, Arabic, type ArabicSize } from "./arabic";
@@ -23,7 +23,7 @@ const VOWELLED = "كَاتِب";
  */
 function renderWord(storedMode?: string): ReturnType<typeof render> {
   if (storedMode !== undefined) {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, storedMode);
+    window.localStorage.setItem(READING_MODE_SETTING.key, storedMode);
   }
   return render(
     <ReadingModeProvider>
@@ -60,7 +60,7 @@ describe("Arabic and Transliteration", () => {
   });
 
   test("shows arabic with no harakat as it is in every mode", () => {
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "full");
     render(
       <ReadingModeProvider>
         <TransliterationStyleProvider>
@@ -102,7 +102,7 @@ describe("Arabic marks class", () => {
   test("the bare mode and text with no harakat are not marked", () => {
     renderWord("bare");
     expect(screen.getByText("كاتب")).not.toHaveClass("arabic-marked");
-    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    window.localStorage.setItem(READING_MODE_SETTING.key, "full");
     render(
       <ReadingModeProvider>
         <TransliterationStyleProvider>
