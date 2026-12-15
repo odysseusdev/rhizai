@@ -56,7 +56,7 @@ The chosen filter SHALL live in the url next to the search text, so reloading or
 
 ### Requirement: Show more
 
-A picked group that has more results than are listed SHALL have a Show more button under it that lists 25 more each time it is pressed, until everything found is listed or the hard limit is reached. How far a list has been expanded SHALL NOT be kept in the url, and SHALL start again at 25 when the search text or the picked chip changes. The All view SHALL NOT have Show more.
+A picked group that has more results than are listed SHALL have a Show more button under it that lists 25 more each time it is pressed, until everything found is listed or the hard limit is reached. How far a list has been expanded SHALL NOT be kept in the url, and SHALL start again at 25 when the search text or the picked chip changes.
 
 #### Scenario: showing more
 - **WHEN** a user picks Words, which found 142, and presses Show more
@@ -76,7 +76,7 @@ A picked group that has more results than are listed SHALL have a Show more butt
 
 #### Scenario: starting again
 - **WHEN** a user has shown more words and then types another letter, or picks Roots and then Words again
-- **THEN** the list starts again at 25
+- **THEN** the list starts again at 25, or at 5 on the All view
 
 #### Scenario: not in the url
 - **WHEN** a user shows more words and reloads
@@ -86,9 +86,21 @@ A picked group that has more results than are listed SHALL have a Show more butt
 - **WHEN** a user shows more until 200 are listed and more were found
 - **THEN** the button is replaced by a note to try a more specific search
 
-#### Scenario: all view
-- **WHEN** a user is on All
-- **THEN** no group has a Show more button
+### Requirement: Show more in the columns of All
+
+On a wide screen, each group in the All view that has more results than are listed SHALL have its own Show more under its column, which lists 10 more of that group each time, up to the same hard limit, and leaves the other columns as they are. On a narrow screen the All view SHALL NOT have Show more.
+
+#### Scenario: a wide screen
+- **WHEN** a user is on All on a wide screen and a group has more results than are listed
+- **THEN** that group's column has a Show more button, which lists 10 more of that group and leaves the other columns as they are
+
+#### Scenario: a narrow screen
+- **WHEN** a user is on All on a narrow screen
+- **THEN** no group has a Show more button, and the chips are the way to see more
+
+#### Scenario: announced
+- **WHEN** a user presses Show more under one column
+- **THEN** screen readers hear how many of that group are listed now
 
 ### Requirement: A cut list says so
 

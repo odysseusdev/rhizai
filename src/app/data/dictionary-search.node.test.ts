@@ -10,8 +10,8 @@ import {
   buildSearchIndex,
   type SearchIndex,
 } from "../../lib/search/build-search-index";
-import type { ResultFilter } from "../../lib/search/result-filter";
 import {
+  SEARCH_LIMITS,
   type SearchResults,
   searchDictionary,
 } from "../../lib/search/search-dictionary";
@@ -42,11 +42,10 @@ beforeAll(async () => {
 /**
  * searches the real data.
  * @param query what the user typed
- * @param filter the group picked with a chip, which lists more of that group
  * @returns the results
  */
-function search(query: string, filter: ResultFilter = "all"): SearchResults {
-  return searchDictionary(data, index, query, filter);
+function search(query: string): SearchResults {
+  return searchDictionary(data, index, query);
 }
 
 /**
@@ -150,8 +149,7 @@ describe("search on the real data", () => {
   });
 
   it("finds كَتَبَ for the english to write", () => {
-    // the default list is short, so this looks in the longer list a Words chip gives
-    expect(headwords(search("to write", "words"))).toContain("كَتَبَ");
+    expect(headwords(search("to write"))).toContain("كَتَبَ");
   });
 
   it("opens the root ك ت ب on the verb كَتَبَ", () => {
@@ -175,7 +173,7 @@ describe("search on the real data", () => {
         fastest = Math.min(fastest, performance.now() - started);
       }
       expect(fastest).toBeLessThan(250);
-      expect(results.words.length).toBeLessThanOrEqual(30);
+      expect(results.words.length).toBeLessThanOrEqual(SEARCH_LIMITS.words);
     }
   });
 });

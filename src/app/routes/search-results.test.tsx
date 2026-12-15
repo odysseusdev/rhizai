@@ -486,7 +486,34 @@ describe("filter chips", () => {
     expect(chip(/^Words 60/)).toHaveAttribute("aria-pressed", "false");
     expect(chip(/^Roots 2/)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(5);
+    expect(
+      screen.getByRole("button", { name: "Show 10 more" }),
+    ).toBeInTheDocument();
+  });
+
+  test("on a wide screen each column of All has its own Show more, 10 at a time, and narrow screens do not", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    const more = screen.getByRole("button", { name: "Show 10 more" });
+    // the footer is only displayed from the md breakpoint up, which css decides
+    expect(more.parentElement).toHaveClass("hidden", "md:flex");
+    await user.click(more);
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(15);
+    expect(liveLine()).toHaveTextContent("Showing 15 of 60 words");
+    expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Show 10 more" })).toHaveFocus();
+  });
+
+  test("a column of All can be shown in full, and focus moves to a new row when its button goes", async () => {
+    serveWritingWords(18);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    await user.click(screen.getByRole("button", { name: "Show 10 more" }));
+    await user.click(screen.getByRole("button", { name: "Show 3 more" }));
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(18);
     expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
+    expect(document.activeElement?.tagName).toBe("A");
   });
 
   test("picking Words shows only the words, 25 of them, and a way to show more", async () => {

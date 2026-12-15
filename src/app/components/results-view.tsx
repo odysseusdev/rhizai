@@ -9,8 +9,17 @@ import { QueryText } from "./query-text";
 import { ResultFilterChips } from "./result-filter-chips";
 import { PatternResultRow, RootResultRow, WordResultRow } from "./result-row";
 
-/** how many rows a picked group lists to start with, and how many more each press of Show more adds */
-export const SHOW_MORE_STEP: number = 25;
+/** how many rows each group lists in the all view to start with */
+export const DEFAULT_LISTED: number = 5;
+
+/** how many rows a picked group lists to start with, and how many more each press of its Show more adds */
+export const PICKED_STEP: number = 25;
+
+/** how many more rows each press of Show more adds to a column of the all view on a wide screen */
+export const WIDE_STEP: number = 10;
+
+/** the three groups of results */
+type GroupKey = "words" | "roots" | "patterns";
 
 type ResultsViewProps = {
   results: SearchResults;
@@ -21,10 +30,22 @@ type ResultsViewProps = {
   onFilterChange: (next: ResultFilter) => void;
 };
 
-/** how far the picked group has been expanded, for the search and filter it was expanded under */
+/** how far the groups have been expanded, for the search and filter they were expanded under */
 type Expansion = {
   key: string;
+  /** pages of the picked group, which lists a page at a time */
   pages: number;
+  /** presses of Show more in each column of the all view on a wide screen */
+  columnPresses: Record<GroupKey, number>;
+  /** the group whose Show more was pressed last, so screen readers hear its new count */
+  lastGroup?: GroupKey;
+};
+
+/** a row that should take focus once Show more has gone, because its button was pressed for the last time */
+type FocusTarget = {
+  group: GroupKey;
+  /** how many rows were listed before the press, which is the place of the first new row */
+  index: number;
 };
 
 type GroupProps = {
@@ -52,12 +73,16 @@ type ListFooterProps = {
   total: number;
   /** whether the total is at least that many */
   totalIsLowerBound: boolean;
+  /** how many rows one press adds */
+  step: number;
+  /** whether the footer is left out on narrow screens, where the all view only gives an overview */
+  wideOnly: boolean;
   /** called when the user asks for more, with how many rows were listed */
   onShowMore: (listedBefore: number) => void;
 };
 
 /**
- * what sits under a picked group's list: how many are listed of how many were found, and a button for the next page.
+ * what sits under a group's list: how many are listed of how many were found, and a button for the next rows.
  * at the limit of what the search kept it says to narrow the search instead.
  * @param props the footer props
  * @param props.label the group's name
@@ -65,6 +90,8 @@ type ListFooterProps = {
  * @param props.loaded how many rows can be reached
  * @param props.total how many the group found
  * @param props.totalIsLowerBound whether the total is a lower bound
+ * @param props.step how many rows one press adds
+ * @param props.wideOnly whether the footer only shows on wide screens
  * @param props.onShowMore called when the button is pressed
  * @returns the footer, or null when everything found is listed
  */
@@ -74,6 +101,8 @@ function ListFooter({
   loaded,
   total,
   totalIsLowerBound,
+  step,
+  wideOnly,
   onShowMore,
 }: ListFooterProps): React.JSX.Element | null {
   if (total <= listed) {
@@ -81,7 +110,12 @@ function ListFooter({
   }
   const atLimit: boolean = listed >= loaded;
   return (
-    <div className="flex flex-col items-center gap-2 pt-1 text-center">
+    <div
+      className={cn(
+        "flex-col items-center gap-2 pt-1 text-center",
+        wideOnly ? "hidden md:flex" : "flex",
+      )}
+    >
       <p className="text-sm text-muted-foreground">
         Showing {listed} of {total}
         {totalIsLowerBound ? "+" : ""} {label}.
@@ -94,7 +128,7 @@ function ListFooter({
           data-show-more
           onClick={() => onShowMore(listed)}
         >
-          Show {Math.min(SHOW_MORE_STEP, loaded - listed)} more
+          Show {Math.min(step, loaded - listed)} more
         </Button>
       )}
     </div>
@@ -160,7 +194,8 @@ function Group({
 
 /**
  * the results for a search: chips, a count line, then words, roots and patterns. one column on narrow screens, three on wide.
- * a chip picks one group, which is then listed on its own, a page at a time. with nothing found it says so and suggests what to try.
+ * on wide screens each column has its own Show more. a chip picks one group, which is then listed on its own, a page at a time.
+ * with nothing found it says so and suggests what to try.
  * @param props the view props
  * @param props.results what the search found
  * @param props.data the dictionary the ids point into
@@ -174,38 +209,75 @@ export function ResultsView({
   filter,
   onFilterChange,
 }: ResultsViewProps): React.JSX.Element {
-  // how far the picked group has been expanded. it starts again when the search or the chip changes, and it is
+  // how far the groups have been expanded. it starts again when the search or the chip changes, and it is
   // not kept in the address.
-  const [expansion, setExpansion] = useState<Expansion>({ key: "", pages: 1 });
   const expansionKey: string = `${results.query}|${filter}`;
-  const pages: number = expansion.key === expansionKey ? expansion.pages : 1;
-  const shownCount: number = SHOW_MORE_STEP * pages;
-  // where focus goes when the Show more button is pressed for the last time and leaves the page
-  const pickedColumn: React.RefObject<HTMLDivElement | null> =
+  const [stored, setExpansion] = useState<Expansion>({
+    key: "",
+    pages: 1,
+    columnPresses: { words: 0, roots: 0, patterns: 0 },
+  });
+  const expansion: Expansion =
+    stored.key === expansionKey
+      ? stored
+      : {
+          key: expansionKey,
+          pages: 1,
+          columnPresses: { words: 0, roots: 0, patterns: 0 },
+        };
+  const viewRoot: React.RefObject<HTMLDivElement | null> =
     useRef<HTMLDivElement>(null);
-  const focusRowAfter: React.RefObject<number | null> = useRef<number | null>(
-    null,
-  );
+  // where focus goes when a Show more button is pressed for the last time and leaves the page
+  const focusAfter: React.RefObject<FocusTarget | null> =
+    useRef<FocusTarget | null>(null);
+
   /**
-   * lists the next page of the picked group, and remembers where focus should go if the button leaves.
+   * how many rows a group lists now.
+   * @param group the group
+   * @returns the rows listed: a page at a time when it is picked, a few more per press in its column otherwise
+   */
+  function listedFor(group: GroupKey): number {
+    return filter === group
+      ? PICKED_STEP * expansion.pages
+      : DEFAULT_LISTED + WIDE_STEP * expansion.columnPresses[group];
+  }
+
+  /**
+   * lists the next rows of a group, and remembers where focus should go if the button leaves.
+   * @param group the group whose button was pressed
    * @param listedBefore how many rows were listed before this press
    */
-  function showMore(listedBefore: number): void {
-    focusRowAfter.current = listedBefore;
-    setExpansion({ key: expansionKey, pages: pages + 1 });
-  }
-  // runs after every render, but only does anything straight after Show more was pressed
-  useEffect(() => {
-    const index: number | null = focusRowAfter.current;
-    focusRowAfter.current = null;
-    const column: HTMLDivElement | null = pickedColumn.current;
-    if (index === null || column === null) {
+  function showMore(group: GroupKey, listedBefore: number): void {
+    focusAfter.current = { group, index: listedBefore };
+    if (filter === group) {
+      setExpansion({
+        ...expansion,
+        pages: expansion.pages + 1,
+        lastGroup: group,
+      });
       return;
     }
+    const columnPresses: Record<GroupKey, number> = {
+      ...expansion.columnPresses,
+    };
+    columnPresses[group] += 1;
+    setExpansion({ ...expansion, columnPresses, lastGroup: group });
+  }
+
+  // runs after every render, but only does anything straight after Show more was pressed
+  useEffect(() => {
+    const target: FocusTarget | null = focusAfter.current;
+    focusAfter.current = null;
+    if (target === null) {
+      return;
+    }
+    const section: Element | null | undefined = viewRoot.current
+      ?.querySelector(`#results-${target.group}`)
+      ?.closest("section");
     // while the button is still there, focus stays on it. once it has gone, the first new row takes focus,
     // so focus is not lost to the page.
-    if (column.querySelector("[data-show-more]") === null) {
-      column.querySelectorAll("li")[index]?.querySelector("a")?.focus();
+    if (section?.querySelector("[data-show-more]") === null) {
+      section.querySelectorAll("li")[target.index]?.querySelector("a")?.focus();
     }
   });
 
@@ -226,75 +298,64 @@ export function ResultsView({
   const countText: string = `${total}${results.totalsAreLowerBounds ? "+" : ""} ${total === 1 && !results.totalsAreLowerBounds ? "result" : "results"} for`;
   const isFiltered: boolean = filter !== "all";
 
-  /**
-   * the rows of a group that is listed in full, cut to the page the user has reached when its chip is picked.
-   * @param picked the filter value that picks this group
-   * @param items the rows the search kept for the group
-   * @returns the rows to list
-   */
-  function listed<Item>(picked: ResultFilter, items: Item[]): Item[] {
-    return filter === picked ? items.slice(0, shownCount) : items;
-  }
+  const groupInfo: Record<
+    GroupKey,
+    { label: string; found: number; loaded: number; isLowerBound: boolean }
+  > = {
+    words: {
+      label: "words",
+      found: results.wordTotal,
+      loaded: results.words.length,
+      isLowerBound: results.totalsAreLowerBounds,
+    },
+    roots: {
+      label: "roots",
+      found: results.rootTotal,
+      loaded: results.roots.length,
+      isLowerBound: false,
+    },
+    patterns: {
+      label: "patterns",
+      found: results.patternTotal,
+      loaded: results.patterns.length,
+      isLowerBound: false,
+    },
+  };
 
   /**
-   * the footer of a group, only when its chip is picked.
-   * @param picked the filter value that picks this group
-   * @param label the group's name in the sentence
-   * @param loaded how many rows the search kept for it
-   * @param groupTotal how many it found
-   * @param isLowerBound whether the total is a lower bound
-   * @returns the footer, or undefined
+   * the footer of a group: always for the picked group, and on wide screens for each column of the all view.
+   * @param group the group
+   * @returns the footer
    */
-  function footerFor(
-    picked: ResultFilter,
-    label: string,
-    loaded: number,
-    groupTotal: number,
-    isLowerBound: boolean,
-  ): ReactNode {
-    return filter === picked ? (
+  function footerFor(group: GroupKey): ReactNode {
+    const info = groupInfo[group];
+    return (
       <ListFooter
-        label={label}
-        listed={Math.min(shownCount, loaded)}
-        loaded={loaded}
-        total={groupTotal}
-        totalIsLowerBound={isLowerBound}
-        onShowMore={showMore}
+        label={info.label}
+        listed={Math.min(listedFor(group), info.loaded)}
+        loaded={info.loaded}
+        total={info.found}
+        totalIsLowerBound={info.isLowerBound}
+        step={filter === group ? PICKED_STEP : WIDE_STEP}
+        wideOnly={!isFiltered}
+        onShowMore={(listedBefore: number) => showMore(group, listedBefore)}
       />
-    ) : undefined;
+    );
   }
 
-  const pickedGroup:
-    | { label: string; found: number; loaded: number }
-    | undefined =
-    filter === "words"
-      ? {
-          label: "words",
-          found: results.wordTotal,
-          loaded: results.words.length,
-        }
-      : filter === "roots"
-        ? {
-            label: "roots",
-            found: results.rootTotal,
-            loaded: results.roots.length,
-          }
-        : filter === "patterns"
-          ? {
-              label: "patterns",
-              found: results.patternTotal,
-              loaded: results.patterns.length,
-            }
-          : undefined;
-  const pickedListed: number =
-    pickedGroup === undefined ? 0 : Math.min(shownCount, pickedGroup.loaded);
-  // stays in the page when the chip or the page changes, so screen readers hear what is listed now
-  const liveText: string =
-    pickedGroup === undefined
-      ? "Showing all results"
-      : pickedGroup.found > pickedListed
-        ? `Showing ${pickedListed} of ${pickedGroup.found}${filter === "words" && results.totalsAreLowerBounds ? "+" : ""} ${pickedGroup.label}`
-        : `Showing ${pickedGroup.found} ${pickedGroup.found === 1 ? pickedGroup.label.replace(/s$/, "") : pickedGroup.label}`;
+  // what the page announces. a separate line, so the count line stays about the whole search.
+  const announced: GroupKey | undefined = isFiltered
+    ? (filter as GroupKey) // the chips other than all are the group names
+    : expansion.lastGroup;
+  let liveText: string = "Showing all results";
+  if (announced !== undefined) {
+    const info = groupInfo[announced];
+    const listedNow: number = Math.min(listedFor(announced), info.loaded);
+    liveText =
+      info.found > listedNow
+        ? `Showing ${listedNow} of ${info.found}${info.isLowerBound ? "+" : ""} ${info.label}`
+        : `Showing ${info.found} ${info.found === 1 ? info.label.replace(/s$/, "") : info.label}`;
+  }
 
   const wordsGroup: React.JSX.Element = (
     <Group
@@ -302,15 +363,9 @@ export function ResultsView({
       count={results.wordTotal}
       emptyText="No words"
       picked={isFiltered}
-      footer={footerFor(
-        "words",
-        "words",
-        results.words.length,
-        results.wordTotal,
-        results.totalsAreLowerBounds,
-      )}
+      footer={footerFor("words")}
     >
-      {listed("words", results.words).map((word) => {
+      {results.words.slice(0, listedFor("words")).map((word) => {
         const lemma = data.lemmas[word.lemmaId];
         if (lemma === undefined) {
           return null;
@@ -334,15 +389,9 @@ export function ResultsView({
       count={results.rootTotal}
       emptyText="No roots"
       picked={isFiltered}
-      footer={footerFor(
-        "roots",
-        "roots",
-        results.roots.length,
-        results.rootTotal,
-        false,
-      )}
+      footer={footerFor("roots")}
     >
-      {listed("roots", results.roots).map((rootResult) => {
+      {results.roots.slice(0, listedFor("roots")).map((rootResult) => {
         const root = data.roots[rootResult.rootId];
         return root === undefined ? null : (
           <RootResultRow
@@ -362,15 +411,9 @@ export function ResultsView({
       count={results.patternTotal}
       emptyText="No patterns"
       picked={isFiltered}
-      footer={footerFor(
-        "patterns",
-        "patterns",
-        results.patterns.length,
-        results.patternTotal,
-        false,
-      )}
+      footer={footerFor("patterns")}
     >
-      {listed("patterns", results.patterns).map((patternResult) => {
+      {results.patterns.slice(0, listedFor("patterns")).map((patternResult) => {
         const pattern = data.patterns[patternResult.patternId];
         return pattern === undefined ? null : (
           <PatternResultRow
@@ -390,13 +433,13 @@ export function ResultsView({
   );
 
   return (
-    <div className="flex flex-col gap-6 px-4 pt-6 pb-4 md:px-12">
+    <div ref={viewRoot} className="flex flex-col gap-6 px-4 pt-6 pb-4 md:px-12">
       <h1 className="sr-only">Search results</h1>
       {/* announced to screen readers but not shown, so the results keep the screen */}
       <p role="status" className="sr-only">
         {countText} <QueryText query={results.query} />
       </p>
-      {/* what the chips are showing now. a separate line, so the count line above stays about the whole search */}
+      {/* what the chips and Show more are showing now. a separate line, so the count line above stays about the whole search */}
       <p aria-live="polite" className="sr-only">
         {liveText}
       </p>
@@ -417,10 +460,7 @@ export function ResultsView({
           {patternsGroup}
         </div>
       ) : (
-        <div
-          ref={pickedColumn}
-          className="mx-auto flex w-full max-w-2xl flex-col gap-6"
-        >
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
           {filter === "words"
             ? wordsGroup
             : filter === "roots"

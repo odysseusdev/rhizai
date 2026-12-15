@@ -38,6 +38,27 @@ test("a few words by default, a chip for more, Show more, and the filter survive
   await expect(wordRows(page)).toHaveCount(25);
 });
 
+test("on a wide screen a column of All has its own Show more, and on a phone it does not", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoSettled(page, "/search?q=write");
+  await expect(wordRows(page)).toHaveCount(5);
+  await page.getByRole("button", { name: "Show 10 more" }).click();
+  await expect(wordRows(page)).toHaveCount(15);
+  await expect(page.getByRole("button", { name: /^All/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await gotoSettled(page, "/search?q=write");
+  await expect(wordRows(page)).toHaveCount(5);
+  await expect(
+    page.getByRole("button", { name: /^Show \d+ more/ }),
+  ).toBeHidden();
+});
+
 test("typing another search goes back to All", async ({ page }) => {
   await gotoSettled(page, "/search?q=write&filter=words");
   const pill = page.getByRole("searchbox", { name: "Search" });

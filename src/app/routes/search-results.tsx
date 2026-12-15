@@ -27,14 +27,9 @@ export function SearchResultsScreen(): React.JSX.Element {
   const results: SearchResults | undefined = useMemo(
     () =>
       dictionary.status === "ready" && settledText.trim() !== ""
-        ? searchDictionary(
-            dictionary.data,
-            dictionary.index,
-            settledText,
-            filter,
-          )
+        ? searchDictionary(dictionary.data, dictionary.index, settledText)
         : undefined,
-    [dictionary, settledText, filter],
+    [dictionary, settledText],
   );
 
   // one tree for both cases, so the frame and the pill in it stay mounted when the text is cleared

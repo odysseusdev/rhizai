@@ -3,11 +3,7 @@ import type { DictionaryData, Lemma } from "../schema";
 import { baseWordOfRoot } from "./base-word-of-root";
 import { buildSearchIndex } from "./build-search-index";
 import { FIXTURE_DICTIONARY } from "./fixture-dictionary";
-import {
-  FILTERED_SEARCH_LIMITS,
-  SEARCH_LIMITS,
-  searchDictionary,
-} from "./search-dictionary";
+import { SEARCH_LIMITS, searchDictionary } from "./search-dictionary";
 
 const INDEX = buildSearchIndex(FIXTURE_DICTIONARY);
 
@@ -187,7 +183,7 @@ describe("empty and limits", () => {
       forms: Object.fromEntries(Object.entries(forms).sort()),
     };
     const results = searchDictionary(data, buildSearchIndex(data), "كتب");
-    expect(results.words).toHaveLength(SEARCH_LIMITS.words);
+    expect(results.words).toHaveLength(80);
     expect(results.wordTotal).toBe(80);
     // the shortest spelling, which is the exact match, comes first
     expect(results.words[0]?.lemmaId).toBe(0);
@@ -286,15 +282,16 @@ describe("attached particles and pronouns", () => {
   });
 });
 
-describe("filtered search", () => {
+describe("how many results are kept", () => {
   /**
-   * a dictionary with 80 words that all match `كتب`. the first ten have one pattern and the rest another, so the
+   * a dictionary with many words that all match `كتب`. the first ten have one pattern and the rest another, so the
    * first five words show one pattern and the best thirty show both.
+   * @param wordCount how many words
    * @returns the dictionary
    */
-  function manyWordsData(): DictionaryData {
+  function manyWordsData(wordCount: number): DictionaryData {
     const lemmas: Lemma[] = Array.from(
-      { length: 80 },
+      { length: wordCount },
       (_unused: unknown, position: number): Lemma => ({
         headword: `كَتَب${"ا".repeat(position)}`,
         partOfSpeech: "noun",
@@ -314,26 +311,21 @@ describe("filtered search", () => {
     };
   }
 
-  it("lists a few of each group by default", () => {
-    const data = manyWordsData();
+  it("keeps every word up to the limit, so Show more can reach them", () => {
+    const data = manyWordsData(80);
     const results = searchDictionary(data, buildSearchIndex(data), "كتب");
-    expect(results.words).toHaveLength(5);
+    expect(results.words).toHaveLength(80);
     expect(results.wordTotal).toBe(80);
   });
 
-  it("lists more words when the words group is picked, in the same order", () => {
-    const data = manyWordsData();
-    const index = buildSearchIndex(data);
-    const all = searchDictionary(data, index, "كتب");
-    const picked = searchDictionary(data, index, "كتب", "words");
-    expect(picked.words).toHaveLength(80);
-    expect(picked.words.length).toBeLessThanOrEqual(
-      FILTERED_SEARCH_LIMITS.words,
-    );
-    expect(picked.words.slice(0, all.words.length)).toEqual(all.words);
+  it("stops at the limit and still counts everything found", () => {
+    const data = manyWordsData(SEARCH_LIMITS.words + 50);
+    const results = searchDictionary(data, buildSearchIndex(data), "كتب");
+    expect(results.words).toHaveLength(SEARCH_LIMITS.words);
+    expect(results.wordTotal).toBe(SEARCH_LIMITS.words + 50);
   });
 
-  it("lists more roots when the roots group is picked", () => {
+  it("keeps every root up to the limit", () => {
     const roots = Array.from(
       { length: 12 },
       (_unused: unknown, position: number) => ({
@@ -343,61 +335,15 @@ describe("filtered search", () => {
       }),
     );
     const data: DictionaryData = { ...FIXTURE_DICTIONARY, roots };
-    const index = buildSearchIndex(data);
-    expect(searchDictionary(data, index, "writing").roots).toHaveLength(5);
-    const picked = searchDictionary(data, index, "writing", "roots");
-    expect(picked.roots).toHaveLength(12);
-    expect(picked.rootTotal).toBe(12);
+    const results = searchDictionary(data, buildSearchIndex(data), "writing");
+    expect(results.roots).toHaveLength(12);
+    expect(results.rootTotal).toBe(12);
   });
 
-  it("still caps a picked list, and counts everything found", () => {
-    const lemmas: Lemma[] = Array.from(
-      { length: FILTERED_SEARCH_LIMITS.words + 50 },
-      (_unused: unknown, position: number): Lemma => ({
-        headword: `كَتَب${"ا".repeat(position)}`,
-        partOfSpeech: "noun",
-        glosses: [`write ${position}`],
-      }),
-    );
-    const data: DictionaryData = { ...FIXTURE_DICTIONARY, lemmas };
-    const results = searchDictionary(
-      data,
-      buildSearchIndex(data),
-      "write",
-      "words",
-    );
-    expect(results.words).toHaveLength(FILTERED_SEARCH_LIMITS.words);
-    expect(results.wordTotal).toBe(FILTERED_SEARCH_LIMITS.words + 50);
-  });
-
-  it("only lists more of the picked group", () => {
-    const data = manyWordsData();
-    const results = searchDictionary(
-      data,
-      buildSearchIndex(data),
-      "كتب",
-      "roots",
-    );
-    expect(results.words).toHaveLength(SEARCH_LIMITS.words);
-  });
-
-  it("keeps every total the same whichever group is picked", () => {
-    const data = manyWordsData();
-    const index = buildSearchIndex(data);
-    const all = searchDictionary(data, index, "كتب");
-    for (const filter of ["words", "roots", "patterns"] as const) {
-      const picked = searchDictionary(data, index, "كتب", filter);
-      expect(picked.wordTotal, filter).toBe(all.wordTotal);
-      expect(picked.rootTotal, filter).toBe(all.rootTotal);
-      expect(picked.patternTotal, filter).toBe(all.patternTotal);
-      expect(picked.patternsFrom, filter).toBe(all.patternsFrom);
-    }
-  });
-
-  it("takes patterns from the best words, not only the few listed", () => {
-    const data = manyWordsData();
+  it("takes patterns from the best words, not only the first few", () => {
+    const data = manyWordsData(80);
     const results = searchDictionary(data, buildSearchIndex(data), "كتب");
-    // the first five words alone would only show one of the two patterns
+    // the first ten words alone would only show one of the two patterns
     expect(results.patternTotal).toBe(2);
   });
 });

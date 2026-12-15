@@ -9,7 +9,7 @@ a search like `write` or `book` matches a lot: dozens of words, a handful of roo
 - a row of filter chips above the results: **All**, **Words**, **Roots**, **Patterns**. each chip shows its group's count. All is the default.
 - picking a chip shows only that group, as one full-width list. on wide screens that replaces the three columns.
 - **the default lists get shorter**: All shows the top 5 of each group (was 30 words, 10 roots, 10 patterns). the counts still show the full totals, and the chips are how you see more.
-- a picked group lists 25 to start with, and a **Show more** button under it adds 25 each press, up to a hard limit of 200 [to confirm: the number]. a line under the list says where you are (`Showing 25 of 142 words`), and when the limit is hit it says to narrow the search. how far you have expanded is not kept in the address: a reload, back or a new search starts at 25 again.
+- a picked group lists 25 to start with, and a **Show more** button under it adds 25 each press, up to a hard limit of 200 [to confirm: the number]. on a wide screen each column of All also has its own **Show more**, adding 10 at a time to that column only. a line under the list says where you are (`Showing 25 of 142 words`), and when the limit is hit it says to narrow the search. how far you have expanded is not kept in the address: a reload, back or a new search starts at 25 again.
 - the filter is kept in the address (`?q=write&filter=words`), so reload, sharing and the back button keep it. changing the search text goes back to All.
 - a chip for a group with no results is disabled, unless it is the selected one, which then shows that group's empty message.
 - the chips show on every results screen, English or Arabic, whenever there is anything to filter.
@@ -17,7 +17,7 @@ a search like `write` or `book` matches a lot: dozens of words, a handful of roo
 
 non-goals:
 - no new filters beyond the three groups (no part of speech, no root or pattern filter).
-- no Show more in the All view, which stays a short overview. no paging, and the expanded length is not in the url.
+- no Show more in the All view on a phone, which stays a short overview (the chips do the job there). no paging, and the expanded length is not in the url.
 - no way past the hard limit. a learner narrows the search.
 - no change to how results are matched or ordered.
 - no filter on the landing screen, recent searches or the empty search screen.
