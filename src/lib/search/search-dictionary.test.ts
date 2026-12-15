@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { orderRootMembers } from "../root-members";
 import type { DictionaryData, Lemma } from "../schema";
 import { baseWordOfRoot } from "./base-word-of-root";
 import { buildSearchIndex } from "./build-search-index";
@@ -195,6 +196,32 @@ describe("baseWordOfRoot", () => {
     // members are listed [مكتب, كتاب, كاتب, كتب, كتب], and the verb is كَتَبَ
     expect(baseWordOfRoot(FIXTURE_DICTIONARY, 0)).toBe(0);
     expect(baseWordOfRoot(FIXTURE_DICTIONARY, 1)).toBe(6);
+  });
+
+  it("breaks a tie in length the way the root's word list does, by pattern order", () => {
+    // form II drops its doubled letter in the search spelling, so it ties with form I. form II has the lower id here.
+    const data: DictionaryData = {
+      ...FIXTURE_DICTIONARY,
+      lemmas: [
+        {
+          headword: "كَتَّبَ",
+          partOfSpeech: "verb",
+          glosses: ["to make write"],
+          patternId: 1,
+        },
+        {
+          headword: "كَتَبَ",
+          partOfSpeech: "verb",
+          glosses: ["to write"],
+          patternId: 0,
+        },
+      ],
+      roots: [{ letters: "ك ت ب", memberIds: [0, 1] }],
+    };
+    expect(baseWordOfRoot(data, 0)).toBe(1);
+    expect(baseWordOfRoot(data, 0)).toBe(
+      orderRootMembers(data, data.roots[0]?.memberIds ?? [])[0],
+    );
   });
 
   it("falls back to the first member when there is no verb", () => {

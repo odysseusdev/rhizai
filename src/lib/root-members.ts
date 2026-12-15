@@ -15,15 +15,15 @@ type MemberRank = {
 };
 
 /**
- * the root's basic verb: the verb with the fewest letters, since form I is the shortest. this is the same rule
- * `baseWordOfRoot` uses, because the data does not mark verb forms. form II adds a doubled letter that the search
- * spelling drops, so it ties with form I. a tie goes to the verb whose pattern comes first in the pattern table
- * (the table is in form order), then to the one listed first.
+ * the root's basic verb: the verb with the fewest letters, since form I is the shortest and the data does not mark
+ * verb forms. form II adds a doubled letter that the search spelling drops, so it ties with form I. a tie goes to the
+ * verb whose pattern comes first in the pattern table (the table is in form order), then to the one listed first.
+ * the root's word list starts with it and `baseWordOfRoot` opens on it, so the two always agree.
  * @param data the loaded dictionary
  * @param memberIds the root's words
  * @returns the lemma id, or undefined when the root has no verb
  */
-function basicVerbId(
+export function basicVerbId(
   data: DictionaryData,
   memberIds: readonly number[],
 ): number | undefined {
