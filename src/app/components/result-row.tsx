@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import { showsTransliteration } from "@/state/reading-mode";
+import { useReadingMode } from "@/state/reading-mode-provider";
 import type { NavigationDirection } from "../../lib/navigation-direction";
 import type { Lemma, Pattern, Root } from "../../lib/schema";
 import { glossForQuery } from "../../lib/search/gloss-for-query";
@@ -8,14 +10,19 @@ import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
 import { DirectedLink } from "./directed-link";
 import { partOfSpeechName } from "./part-of-speech";
-import { Transliteration, TransliterationText } from "./transliteration";
+import { TransliterationText } from "./transliteration";
 
 type ResultRowProps = {
   /** where the row goes */
   to: string;
   /** the english meaning, on top */
   title: ReactNode;
-  /** the line under the title. empty parts are left out and the rest are joined with a dot. */
+  /**
+   * the word's transliteration, which comes first in the line under the title. it is left out, with no dot after
+   * it, when the reading mode hides transliteration.
+   */
+  transliteration?: string;
+  /** the rest of the line under the title. empty parts are left out and the rest are joined with a dot. */
   subtitle: ReactNode[];
   /** the arabic, on the trailing side */
   arabic: string;
@@ -32,7 +39,8 @@ type ResultRowProps = {
  * @param props the row props
  * @param props.to the address it opens
  * @param props.title the english meaning
- * @param props.subtitle the parts of the line under the title
+ * @param props.transliteration the word's transliteration, shown first when the reading mode allows it
+ * @param props.subtitle the other parts of the line under the title
  * @param props.arabic the arabic text
  * @param props.arabicClassName extra classes for the arabic
  * @param props.current whether this is the entry in view
@@ -42,13 +50,22 @@ type ResultRowProps = {
 export function ResultRow({
   to,
   title,
+  transliteration,
   subtitle,
   arabic,
   arabicClassName,
   current = false,
   direction,
 }: ResultRowProps): React.JSX.Element {
-  const parts: ReactNode[] = subtitle.filter(
+  const { mode } = useReadingMode();
+  // decided here, so a mode that hides transliteration leaves no empty part (and no dot) in the line
+  const lead: ReactNode =
+    transliteration !== undefined && showsTransliteration(mode) ? (
+      <TransliterationText key="transliteration">
+        {transliteration}
+      </TransliterationText>
+    ) : undefined;
+  const parts: ReactNode[] = [lead, ...subtitle].filter(
     (part) => part !== null && part !== undefined && part !== "",
   );
   return (
@@ -114,14 +131,8 @@ export function WordResultRow({
     <ResultRow
       to={wordPath(lemmaId, searchText)}
       title={glossForQuery(lemma.glosses, searchText) ?? lemma.headword}
-      subtitle={[
-        lemma.transliteration === undefined ? undefined : (
-          <Transliteration key="transliteration">
-            {lemma.transliteration}
-          </Transliteration>
-        ),
-        formLabel ?? partOfSpeechName(lemma.partOfSpeech),
-      ]}
+      transliteration={lemma.transliteration}
+      subtitle={[formLabel ?? partOfSpeechName(lemma.partOfSpeech)]}
       arabic={lemma.headword}
     />
   );
