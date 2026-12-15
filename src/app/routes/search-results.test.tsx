@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import {
@@ -190,6 +190,10 @@ describe("shortcuts on a narrow screen", () => {
 describe("fetching and history", () => {
   test("focusing the landing pill starts fetching the dictionary", async () => {
     const user = renderAt("/");
+    // long enough for a fetch started on mount to reach the server
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
     expect(Object.values(requestCounts)).toEqual([0, 0, 0, 0, 0]);
     await user.click(searchBox());
     await waitFor(() =>

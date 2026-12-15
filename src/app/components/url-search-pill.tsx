@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
+  useDictionaryState,
   useRequestDictionary,
-  useRequiredDictionary,
 } from "@/data/dictionary-provider";
 import { wordPath } from "@/routes/entry-paths";
 import { useSearchDraft } from "@/state/search-draft-provider";
@@ -27,7 +27,8 @@ type UrlSearchPillProps = Omit<
 export function UrlSearchPill(props: UrlSearchPillProps): React.JSX.Element {
   const { draft, setDraft } = useSearchDraft();
   const requestDictionary = useRequestDictionary();
-  const dictionary = useRequiredDictionary();
+  // read only: the landing pill must not fetch the dictionary until it takes focus or text
+  const dictionary = useDictionaryState();
   const navigate = useNavigate();
   const { state } = useLocation();
   const isWide: boolean = useIsWide();
