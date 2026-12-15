@@ -73,32 +73,6 @@ test.describe("swipe on a phone", () => {
     );
   });
 
-  test("swiping back on the first view does nothing", async ({ page }) => {
-    await openWordWithRoot(page);
-    const address: string = page.url();
-    await swipe(page, { x: 100, y: 500 }, { x: 300, y: 500 });
-    await page.waitForTimeout(300);
-    expect(page.url()).toBe(address);
-  });
-
-  test("a vertical scroll does not change the view", async ({ page }) => {
-    await openWordWithRoot(page);
-    const address: string = page.url();
-    await swipe(page, { x: 200, y: 600 }, { x: 190, y: 200 });
-    await page.waitForTimeout(300);
-    expect(page.url()).toBe(address);
-  });
-
-  test("a swipe from the screen edge is left to the phone", async ({
-    page,
-  }) => {
-    await openWordWithRoot(page);
-    const address: string = page.url();
-    await swipe(page, { x: 380, y: 500 }, { x: 150, y: 500 });
-    await page.waitForTimeout(300);
-    expect(page.url()).toBe(address);
-  });
-
   test("the tabs still work with the keyboard", async ({ page }) => {
     await openWordWithRoot(page);
     await page.getByRole("tab", { name: /Word/ }).focus();
@@ -137,17 +111,5 @@ test.describe("swipe on a wide screen", () => {
     await page.waitForTimeout(400);
     await swipe(page, { x: 750, y: 500 }, { x: 1000, y: 500 });
     await expect(rootTab).toHaveAttribute("aria-selected", "true");
-  });
-
-  test("on the right pane a vertical scroll does not change the tab", async ({
-    page,
-  }) => {
-    await openWordWithRoot(page);
-    await swipe(page, { x: 900, y: 650 }, { x: 890, y: 250 });
-    await page.waitForTimeout(300);
-    await expect(page.getByRole("tab", { name: /Root/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
   });
 });

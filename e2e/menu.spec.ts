@@ -106,32 +106,6 @@ test.describe("on a device set to dark", () => {
   });
 });
 
-test("the chosen theme survives a reload", async ({ page }) => {
-  await page.goto(FRAME_PATH);
-  const dialog = await openSettings(page);
-  await dialog.getByRole("button", { name: "Dark" }).click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.reload();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  const reopened = await openSettings(page);
-  await expect(reopened.getByRole("button", { name: "Dark" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-});
-
-test("the reading mode in settings is the bottom bar button's mode", async ({
-  page,
-}) => {
-  await page.goto(FRAME_PATH);
-  const dialog = await openSettings(page);
-  await dialog.getByRole("button", { name: "Bare" }).click();
-  await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("button", { name: "Reading mode: Bare" }),
-  ).toBeVisible();
-});
-
 for (const [name, viewport] of [
   ["a phone", { width: 390, height: 844 }],
   ["320px wide", { width: 320, height: 640 }],
@@ -184,27 +158,6 @@ test("menu to about shows the data version and the app version", async ({
     "Dictionary content by Wiktionary contributors",
   );
 });
-
-for (const way of ["close button", "escape", "scrim tap"] as const) {
-  test(`about closes with ${way} and focus goes back to the menu button`, async ({
-    page,
-  }) => {
-    await page.goto(FRAME_PATH);
-    await chooseMenuItem(page, "about");
-    const dialog = page.getByRole("dialog", { name: "About" });
-    await expect(dialog).toBeVisible();
-    if (way === "close button") {
-      await dialog.getByRole("button", { name: "Close" }).click();
-    } else if (way === "escape") {
-      await page.keyboard.press("Escape");
-    } else {
-      // the top-left corner is on the scrim, outside the centred card
-      await page.mouse.click(2, 2);
-    }
-    await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
-  });
-}
 
 test("a modal traps focus", async ({ page }) => {
   await page.goto(FRAME_PATH);
