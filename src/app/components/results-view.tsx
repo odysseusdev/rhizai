@@ -137,7 +137,7 @@ function ListFooter({
 
 /**
  * one group of results. on narrow screens a group with nothing in it is left out. on wide screens its column stays
- * in place with a muted dashed box, so the three columns do not jump around while typing.
+ * in place with a muted dashed box, so the columns do not jump around while typing.
  * @param props the group props
  * @param props.heading the group's heading
  * @param props.note a note after the heading
@@ -193,8 +193,8 @@ function Group({
 }
 
 /**
- * the results for a search: chips, a count line, then words, roots and patterns. one column on narrow screens, three on wide.
- * on wide screens each column has its own Show more. a chip picks one group, which is then listed on its own, a page at a time.
+ * the results for a search: chips, a count line, then words, roots and patterns. one column on narrow screens. on wide
+ * screens two: words on the left, roots and patterns one under the other on the right. each group has its own Show more there. a chip picks one group, which is then listed on its own, a page at a time.
  * with nothing found it says so and suggests what to try.
  * @param props the view props
  * @param props.results what the search found
@@ -454,10 +454,13 @@ export function ResultsView({
         wordsAreLowerBound={results.totalsAreLowerBounds}
       />
       {filter === "all" ? (
-        <div className="flex flex-col gap-6 md:grid md:grid-cols-3 md:items-start md:gap-6">
+        <div className="flex flex-col gap-6 md:grid md:grid-cols-2 md:items-start md:gap-6">
           {wordsGroup}
-          {rootsGroup}
-          {patternsGroup}
+          {/* roots and patterns are few, so they share the right column, one under the other */}
+          <div className="flex flex-col gap-6">
+            {rootsGroup}
+            {patternsGroup}
+          </div>
         </div>
       ) : (
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">

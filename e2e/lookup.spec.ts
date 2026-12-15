@@ -161,18 +161,33 @@ test.describe("on a wide screen", () => {
     ).toBeVisible();
   });
 
-  test("results show three columns and no pinned wordmark", async ({
+  test("results show words on the left and roots over patterns on the right, with no pinned wordmark", async ({
     page,
   }) => {
     await searchFromLanding(page, "كتب");
-    const groups = await page
+    const boxes = await page
       .locator("main section[aria-labelledby^='results-']")
       .evaluateAll((sections) =>
-        sections.map((section) =>
-          Math.round(section.getBoundingClientRect().x),
-        ),
+        sections.map((section) => {
+          const box = section.getBoundingClientRect();
+          return {
+            id: section.getAttribute("aria-labelledby"),
+            x: Math.round(box.x),
+            y: Math.round(box.y),
+          };
+        }),
       );
-    expect(new Set(groups).size).toBe(3);
+    const place = (id: string) => boxes.find((box) => box.id === id);
+    const words = place("results-words");
+    const roots = place("results-roots");
+    const patterns = place("results-patterns");
+    expect(words).toBeDefined();
+    expect(roots).toBeDefined();
+    expect(patterns).toBeDefined();
+    // two columns: roots and patterns share the right column, under each other, and words are left of them
+    expect(roots?.x).toBe(patterns?.x);
+    expect(words?.x).toBeLessThan(roots?.x ?? 0);
+    expect(roots?.y).toBeLessThan(patterns?.y ?? 0);
     await expect(
       page.getByRole("link", { name: "rhizai, back to the start" }),
     ).toBeHidden();

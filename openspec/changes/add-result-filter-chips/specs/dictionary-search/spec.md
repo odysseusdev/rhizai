@@ -165,11 +165,11 @@ Within words, exact matches SHALL come before words reached by taking attached p
 
 ### Requirement: Results layout
 
-On wide screens the results screen SHALL give the three groups the full width as equal columns and SHALL NOT show the pinned wordmark. On narrow screens the groups SHALL stack in one column. While a group is picked with a filter chip, only that group SHALL be shown, as one column that reads comfortably on any width. The page title SHALL name the query, or the screen when there is none.
+On wide screens the results screen SHALL use the full width in two equal columns, with words on the left and roots above patterns on the right, and SHALL NOT show the pinned wordmark. On narrow screens the groups SHALL stack in one column. While a group is picked with a filter chip, only that group SHALL be shown, as one column that reads comfortably on any width. The page title SHALL name the query, or the screen when there is none.
 
 #### Scenario: wide results
 - **WHEN** results are shown on a wide screen
-- **THEN** words, roots and patterns sit in three equal columns across the full width, with no pinned wordmark
+- **THEN** words are in the left column and roots, then patterns, are one under the other in the right column, across the full width, with no pinned wordmark
 
 #### Scenario: narrow results
 - **WHEN** results are shown on a narrow screen
@@ -181,4 +181,24 @@ On wide screens the results screen SHALL give the three groups the full width as
 
 #### Scenario: filtered on a wide screen
 - **WHEN** a user picks Words on a wide screen
-- **THEN** the words are listed in one column, not in one of three, and no wordmark is pinned
+- **THEN** the words are listed in one column, not in the left of two, and no wordmark is pinned
+
+### Requirement: Grouped results
+
+Results SHALL be grouped as words, roots and patterns, each group with its own heading and count, and the total and the query SHALL be announced to assistive technology without taking space on screen. A root SHALL match on its letters for an Arabic query. A pattern SHALL match on its template, and when no pattern matches directly the patterns group SHALL show the patterns of the matched words, labelled as coming from these results.
+
+#### Scenario: all three groups
+- **WHEN** a query matches words, a root and patterns
+- **THEN** each group is shown with its heading and count
+
+#### Scenario: root by letters
+- **WHEN** a user searches `كتب`
+- **THEN** the root `ك ت ب` is in the roots group
+
+#### Scenario: patterns from matched words
+- **WHEN** no pattern matches the query but the matched words have patterns
+- **THEN** the patterns group shows those patterns, labelled "in these results"
+
+#### Scenario: a group with nothing in it
+- **WHEN** a group has no results
+- **THEN** on narrow screens the group is left out, and on wide screens it shows a muted empty state and keeps its place in its column
