@@ -5,7 +5,6 @@ what could come next, as minor releases. nothing here is committed to. each item
 ## next up
 
 - **search by simple spelling**. typing the simple scheme finds words (`kitaab`, `3ilm`, `7ubb`). search already folds macrons and dots, so `kitab` works today.
-- **filter chips** (all, words, roots, patterns) above results, for english searches that return long lists.
 
 ## later
 

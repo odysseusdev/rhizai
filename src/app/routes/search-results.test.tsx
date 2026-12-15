@@ -10,6 +10,7 @@ import {
   expect,
   test,
 } from "vitest";
+import type { Lemma } from "../../lib/schema";
 import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
 import { AppRoutes } from "../app";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
@@ -432,5 +433,238 @@ describe("results loading and changing", () => {
     );
     observer.disconnect();
     expect(blankFrames).toEqual([]);
+  });
+});
+
+describe("filter chips", () => {
+  /**
+   * serves a dictionary where many words and two roots match the English search `write`.
+   * @param wordCount how many words match
+   */
+  function serveWritingWords(wordCount: number): void {
+    const lemmas: Lemma[] = Array.from(
+      { length: wordCount },
+      (_unused: unknown, position: number): Lemma => ({
+        headword: `كَتَبَ${position}`,
+        partOfSpeech: "noun",
+        glosses: [`write ${position}`],
+        transliteration: `kataba${position}`,
+        patternId: 0,
+      }),
+    );
+    dictionaryServer.use(
+      fileHandler("lemmas", lemmas),
+      fileHandler("roots", [
+        { letters: "ك ت ب", memberIds: [0, 1], gloss: "write" },
+        { letters: "د ر س", memberIds: [2], gloss: "write too" },
+      ]),
+    );
+  }
+
+  /** @returns the polite line that says what the chips are showing */
+  function liveLine(): HTMLElement {
+    const line: HTMLElement | null = document.querySelector(
+      "p[aria-live=polite]",
+    );
+    if (line === null) {
+      throw new Error("no live line");
+    }
+    return line;
+  }
+
+  const chip = (name: RegExp): HTMLElement =>
+    screen.getByRole("button", { name });
+
+  test("shows a few of each group by default, with a chip for each group and its count", async () => {
+    serveWritingWords(60);
+    renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    expect(
+      screen.getByRole("group", { name: "Filter results" }),
+    ).toBeInTheDocument();
+    expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true");
+    expect(chip(/^Words 60/)).toHaveAttribute("aria-pressed", "false");
+    expect(chip(/^Roots 2/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(5);
+    expect(
+      screen.getByRole("button", { name: "Show 10 more" }),
+    ).toBeInTheDocument();
+  });
+
+  test("on a wide screen each column of All has its own Show more, 10 at a time, and narrow screens do not", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    const more = screen.getByRole("button", { name: "Show 10 more" });
+    // the footer is only displayed from the md breakpoint up, which css decides
+    expect(more.parentElement).toHaveClass("hidden", "md:flex");
+    await user.click(more);
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(15);
+    expect(liveLine()).toHaveTextContent("Showing 15 of 60 words");
+    expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Show 10 more" })).toHaveFocus();
+  });
+
+  test("a column of All can be shown in full, and focus moves to a new row when its button goes", async () => {
+    serveWritingWords(18);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    await user.click(screen.getByRole("button", { name: "Show 10 more" }));
+    await user.click(screen.getByRole("button", { name: "Show 3 more" }));
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(18);
+    expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
+    expect(document.activeElement?.tagName).toBe("A");
+  });
+
+  test("picking Words shows only the words, 25 of them, and a way to show more", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    await user.click(chip(/^Words/));
+    expect(chip(/^Words/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("heading", { name: /Roots/ })).toBeNull();
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(25);
+    expect(screen.getByText(/Showing 25 of 60 words\./)).toBeInTheDocument();
+    expect(liveLine()).toHaveTextContent("Showing 25 of 60 words");
+  });
+
+  test("Show more lists 25 more each time, keeps focus, and goes when everything is listed", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write&filter=words");
+    await screen.findByText(/results? for/);
+    const more = screen.getByRole("button", { name: "Show 25 more" });
+    await user.click(more);
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(50);
+    expect(liveLine()).toHaveTextContent("Showing 50 of 60 words");
+    expect(screen.getByRole("button", { name: "Show 10 more" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Show 10 more" }));
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(60);
+    expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
+    // the button has gone, so the first new row takes focus and it is not lost to the page
+    expect(document.activeElement?.tagName).toBe("A");
+    expect(screen.queryByText(/Showing \d+ of/)).toBeNull();
+    expect(liveLine()).toHaveTextContent("Showing 60 words");
+  });
+
+  test("Show more stops at the limit and says to narrow the search", async () => {
+    serveWritingWords(230);
+    const user = renderAt("/search?q=write&filter=words");
+    await screen.findByText(/results? for/);
+    for (let press = 0; press < 7; press += 1) {
+      await user.click(screen.getByRole("button", { name: /Show \d+ more/ }));
+    }
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(
+      200,
+    );
+    expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
+    expect(
+      screen.getByText(/Showing 200 of 230 words\. Try a more specific search/),
+    ).toBeInTheDocument();
+  });
+
+  test("the filter is in the address, so a reload keeps it but the page starts at 25 again", async () => {
+    serveWritingWords(60);
+    renderAt("/search?q=write&filter=roots");
+    await screen.findByText(/results? for/);
+    expect(chip(/^Roots/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("heading", { name: /Words/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: /Roots/ })).toBeInTheDocument();
+  });
+
+  test("an unknown filter in the address shows everything", async () => {
+    serveWritingWords(60);
+    renderAt("/search?q=write&filter=dialects");
+    await screen.findByText(/results? for/);
+    expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: /Words/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Roots/ })).toBeInTheDocument();
+  });
+
+  test("picking All again shows the three groups", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write&filter=words");
+    await screen.findByText(/results? for/);
+    await user.click(chip(/^All/));
+    expect(screen.getByRole("heading", { name: /Roots/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /write \d+/ })).toHaveLength(5);
+  });
+
+  test("typing another search goes back to All", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write&filter=words");
+    await screen.findByText(/results? for/);
+    await user.type(searchBox(), "s");
+    await waitFor(() =>
+      expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(searchBox()).toHaveValue("writes");
+  });
+
+  test("the back button returns to the chip before", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    await user.click(chip(/^Words/));
+    await user.click(chip(/^Roots/));
+    expect(chip(/^Roots/)).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    expect(chip(/^Words/)).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "go back" }));
+    expect(chip(/^All/)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a chip for a group with nothing in it is disabled", async () => {
+    renderAt("/search?q=tea");
+    await screen.findByText(/results? for/);
+    expect(chip(/^Roots/)).toBeDisabled();
+    expect(chip(/^Words 1/)).toBeEnabled();
+  });
+
+  test("a picked group with nothing in it keeps its chip and its empty message", async () => {
+    renderAt("/search?q=tea&filter=roots");
+    await screen.findByText(/results? for/);
+    expect(chip(/^Roots/)).toBeEnabled();
+    expect(chip(/^Roots/)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("No roots")).toBeInTheDocument();
+  });
+
+  test("chips work from the keyboard and keep focus", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    chip(/^Words/).focus();
+    await user.keyboard("{Enter}");
+    expect(chip(/^Words/)).toHaveAttribute("aria-pressed", "true");
+    expect(chip(/^Words/)).toHaveFocus();
+    expect(searchBox()).not.toHaveFocus();
+  });
+
+  test("the Space key picks a chip too", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    chip(/^Roots/).focus();
+    await user.keyboard(" ");
+    expect(chip(/^Roots/)).toHaveAttribute("aria-pressed", "true");
+    expect(chip(/^Roots/)).toHaveFocus();
+  });
+
+  test("picking Patterns tells screen readers what is listed, and the count line stays about the whole search", async () => {
+    serveWritingWords(60);
+    const user = renderAt("/search?q=write");
+    await screen.findByText(/results? for/);
+    // the page has other status regions, so find the count line by its text
+    const countStatus = (): HTMLElement => screen.getByText(/results? for/);
+    const countLine: string = countStatus().textContent ?? "";
+    expect(countLine).toContain("62 results for");
+    await user.click(chip(/^Patterns/));
+    expect(liveLine()).toHaveTextContent("Showing 1 pattern");
+    expect(countStatus()).toHaveTextContent(countLine);
+  });
+
+  test("no chips when nothing matches", async () => {
+    renderAt("/search?q=zzzz");
+    await screen.findByText(/No matches for/);
+    expect(screen.queryByRole("group", { name: "Filter results" })).toBeNull();
   });
 });

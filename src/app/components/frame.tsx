@@ -12,7 +12,7 @@ type FrameProps = {
   children?: ReactNode;
   /** the right pane on wide screens. an empty state shows when there is none. */
   secondary?: ReactNode;
-  /** `panes` is the entry layout. `results` gives the content the whole width on wide screens and hides the pinned wordmark, for search results. */
+  /** `panes` is the entry layout. `results` gives the content the whole width on wide screens, with the wordmark still pinned above it, for search results. */
   layout?: "panes" | "results";
 };
 
@@ -33,7 +33,7 @@ const PANE_CLASSES = "relative md:min-h-0 md:overflow-y-auto";
  * @param props the frame props
  * @param props.children the main pane
  * @param props.secondary the right pane
- * @param props.layout panes for entries, results for the full-width results columns
+ * @param props.layout panes for entries, results for the full-width results
  * @returns the frame element
  */
 export function Frame({
@@ -43,20 +43,8 @@ export function Frame({
 }: FrameProps): React.JSX.Element {
   const isResults: boolean = layout === "results" && children !== undefined;
   return (
-    <div
-      className={cn(
-        "flex min-h-dvh flex-col md:grid md:h-dvh",
-        isResults
-          ? "md:grid-rows-[minmax(0,1fr)]"
-          : "md:grid-rows-[auto_minmax(0,1fr)]",
-      )}
-    >
-      <header
-        className={cn(
-          "flex justify-center py-7 [view-transition-name:site-header]",
-          isResults && "md:hidden",
-        )}
-      >
+    <div className="flex min-h-dvh flex-col md:grid md:h-dvh md:grid-rows-[auto_minmax(0,1fr)]">
+      <header className="flex justify-center py-7 [view-transition-name:site-header]">
         <Link to="/" aria-label="rhizai, back to the start">
           <Wordmark size="header" />
         </Link>

@@ -10,12 +10,21 @@ import {
 } from "./rank-results";
 import { findPrefixRange } from "./sorted-prefix";
 
-/** the most results listed in each group. the totals still count everything found. */
+/**
+ * the most results kept for each group. the totals still count everything found. the screen lists a few at a time
+ * and a Show more button reaches the rest, so this is also the most a learner can scroll to.
+ */
 export const SEARCH_LIMITS = {
-  words: 30,
-  roots: 10,
-  patterns: 10,
+  words: 200,
+  roots: 200,
+  patterns: 200,
 } as const;
+
+/**
+ * how many of the best words the patterns of the words are taken from. a constant of its own, so the patterns
+ * (and the Patterns chip count) are the same whatever the filter and however many words are listed.
+ */
+const PATTERN_SOURCE_WORDS: number = 30;
 
 /** most form keys read for one prefix, so a one-letter query stays quick */
 const MAX_PREFIX_KEYS: number = 4000;
@@ -478,7 +487,10 @@ export function searchDictionary(
     });
   } else {
     patternsFrom = "words";
-    const fromWords: PatternResult[] = patternsOfWords(data, words);
+    const fromWords: PatternResult[] = patternsOfWords(
+      data,
+      rankedWords.slice(0, PATTERN_SOURCE_WORDS),
+    );
     patternTotal = fromWords.length;
     patterns = fromWords.slice(0, SEARCH_LIMITS.patterns);
   }

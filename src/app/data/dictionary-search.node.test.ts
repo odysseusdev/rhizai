@@ -11,6 +11,7 @@ import {
   type SearchIndex,
 } from "../../lib/search/build-search-index";
 import {
+  SEARCH_LIMITS,
   type SearchResults,
   searchDictionary,
 } from "../../lib/search/search-dictionary";
@@ -172,7 +173,7 @@ describe("search on the real data", () => {
         fastest = Math.min(fastest, performance.now() - started);
       }
       expect(fastest).toBeLessThan(250);
-      expect(results.words.length).toBeLessThanOrEqual(30);
+      expect(results.words.length).toBeLessThanOrEqual(SEARCH_LIMITS.words);
     }
   });
 });

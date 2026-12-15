@@ -139,8 +139,11 @@ describe("Frame", () => {
     expect(
       screen.queryByRole("region", { name: "Root and pattern" }),
     ).toBeNull();
-    // the pinned wordmark is hidden on wide screens while results are shown
-    expect(container.querySelector("header")).toHaveClass("md:hidden");
+    // the wordmark stays pinned on wide screens while results are shown, as it does beside a word
+    expect(container.querySelector("header")).not.toHaveClass("md:hidden");
+    expect(
+      screen.getByRole("link", { name: "rhizai, back to the start" }),
+    ).toBeInTheDocument();
     expect(container.querySelector("main")).toHaveClass("md:grid-cols-1");
   });
 });
