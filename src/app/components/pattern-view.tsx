@@ -5,7 +5,6 @@ import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
-import { Transliteration } from "./transliteration";
 
 type PatternViewProps = {
   data: DictionaryData;
@@ -78,12 +77,8 @@ export function PatternView({
                   keepTab ? "pattern" : undefined,
                 )}
                 title={plainGloss(lemma.glosses) ?? lemma.headword}
+                transliteration={lemma.transliteration}
                 subtitle={[
-                  lemma.transliteration === undefined ? undefined : (
-                    <Transliteration key="transliteration">
-                      {lemma.transliteration}
-                    </Transliteration>
-                  ),
                   root === undefined ? undefined : (
                     <Arabic
                       key="root"

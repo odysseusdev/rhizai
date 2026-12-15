@@ -10,7 +10,6 @@ import { EntryHeader } from "./entry-header";
 import { partOfSpeechName } from "./part-of-speech";
 import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
-import { Transliteration } from "./transliteration";
 
 /** how many words the root view lists before "Show all" */
 export const ROOT_WORDS_SHOWN = 10;
@@ -104,12 +103,8 @@ export function RootView({
                 key={lemmaId}
                 to={wordPath(lemmaId, searchText, keepTab ? "root" : undefined)}
                 title={plainGloss(lemma.glosses) ?? lemma.headword}
+                transliteration={lemma.transliteration}
                 subtitle={[
-                  lemma.transliteration === undefined ? undefined : (
-                    <Transliteration key="transliteration">
-                      {lemma.transliteration}
-                    </Transliteration>
-                  ),
                   <>
                     {pattern !== undefined && (
                       <>

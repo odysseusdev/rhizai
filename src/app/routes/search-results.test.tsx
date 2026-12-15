@@ -335,6 +335,24 @@ describe("results", () => {
       screen.getByRole("link", { name: /to write/ }),
     ).not.toHaveTextContent("kataba");
   });
+
+  test("without transliteration a row has no dangling separator before the part of speech", async () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    const row = screen.getByRole("link", { name: /to write/ });
+    expect(row).not.toHaveTextContent("·");
+    expect(row).toHaveTextContent("verb");
+  });
+
+  test("with transliteration a row separates it from the part of speech", async () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "full");
+    renderAt("/search?q=كتب");
+    await screen.findByText(/results? for/);
+    expect(screen.getByRole("link", { name: /to write/ })).toHaveTextContent(
+      "kataba · verb",
+    );
+  });
 });
 
 describe("no matches, loading and errors", () => {

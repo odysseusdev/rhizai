@@ -178,6 +178,23 @@ describe("root view", () => {
     expect(rows[11]).toHaveTextContent("verbal noun of");
   });
 
+  test("without transliteration a root row has no dangling separator", async () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    renderAt("/root/0");
+    await entryPane();
+    const row = screen.getByRole("link", { name: /writer/ });
+    expect(row).not.toHaveTextContent("·");
+    expect(row).toHaveTextContent("noun");
+  });
+
+  test("without transliteration a pattern's example row has no dangling separator", async () => {
+    window.localStorage.setItem(READING_MODE_STORAGE_KEY, "bare");
+    renderAt("/pattern/2");
+    await entryPane();
+    const row = screen.getByRole("link", { name: /writer/ });
+    expect(row).not.toHaveTextContent("·");
+  });
+
   test("a root with no core idea has no pill and nothing is guessed", async () => {
     renderAt("/root/1");
     const pane = await entryPane();
