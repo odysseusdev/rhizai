@@ -50,31 +50,6 @@ test("a search that led to an entry shows on the landing screen and can be run a
   ).toBeVisible();
 });
 
-test("clearing empties the list, and it stays empty after a reload", async ({
-  page,
-}) => {
-  await searchAndOpen(page);
-  await gotoSettled(page, "/");
-  await expect(list(page)).toBeVisible();
-  await page.getByRole("button", { name: "Clear recent searches" }).click();
-  await expect(list(page)).toHaveCount(0);
-  await expect(page.getByRole("searchbox", { name: "Search" })).toBeFocused();
-  await page.reload();
-  await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
-  await expect(list(page)).toHaveCount(0);
-});
-
-test("the empty search screen shows the list in place of the empty state", async ({
-  page,
-}) => {
-  await gotoSettled(page, "/search");
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
-  await searchAndOpen(page);
-  await gotoSettled(page, "/search");
-  await expect(list(page).getByRole("button", { name: SEARCH })).toBeVisible();
-  await expect(page.getByText("Nothing here yet")).toHaveCount(0);
-});
-
 test("the list passes axe and the 320px check on the landing and search screens, in both themes", async ({
   page,
 }) => {

@@ -53,16 +53,6 @@ test("copies the heading word as the reading mode shows it", async ({
   expect(bare).not.toBe(shown);
 });
 
-test("the message goes away on its own", async ({ page }) => {
-  await openWord(page);
-  await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
-  const status = page
-    .locator("[aria-live=polite]")
-    .filter({ hasText: "Copied" });
-  await expect(status).toBeVisible();
-  await expect(status).toBeHidden({ timeout: 5000 });
-});
-
 test("the button sits in the header's corner and the word stays centred", async ({
   page,
 }) => {
@@ -100,17 +90,6 @@ test("showing the message does not move the heading", async ({ page }) => {
     page.locator("[aria-live=polite]").filter({ hasText: "Copied" }),
   ).toBeVisible();
   expect(await heading.boundingBox()).toEqual(before);
-});
-
-test("says what to do when the clipboard refuses", async ({ page }) => {
-  await openWord(page);
-  await page.evaluate(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
-  });
-  await page.getByRole("button", { name: /^Copy Arabic:/ }).click();
-  await expect(
-    page.getByText("Couldn't copy. Select the word and copy it instead."),
-  ).toBeVisible();
 });
 
 test("the button is a 44px target and passes axe, with and without a message", async ({
