@@ -6,8 +6,8 @@ import { type ArabicLinks, TextWithArabic } from "./text-with-arabic";
 type MoreMeaningsRowProps = {
   /** the word whose extra meanings to show */
   lemmaId: number;
-  /** the dictionary, so arabic naming another word links to it. leave out for plain text. */
-  data?: DictionaryData;
+  /** the dictionary, so arabic naming another word links to it */
+  data: DictionaryData;
 };
 
 /**
@@ -22,8 +22,7 @@ export function MoreMeaningsRow({
   lemmaId,
   data,
 }: MoreMeaningsRowProps): React.JSX.Element {
-  const links: ArabicLinks | undefined =
-    data === undefined ? undefined : { data, fromLemmaId: lemmaId };
+  const links: ArabicLinks = { data, fromLemmaId: lemmaId };
   return (
     <DetailFileRow
       title="More meanings"

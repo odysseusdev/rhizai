@@ -1,3 +1,4 @@
+import { FIXTURE_DICTIONARY } from "@lib/search/fixture-dictionary";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, HttpResponse, http } from "msw";
@@ -64,7 +65,7 @@ function WordSwitcher(): React.JSX.Element {
   const [lemmaId, setLemmaId] = useState<number>(0);
   return (
     <>
-      <EtymologyRow key={lemmaId} lemmaId={lemmaId} />
+      <EtymologyRow key={lemmaId} lemmaId={lemmaId} data={FIXTURE_DICTIONARY} />
       <button type="button" onClick={() => setLemmaId(3)}>
         next word
       </button>
@@ -76,8 +77,8 @@ describe("rows closed", () => {
   test("show their names closed and request nothing", async () => {
     renderRows(
       <>
-        <MoreMeaningsRow lemmaId={2} />
-        <EtymologyRow lemmaId={0} />
+        <MoreMeaningsRow lemmaId={2} data={FIXTURE_DICTIONARY} />
+        <EtymologyRow lemmaId={0} data={FIXTURE_DICTIONARY} />
       </>,
     );
     expect(
@@ -94,7 +95,9 @@ describe("rows closed", () => {
 
 describe("more meanings", () => {
   test("opens to the extra meanings in order, fetching only that file", async () => {
-    const user = renderRows(<MoreMeaningsRow lemmaId={2} />);
+    const user = renderRows(
+      <MoreMeaningsRow lemmaId={2} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "More meanings" }));
     const items = await screen.findAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual([
@@ -114,7 +117,9 @@ describe("more meanings", () => {
         "2": ["verbal noun of كَتَبَ (kataba)", "scribe"],
       }),
     );
-    const user = renderRows(<MoreMeaningsRow lemmaId={2} />);
+    const user = renderRows(
+      <MoreMeaningsRow lemmaId={2} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "More meanings" }));
     const lists = await screen.findAllByRole("list");
     expect(lists).toHaveLength(2);
@@ -125,14 +130,18 @@ describe("more meanings", () => {
 
 describe("etymology", () => {
   test("opens to the whole text", async () => {
-    const user = renderRows(<EtymologyRow lemmaId={3} />);
+    const user = renderRows(
+      <EtymologyRow lemmaId={3} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
     const paragraph = (await screen.findByText(/From the verb/)).closest("p");
     expect(paragraph).toHaveTextContent("From the verb كَتَبَ (kataba).");
   });
 
   test("shows arabic inside it in the arabic face", async () => {
-    const user = renderRows(<EtymologyRow lemmaId={3} />);
+    const user = renderRows(
+      <EtymologyRow lemmaId={3} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
     const paragraph = (await screen.findByText(/From the verb/)).closest("p");
     const arabic = paragraph?.querySelector('[lang="ar"]');
@@ -140,7 +149,9 @@ describe("etymology", () => {
   });
 
   test("shows markup as written, and does not read it as html", async () => {
-    const user = renderRows(<EtymologyRow lemmaId={0} />);
+    const user = renderRows(
+      <EtymologyRow lemmaId={0} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
     const paragraph = (await screen.findByText(/From Proto-Semitic/)).closest(
       "p",
@@ -158,7 +169,9 @@ describe("loading and failing", () => {
         return HttpResponse.json({ "3": "From the verb." });
       }),
     );
-    const user = renderRows(<EtymologyRow lemmaId={3} />);
+    const user = renderRows(
+      <EtymologyRow lemmaId={3} data={FIXTURE_DICTIONARY} />,
+    );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
     expect(screen.getByRole("status")).toHaveTextContent("Loading…");
     expect(await screen.findByText("From the verb.")).toBeInTheDocument();
@@ -169,8 +182,8 @@ describe("loading and failing", () => {
     dictionaryServer.use(failingDetailFileHandler("etymology"));
     const user = renderRows(
       <>
-        <MoreMeaningsRow lemmaId={2} />
-        <EtymologyRow lemmaId={3} />
+        <MoreMeaningsRow lemmaId={2} data={FIXTURE_DICTIONARY} />
+        <EtymologyRow lemmaId={3} data={FIXTURE_DICTIONARY} />
       </>,
     );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
@@ -190,8 +203,8 @@ describe("loading and failing", () => {
     dictionaryServer.use(failingDetailFileHandler("etymology"));
     const user = renderRows(
       <>
-        <MoreMeaningsRow lemmaId={2} />
-        <EtymologyRow lemmaId={3} />
+        <MoreMeaningsRow lemmaId={2} data={FIXTURE_DICTIONARY} />
+        <EtymologyRow lemmaId={3} data={FIXTURE_DICTIONARY} />
       </>,
     );
     await user.click(screen.getByRole("button", { name: "Etymology" }));
