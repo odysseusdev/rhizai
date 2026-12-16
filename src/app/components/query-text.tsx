@@ -1,7 +1,5 @@
+import { ARABIC_CHARACTER } from "../../lib/arabic/characters";
 import { Arabic, type ArabicSize } from "./arabic";
-
-/** matches arabic letters, so a query is shown in the arabic face when it is arabic */
-const ARABIC_LETTER: RegExp = /[؀-ۿ]/;
 
 type QueryTextProps = {
   /** what was searched */
@@ -21,7 +19,7 @@ export function QueryText({
   query,
   size = "inline",
 }: QueryTextProps): React.JSX.Element {
-  return ARABIC_LETTER.test(query) ? (
+  return ARABIC_CHARACTER.test(query) ? (
     <Arabic size={size}>{query}</Arabic>
   ) : (
     <bdi>{query}</bdi>

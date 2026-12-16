@@ -31,7 +31,7 @@ export function findPrefixRange(
 ): { start: number; end: number } {
   const start: number = lowerBound(sortedKeys, prefix);
   // every string that starts with the prefix sorts before the prefix plus the highest code unit
-  const end: number = lowerBound(sortedKeys, `${prefix}￿`);
+  const end: number = lowerBound(sortedKeys, `${prefix}\uFFFF`);
   return { start, end };
 }
 

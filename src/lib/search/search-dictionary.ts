@@ -1,3 +1,4 @@
+import { ARABIC_CHARACTER } from "../arabic/characters";
 import { normalise } from "../arabic/normalise";
 import type { DictionaryData } from "../schema";
 import type { SearchIndex, TokenIndex } from "./build-search-index";
@@ -68,9 +69,6 @@ const EMPTY_RESULTS: SearchResults = {
   patternsFrom: "query",
   totalsAreLowerBounds: false,
 };
-
-/** matches arabic letters, so a query with any is searched as arabic */
-const ARABIC_LETTER: RegExp = /[؀-ۿ]/;
 
 /**
  * removes spaces, for comparing root letters and pattern templates.
@@ -443,7 +441,7 @@ export function searchDictionary(
   let patternIds: number[];
   let hitLimit: boolean = false;
 
-  if (ARABIC_LETTER.test(query)) {
+  if (ARABIC_CHARACTER.test(query)) {
     const key: string = normalise(query);
     const arabic = matchArabicWords(data, index, key);
     rankedWords = addAttachedMatches(data, key, arabic.words);

@@ -1,14 +1,13 @@
+import { ARABIC_MARK } from "../../src/lib/arabic/characters";
+
 /** one letter of a vocalised word, with whether it carries a shadda (doubling mark) */
 export type Letter = { character: string; doubled: boolean };
 
 /** the shadda mark, which doubles the letter before it */
-const SHADDA: string = "ّ";
-
-/** harakat, dagger alef and tatweel, which are not letters of the skeleton */
-const NON_LETTER_MARKS: RegExp = /[ً-ِْ-ٰٟـ]/;
+const SHADDA: string = "\u0651";
 
 /** hamza written on alef, waw or yeh, which all stand for the root letter hamza */
-export const HAMZA_SEATS: RegExp = /[أإآؤئ]/;
+export const HAMZA_SEATS: RegExp = /[\u0623\u0625\u0622\u0624\u0626]/;
 
 /**
  * splits a vocalised word into letters, folding each shadda into the letter before it.
@@ -21,7 +20,7 @@ export function toLetters(vocalised: string): Letter[] {
     const previous: Letter | undefined = letters.at(-1);
     if (character === SHADDA && previous !== undefined) {
       letters[letters.length - 1] = { ...previous, doubled: true };
-    } else if (!NON_LETTER_MARKS.test(character) && character !== SHADDA) {
+    } else if (!ARABIC_MARK.test(character)) {
       letters.push({ character, doubled: false });
     }
   }
@@ -41,7 +40,7 @@ const SUKUN: string = "\u0652";
 export function vowelShape(vocalised: string): string[] {
   const marks: string[][] = [];
   for (const character of vocalised) {
-    if (NON_LETTER_MARKS.test(character) || character === SHADDA) {
+    if (ARABIC_MARK.test(character)) {
       if (character !== SUKUN) {
         marks[marks.length - 1]?.push(character);
       }

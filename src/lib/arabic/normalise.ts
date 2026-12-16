@@ -1,5 +1,4 @@
-/** harakat and other combining marks (fathatan to sukun, superscript alef), plus tatweel */
-const IGNORED_MARKS: RegExp = /[ً-ٰٟـ]/g;
+import { ARABIC_MARKS } from "./characters";
 
 /**
  * the one arabic normalisation, shared by the build and the app so they cannot drift.
@@ -9,7 +8,7 @@ const IGNORED_MARKS: RegExp = /[ً-ٰٟـ]/g;
  */
 export function normalise(text: string): string {
   return text
-    .replace(IGNORED_MARKS, "")
+    .replace(ARABIC_MARKS, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي");
