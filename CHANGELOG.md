@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1](https://github.com/odysseusdev/rhizai/compare/v1.4.0...v1.4.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **app:** read the latest swipe handler with useEffectEvent ([#51](https://github.com/odysseusdev/rhizai/issues/51)) ([1b07b6d](https://github.com/odysseusdev/rhizai/commit/1b07b6dcff1e75188571ecd599b041a33adef913))
+* **app:** stop the landing pill fetching the dictionary on mount ([#48](https://github.com/odysseusdev/rhizai/issues/48)) ([9e5c302](https://github.com/odysseusdev/rhizai/commit/9e5c302ec524a7e42f33dfbc9a6201ae9417716a))
+* **search:** open a root on the same verb its word list starts with ([#50](https://github.com/odysseusdev/rhizai/issues/50)) ([ea59940](https://github.com/odysseusdev/rhizai/commit/ea59940e019abbe3eda4ab2a40c4ba744e4ccb98))
+
 ## [1.4.0](https://github.com/odysseusdev/rhizai/compare/v1.3.1...v1.4.0) (2026-12-15)
 
 
