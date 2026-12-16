@@ -85,7 +85,7 @@ export function renderDetailFiles(
  * @param items the array items
  * @returns json text ending in a newline
  */
-export function formatArrayLines(items: readonly unknown[]): string {
+function formatArrayLines(items: readonly unknown[]): string {
   if (items.length === 0) {
     return "[]\n";
   }
@@ -97,7 +97,7 @@ export function formatArrayLines(items: readonly unknown[]): string {
  * @param record the object to write
  * @returns json text ending in a newline
  */
-export function formatObjectLines(record: Record<string, unknown>): string {
+function formatObjectLines(record: Record<string, unknown>): string {
   const entries: [string, unknown][] = Object.entries(record);
   if (entries.length === 0) {
     return "{}\n";

@@ -3,7 +3,7 @@ import { HAMZA_SEATS, type Letter, toLetters } from "../patterns/letters";
 import type { InferenceMethod } from "./registry";
 
 /** the method name recorded as `rootSource` */
-export const VERB_FORMS_METHOD_NAME: string = "verb-forms";
+const VERB_FORMS_METHOD_NAME: string = "verb-forms";
 
 /** alef and alef maqsura in a radical slot could be waw, yeh or hamza, so the form rules cannot say which */
 const AMBIGUOUS_RADICALS: RegExp = /[اى]/;

@@ -37,7 +37,7 @@ export type InferenceMethod = {
  * @param lemmas lemmas with explicit roots already attached
  * @returns the counts by root letters
  */
-export function countExplicitRoots(
+function countExplicitRoots(
   lemmas: readonly ExtractedLemma[],
 ): Map<string, number> {
   const counts: Map<string, number> = new Map();
@@ -54,7 +54,7 @@ export function countExplicitRoots(
  * @param lemmas lemmas, some with roots
  * @returns the roots found for each verb headword
  */
-export function collectVerbRoots(
+function collectVerbRoots(
   lemmas: readonly ExtractedLemma[],
 ): Map<string, string[]> {
   const roots: Map<string, string[]> = new Map();

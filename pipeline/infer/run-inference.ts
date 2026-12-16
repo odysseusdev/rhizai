@@ -8,7 +8,7 @@ import { verbFormsMethod } from "./verb-forms";
 import { weakSlotMethod } from "./weak-slot";
 
 /** the lemmas after inference, with how each method and noun pattern scored */
-export type InferenceResult = {
+type InferenceResult = {
   lemmas: ExtractedLemma[];
   /** one score per method, in the order they ran */
   scores: MethodScore[];

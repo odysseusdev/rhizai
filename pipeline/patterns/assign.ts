@@ -13,7 +13,7 @@ export const MAX_EXAMPLES: number = 5;
 const NOUN_PARTS_OF_SPEECH: ReadonlySet<string> = new Set(["noun", "adj"]);
 
 /** the pattern table plus the lemmas, now pointing at their pattern by id */
-export type PatternAssignment = {
+type PatternAssignment = {
   patterns: Pattern[];
   lemmas: ExtractedLemma[];
 };

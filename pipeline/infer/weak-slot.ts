@@ -4,7 +4,7 @@ import type { InferenceContext, InferenceMethod } from "./registry";
 import { readFormTag, readVerbStem } from "./verb-forms";
 
 /** the method name recorded as `rootSource` */
-export const WEAK_SLOT_METHOD_NAME: string = "weak-slot";
+const WEAK_SLOT_METHOD_NAME: string = "weak-slot";
 
 /** the letters an alef or alef maqsura in the stem can stand for */
 const WEAK_RADICAL_OPTIONS: readonly string[] = ["و", "ي"];

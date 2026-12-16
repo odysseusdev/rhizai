@@ -1,5 +1,7 @@
+import { asRecord } from "../json";
+
 /** a sense of a dump entry, cut down to what the pipeline uses */
-export type SourceSense = {
+type SourceSense = {
   glosses: string[];
   tags: string[];
   /** true when the sense points at another word (plural of, verbal noun of, ...) */
@@ -59,18 +61,6 @@ export class DumpFormatError extends Error {
     super(`unexpected dump format at line ${lineNumber}: ${reason}`);
     this.name = "DumpFormatError";
   }
-}
-
-/**
- * @param value anything parsed from json
- * @returns the value as a plain object, or null if it is not one
- */
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-    // as: narrowed to a non-null, non-array object just above
-    return value as Record<string, unknown>;
-  }
-  return null;
 }
 
 /**

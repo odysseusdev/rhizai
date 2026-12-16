@@ -16,7 +16,7 @@ export const DETAIL_FILES = {
 } as const;
 
 /** where a root came from: wiktionary, or the name of the inference method */
-export type RootSource = "explicit" | (string & {});
+type RootSource = "explicit" | (string & {});
 
 /** lemmas.json entry. a lemma's id is its array index. */
 export type Lemma = {

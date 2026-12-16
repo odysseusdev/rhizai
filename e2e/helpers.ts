@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 /** storage key the app uses for the theme choice */
-export const THEME_STORAGE_KEY = "rhizai-theme";
+const THEME_STORAGE_KEY = "rhizai-theme";
 
 /**
  * makes the next page loads start in a theme, the same way a saved choice would.

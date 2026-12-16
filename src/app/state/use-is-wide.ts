@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** the width the frame switches to two panes at. it is tailwind's `md` (48rem), the same breakpoint the css uses. */
-export const WIDE_QUERY = "(min-width: 48rem)";
+const WIDE_QUERY = "(min-width: 48rem)";
 
 /**
  * subscribes to the wide-screen query.

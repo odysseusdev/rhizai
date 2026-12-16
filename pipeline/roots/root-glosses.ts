@@ -1,12 +1,4 @@
-import { readFile } from "node:fs/promises";
-
-/** one hand-written root entry in data/curated/root-glosses.json */
-export type RootGlossEntry = {
-  /** root letters separated by spaces, e.g. "ك ت ب" */
-  root: string;
-  /** the root's core idea in plain english, e.g. "writing" */
-  gloss: string;
-};
+import { asRecord, readCuratedJson } from "../json";
 
 /** raised when the curated gloss file is not valid, with every problem listed */
 export class RootGlossError extends Error {
@@ -39,11 +31,7 @@ export function validateRootGlosses(value: unknown): Map<string, string> {
   const glosses: Map<string, string> = new Map();
   value.forEach((item: unknown, position: number) => {
     const where = `entry ${position + 1}`;
-    const record =
-      typeof item === "object" && item !== null
-        ? // as: narrowed to a non-null object just above, and every field is checked below
-          (item as Record<string, unknown>)
-        : null;
+    const record = asRecord(item);
     if (
       record === null ||
       typeof record.root !== "string" ||
@@ -82,14 +70,9 @@ export function validateRootGlosses(value: unknown): Map<string, string> {
 export async function loadRootGlosses(
   filePath: string,
 ): Promise<Map<string, string>> {
-  const text: string = await readFile(filePath, "utf8");
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    throw new RootGlossError([
-      `${filePath} is not valid json: ${error instanceof Error ? error.message : String(error)}`,
-    ]);
-  }
+  const parsed: unknown = await readCuratedJson(
+    filePath,
+    (problems) => new RootGlossError(problems),
+  );
   return validateRootGlosses(parsed);
 }

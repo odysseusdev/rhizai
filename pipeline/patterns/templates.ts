@@ -1,7 +1,7 @@
 import { type Letter, toLetters } from "./letters";
 
 /** one position of a template: a root letter, or a fixed letter that belongs to the pattern */
-export type Slot =
+type Slot =
   | { kind: "radical"; position: 1 | 2 | 3; doubled: boolean }
   | { kind: "fixed"; character: string };
 

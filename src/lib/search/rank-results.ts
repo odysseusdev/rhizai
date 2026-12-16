@@ -14,8 +14,6 @@ export const MATCH_RANK = {
   prefixForm: 5,
 } as const;
 
-export type MatchRank = (typeof MATCH_RANK)[keyof typeof MATCH_RANK];
-
 /** a word that matched, with what is needed to put it in order */
 export type RankedWord = {
   lemmaId: number;

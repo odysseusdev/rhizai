@@ -1,5 +1,4 @@
 import { createContext, type ReactNode, useContext } from "react";
-import { toSimpleTransliteration } from "../../lib/transliteration/to-simple-transliteration";
 import { useStoredSetting } from "./stored-setting";
 import {
   TRANSLITERATION_STYLE_SETTING,
@@ -52,14 +51,4 @@ export function useTransliterationStyle(): TransliterationStyleContextValue {
     );
   }
   return value;
-}
-
-/**
- * gives a function that writes scholarly transliteration in the chosen style.
- * @returns the formatter
- */
-export function useFormatTransliteration(): (scholarly: string) => string {
-  const { style } = useTransliterationStyle();
-  return (scholarly: string): string =>
-    style === "simple" ? toSimpleTransliteration(scholarly) : scholarly;
 }

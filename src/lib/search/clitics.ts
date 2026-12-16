@@ -1,5 +1,5 @@
 /** what kind of word a particle can sit in front of */
-export type StemNeeds = "any" | "nominal" | "nominalOrVerb" | "verb";
+type StemNeeds = "any" | "nominal" | "nominalOrVerb" | "verb";
 
 /** a particle or pronoun that can be written onto a word, and what it means in English */
 type Clitic = {

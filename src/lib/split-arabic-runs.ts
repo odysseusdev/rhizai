@@ -4,7 +4,7 @@ const ARABIC_RUN: RegExp =
   /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
 
 /** a stretch of text, and whether it is arabic */
-export type TextRun = { text: string; isArabic: boolean };
+type TextRun = { text: string; isArabic: boolean };
 
 /**
  * cuts text into its arabic runs and the text between them, so the arabic can be shown in the arabic face.

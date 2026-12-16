@@ -31,15 +31,15 @@ const PATTERN_SOURCE_WORDS: number = 30;
 const MAX_PREFIX_KEYS: number = 4000;
 
 /** a word result. when it was reached through an inflected form, `matchedForm` says which. */
-export type WordResult = {
+type WordResult = {
   lemmaId: number;
   matchedForm?: { form: string; labelId?: number };
 };
 
-export type RootResult = { rootId: number };
+type RootResult = { rootId: number };
 
 /** a pattern result with a word that shows it */
-export type PatternResult = { patternId: number; exampleLemmaId?: number };
+type PatternResult = { patternId: number; exampleLemmaId?: number };
 
 export type SearchResults = {
   /** the query as typed, trimmed */
@@ -165,7 +165,12 @@ function matchArabicWords(
   const best: Map<number, ArabicMatch> = new Map();
   const headwordKeys: Map<number, string> = new Map();
 
-  const consider = (formKey: string, isExact: boolean): void => {
+  /**
+   * records each word a form key reaches, keeping the best rank seen for each word.
+   * @param formKey the normalised form to read
+   * @param isExact whether the key is the whole query (rather than one it starts)
+   */
+  function consider(formKey: string, isExact: boolean): void {
     for (const [lemmaId, labelId] of data.forms[formKey] ?? []) {
       let headwordKey: string | undefined = headwordKeys.get(lemmaId);
       if (headwordKey === undefined) {
@@ -198,7 +203,7 @@ function matchArabicWords(
       }
       best.set(lemmaId, match);
     }
-  };
+  }
 
   if (data.forms[key] !== undefined) {
     consider(key, true);

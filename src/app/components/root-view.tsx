@@ -10,7 +10,7 @@ import { partOfSpeechName } from "./part-of-speech";
 import { SourceLine } from "./source-line";
 
 /** how many words the root view lists before "Show all" */
-export const ROOT_WORDS_SHOWN = 10;
+const ROOT_WORDS_SHOWN = 10;
 
 type RootViewProps = {
   data: DictionaryData;

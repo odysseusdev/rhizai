@@ -25,7 +25,7 @@ function fixedLetterMatches(wordLetter: string, fixed: string): boolean {
  * @param template the template
  * @returns the three letters in the root slots, or null when the word does not fit
  */
-export function matchTemplate(
+function matchTemplate(
   letters: readonly Letter[],
   template: PatternTemplate,
 ): [string, string, string] | null {

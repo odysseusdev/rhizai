@@ -4,21 +4,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { TRANSLITERATION_STYLE_SETTING } from "./transliteration-style";
 import {
   TransliterationStyleProvider,
-  useFormatTransliteration,
   useTransliterationStyle,
 } from "./transliteration-style-provider";
 
 /**
- * shows the style, formats a word, and has a button per style.
+ * shows the style and has a button per style.
  * @returns the test element
  */
 function Probe(): React.JSX.Element {
   const { style, setStyle } = useTransliterationStyle();
-  const format = useFormatTransliteration();
   return (
     <div>
       <output aria-label="style">{style}</output>
-      <output aria-label="word">{format("kātib")}</output>
       <button type="button" onClick={() => setStyle("simple")}>
         simple
       </button>
@@ -42,17 +39,16 @@ beforeEach(() => window.localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
 describe("TransliterationStyleProvider", () => {
-  test("starts scholarly and leaves the word as it is", () => {
+  test("starts scholarly", () => {
     renderProbe();
     expect(screen.getByLabelText("style")).toHaveTextContent("scholarly");
-    expect(screen.getByLabelText("word")).toHaveTextContent("kātib");
   });
 
-  test("choosing simple changes the word and survives a reload", async () => {
+  test("choosing simple is stored and survives a reload", async () => {
     const user = userEvent.setup();
     const first = renderProbe();
     await user.click(screen.getByRole("button", { name: "simple" }));
-    expect(screen.getByLabelText("word")).toHaveTextContent("kaatib");
+    expect(screen.getByLabelText("style")).toHaveTextContent("simple");
     expect(window.localStorage.getItem(TRANSLITERATION_STYLE_SETTING.key)).toBe(
       "simple",
     );
@@ -78,7 +74,7 @@ describe("TransliterationStyleProvider", () => {
     renderProbe();
     expect(screen.getByLabelText("style")).toHaveTextContent("scholarly");
     await user.click(screen.getByRole("button", { name: "simple" }));
-    expect(screen.getByLabelText("word")).toHaveTextContent("kaatib");
+    expect(screen.getByLabelText("style")).toHaveTextContent("simple");
   });
 
   test("using the hook outside a provider says so", () => {

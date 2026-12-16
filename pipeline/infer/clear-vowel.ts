@@ -8,7 +8,7 @@ import type { InferenceMethod } from "./registry";
 import { readFormTag, readVerbStem } from "./verb-forms";
 
 /** the method name recorded as `rootSource` */
-export const CLEAR_VOWEL_METHOD_NAME: string = "clear-vowel";
+const CLEAR_VOWEL_METHOD_NAME: string = "clear-vowel";
 
 /** damma and kasra, the short vowels written before a long ū and ī */
 const DAMMA: string = "\u064F";

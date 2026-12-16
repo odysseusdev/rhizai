@@ -2,7 +2,7 @@ import type { ExtractedLemma } from "../extract/lemmas";
 import type { InferenceContext, InferenceMethod } from "./registry";
 
 /** the method name recorded as `rootSource` */
-export const INHERIT_METHOD_NAME: string = "inherit-from-verb";
+const INHERIT_METHOD_NAME: string = "inherit-from-verb";
 
 /** sense tags that mark a verbal noun or a participle, the words that share their verb's root */
 const DERIVED_TAGS: ReadonlySet<string> = new Set([

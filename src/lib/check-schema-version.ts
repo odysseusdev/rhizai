@@ -1,6 +1,6 @@
 import type { Manifest } from "./schema";
 
-export type SchemaCheck =
+type SchemaCheck =
   | { ok: true }
   | { ok: false; expected: number; found: number };
 

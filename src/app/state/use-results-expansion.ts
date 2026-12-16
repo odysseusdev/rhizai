@@ -2,13 +2,13 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import type { ResultFilter, ResultGroup } from "../../lib/search/result-filter";
 
 /** how many rows each group lists in the all view to start with */
-export const DEFAULT_LISTED: number = 5;
+const DEFAULT_LISTED: number = 5;
 
 /** how many rows a picked group lists to start with, and how many more each press of its Show more adds */
-export const PICKED_STEP: number = 25;
+const PICKED_STEP: number = 25;
 
 /** how many more rows each press of Show more adds to a column of the all view on a wide screen */
-export const WIDE_STEP: number = 10;
+const WIDE_STEP: number = 10;
 
 /** how far the groups have been expanded */
 type Expansion = {

@@ -9,7 +9,7 @@ import {
 } from "./size-budget";
 
 /** what the build summary prints */
-export type SummaryInput = {
+type SummaryInput = {
   dataVersion: string;
   pipelineVersion: string;
   lemmas: readonly ExtractedLemma[];
@@ -55,7 +55,7 @@ function padLeft(text: string, width: number): string {
  * @param methodNames the inference methods in the order they ran
  * @returns the source and its count, explicit first, then each method, then lemmas with no root
  */
-export function countByRootSource(
+function countByRootSource(
   lemmas: readonly ExtractedLemma[],
   methodNames: readonly string[],
 ): [string, number][] {

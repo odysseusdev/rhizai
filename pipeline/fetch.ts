@@ -6,11 +6,11 @@ import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import { CACHE_DIR, DUMP_META_PATH, DUMP_PATH } from "./paths";
 
 /** where the arabic dump is published */
-export const DUMP_URL: string =
+const DUMP_URL: string =
   "https://kaikki.org/dictionary/Arabic/kaikki.org-dictionary-Arabic.jsonl";
 
 /** the sidecar written next to the dump */
-export type DumpMeta = {
+type DumpMeta = {
   /** dump date as calver, e.g. "2026.10.30" */
   dataVersion: string;
   sourceUrl: string;
@@ -26,19 +26,6 @@ export function dateToCalver(date: Date): string {
   const month: string = String(date.getUTCMonth() + 1).padStart(2, "0");
   const day: string = String(date.getUTCDate()).padStart(2, "0");
   return `${year}.${month}.${day}`;
-}
-
-/**
- * converts an iso date (`2026-10-30`) to calver (`2026.10.30`).
- * @param isoDate a `YYYY-MM-DD` date
- * @returns calver as `YYYY.MM.DD`
- * @throws {Error} when the input is not a `YYYY-MM-DD` date
- */
-export function isoDateToCalver(isoDate: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
-    throw new Error(`expected a YYYY-MM-DD date, got "${isoDate}"`);
-  }
-  return isoDate.replaceAll("-", ".");
 }
 
 /**
@@ -68,7 +55,7 @@ export function lastModifiedToCalver(lastModified: string | null): string {
  * @returns the sidecar that was written
  * @throws {Error} when the request fails or the date cannot be read
  */
-export async function fetchDump(): Promise<DumpMeta> {
+async function fetchDump(): Promise<DumpMeta> {
   const response: Response = await fetch(DUMP_URL);
   if (!response.ok || response.body === null) {
     throw new Error(`could not download ${DUMP_URL}: http ${response.status}`);
