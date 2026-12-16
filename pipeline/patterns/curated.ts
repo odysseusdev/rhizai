@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { asRecord, readCuratedJson } from "../json";
 import { toLetters } from "./letters";
 import { TEMPLATES } from "./templates";
 
@@ -17,7 +17,7 @@ const VERB_FORM_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 /** what makes a word match a curated pattern: a noun template, or a verb form */
-export type CuratedMatch =
+type CuratedMatch =
   | { kind: "noun"; templateId: string }
   | { kind: "verb"; formTag: string };
 
@@ -40,6 +40,19 @@ export class CuratedPatternError extends Error {
 }
 
 /**
+ * @param text a template or its vocalised display
+ * @returns its letters and doubling, hamza on alef folded, so the two spellings can be compared
+ */
+function skeletonOf(text: string): string {
+  return toLetters(text)
+    .map(
+      (letter) =>
+        letter.character.replace(/[أإآٱ]/, "ا") + (letter.doubled ? "ّ" : ""),
+    )
+    .join("");
+}
+
+/**
  * checks the curated pattern list.
  * rules: a list of entries with a template, a meaning, and exactly one of `nounTemplate` (an id from the matcher's
  * template table) or `verbForm` (form-i to form-x). no duplicate templates, no empty meaning.
@@ -54,27 +67,12 @@ export function validateCuratedPatterns(value: unknown): CuratedPattern[] {
   const knownTemplateIds: ReadonlySet<string> = new Set(
     TEMPLATES.map((template) => template.id),
   );
-  /**
-   * @param text a template or its vocalised display
-   * @returns its letters and doubling, hamza on alef folded, so the two spellings can be compared
-   */
-  const skeletonOf = (text: string): string =>
-    toLetters(text)
-      .map(
-        (letter) =>
-          letter.character.replace(/[أإآٱ]/, "ا") + (letter.doubled ? "ّ" : ""),
-      )
-      .join("");
   const problems: string[] = [];
   const seen: Set<string> = new Set();
   const patterns: CuratedPattern[] = [];
   value.forEach((item: unknown, position: number) => {
     const where = `entry ${position + 1}`;
-    const record: Record<string, unknown> | null =
-      typeof item === "object" && item !== null
-        ? // as: narrowed to a non-null object just above, and every field is checked below
-          (item as Record<string, unknown>)
-        : null;
+    const record: Record<string, unknown> | null = asRecord(item);
     if (
       record === null ||
       typeof record.template !== "string" ||
@@ -142,14 +140,9 @@ export function validateCuratedPatterns(value: unknown): CuratedPattern[] {
 export async function loadCuratedPatterns(
   filePath: string,
 ): Promise<CuratedPattern[]> {
-  const text: string = await readFile(filePath, "utf8");
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    throw new CuratedPatternError([
-      `${filePath} is not valid json: ${error instanceof Error ? error.message : String(error)}`,
-    ]);
-  }
+  const parsed: unknown = await readCuratedJson(
+    filePath,
+    (problems) => new CuratedPatternError(problems),
+  );
   return validateCuratedPatterns(parsed);
 }

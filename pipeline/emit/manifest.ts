@@ -1,13 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { type Manifest, SCHEMA_VERSION } from "../../src/lib/schema";
+import { asRecord } from "../json";
 import { PIPELINE_VERSION } from "../version";
 
 /** where the data comes from, for the manifest and the app's about screen */
-export const DATA_SOURCE: string =
+const DATA_SOURCE: string =
   "kaikki.org Arabic dictionary extract of English Wiktionary (wiktextract)";
 
 /** the licence the shipped data is under, including derived roots and curated meanings */
-export const DATA_LICENCE: string = "CC BY-SA 4.0";
+const DATA_LICENCE: string = "CC BY-SA 4.0";
 
 /** a dump date written as calver, e.g. 2026.10.30 */
 const CALVER: RegExp = /^\d{4}\.\d{2}\.\d{2}$/;
@@ -55,11 +56,7 @@ export async function resolveDataVersion(
   } catch {
     throw new DataVersionError(`${sidecarPath} is not valid json`);
   }
-  const version: unknown =
-    typeof parsed === "object" && parsed !== null
-      ? // as: narrowed to a non-null object just above, and the field is checked below
-        (parsed as Record<string, unknown>).dataVersion
-      : undefined;
+  const version: unknown = asRecord(parsed)?.dataVersion;
   if (typeof version !== "string" || !CALVER.test(version)) {
     throw new DataVersionError(
       `${sidecarPath} has no valid dataVersion, like 2026.10.30`,

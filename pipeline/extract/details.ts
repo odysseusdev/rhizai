@@ -50,7 +50,13 @@ const VERB_PART_ORDER: readonly string[] = [
  * @returns the plain label, or null when the row is not a principal part
  */
 function verbPartLabel(tags: string[]): string | null {
-  const has = (tag: string): boolean => tags.includes(tag);
+  /**
+   * @param tag a tag to look for
+   * @returns whether the row has it
+   */
+  function has(tag: string): boolean {
+    return tags.includes(tag);
+  }
   if (has("noun-from-verb") || has("verbal-noun")) {
     return "verbal noun";
   }

@@ -9,16 +9,16 @@ import {
 } from "./registry";
 
 /** the method name recorded as `rootSource` */
-export const NOUN_PATTERNS_METHOD_NAME: string = "noun-patterns";
+const NOUN_PATTERNS_METHOD_NAME: string = "noun-patterns";
 
 /** the method's own bar, the same 95% every method has */
-export const NOUN_PATTERNS_BAR: number = 0.95;
+const NOUN_PATTERNS_BAR: number = 0.95;
 
 /** a pattern is only used when it scores at least this share of its checkable examples */
-export const PATTERN_BAR: number = 0.9;
+const PATTERN_BAR: number = 0.9;
 
 /** a pattern needs at least this many checkable examples before it is trusted */
-export const PATTERN_MIN_EXAMPLES: number = 8;
+const PATTERN_MIN_EXAMPLES: number = 8;
 
 /** only nouns and adjectives are matched, since the templates describe those */
 const MATCHED_PARTS_OF_SPEECH: ReadonlySet<string> = new Set(["noun", "adj"]);

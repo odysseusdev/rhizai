@@ -82,7 +82,7 @@ export function extractLemma(entry: SourceEntry): ExtractedLemma | null {
  * @param lemmas lemmas in any order
  * @returns a new array in the stable output order
  */
-export function sortLemmas(lemmas: ExtractedLemma[]): ExtractedLemma[] {
+function sortLemmas(lemmas: ExtractedLemma[]): ExtractedLemma[] {
   return [...lemmas].sort((left, right) => {
     const byWord: number = compareText(
       normalise(left.headword),

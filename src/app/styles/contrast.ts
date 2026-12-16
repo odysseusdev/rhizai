@@ -32,7 +32,7 @@ export function parseOklch(value: string): Oklch | null {
  * @param colour the oklch colour
  * @returns red, green and blue as linear values from 0 to 1
  */
-export function oklchToLinearSrgb(colour: Oklch): [number, number, number] {
+function oklchToLinearSrgb(colour: Oklch): [number, number, number] {
   const hueRadians: number = (colour.hue * Math.PI) / 180;
   const a: number = colour.chroma * Math.cos(hueRadians);
   const b: number = colour.chroma * Math.sin(hueRadians);
@@ -42,7 +42,13 @@ export function oklchToLinearSrgb(colour: Oklch): [number, number, number] {
     (colour.lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s: number =
     (colour.lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const clamp = (channel: number): number => Math.min(1, Math.max(0, channel));
+  /**
+   * @param channel a linear channel value
+   * @returns the value held between 0 and 1
+   */
+  function clamp(channel: number): number {
+    return Math.min(1, Math.max(0, channel));
+  }
   return [
     clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
     clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
@@ -55,7 +61,7 @@ export function oklchToLinearSrgb(colour: Oklch): [number, number, number] {
  * @param colour the oklch colour
  * @returns luminance from 0 (black) to 1 (white)
  */
-export function relativeLuminance(colour: Oklch): number {
+function relativeLuminance(colour: Oklch): number {
   const [red, green, blue] = oklchToLinearSrgb(colour);
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }

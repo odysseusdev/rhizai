@@ -107,24 +107,3 @@ export function scoreMethod(
     clearsBar: precision === null || precision >= method.bar,
   };
 }
-
-/**
- * scores every method and stops the build when any misses its bar.
- * @param methods the enabled methods
- * @param lemmas lemmas with explicit roots attached
- * @returns the scores, in method order, for the build summary
- * @throws {MethodBelowBarError} naming every method under its bar
- */
-export function scoreAndEnforce(
-  methods: readonly InferenceMethod[],
-  lemmas: readonly ExtractedLemma[],
-): MethodScore[] {
-  const scores: MethodScore[] = methods.map((method) =>
-    scoreMethod(method, lemmas),
-  );
-  const failures: MethodScore[] = scores.filter((score) => !score.clearsBar);
-  if (failures.length > 0) {
-    throw new MethodBelowBarError(failures);
-  }
-  return scores;
-}

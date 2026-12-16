@@ -5,7 +5,7 @@ import { dataFileQuery, type FileLoadState } from "./data-file-query";
 import type { DetailFileName } from "./dictionary-schemas";
 
 /** where one detail file is: waiting or arriving, failed, or here */
-export type DetailFileState<Name extends DetailFileName> = FileLoadState<{
+type DetailFileState<Name extends DetailFileName> = FileLoadState<{
   data: DetailData[Name];
 }>;
 

@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "./use-directed-navigate";
+import { prefersReducedMotion } from "./reduced-motion";
 
 /** how long the pill takes to move into the bottom bar, in milliseconds */
 const PILL_MOVE_MS = 320;

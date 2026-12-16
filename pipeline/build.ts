@@ -30,7 +30,7 @@ export type BuildOptions = {
 };
 
 /** the files the build produced, and the text it prints */
-export type BuildResult = {
+type BuildResult = {
   /** file name to file text, none of it written yet */
   files: Record<string, string>;
   summary: string;

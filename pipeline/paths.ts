@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
 /** repo root, one level above pipeline/ */
-export const REPO_ROOT: string = join(import.meta.dirname, "..");
+const REPO_ROOT: string = join(import.meta.dirname, "..");
 
 /** where the downloaded dump and its sidecar live (gitignored) */
 export const CACHE_DIR: string = join(REPO_ROOT, ".cache");

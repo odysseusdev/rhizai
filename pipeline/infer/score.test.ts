@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExtractedLemma } from "../extract/lemmas";
 import { type InferenceMethod, runInference } from "./registry";
-import { MethodBelowBarError, scoreAndEnforce, scoreMethod } from "./score";
+import { MethodBelowBarError, scoreMethod } from "./score";
 
 /**
  * @param headword the headword
@@ -106,27 +106,14 @@ describe("scoreMethod", () => {
   });
 });
 
-describe("scoreAndEnforce", () => {
-  const perfect: InferenceMethod = stubMethod("perfect", 0.95, {
-    a: "ك ت ب",
-    b: "د ر س",
-  });
-  const sloppy: InferenceMethod = stubMethod("sloppy", 0.95, {
-    a: "ك ت ب",
-    b: "wrong",
-  });
-
-  it("returns scores when every method clears its bar", () => {
-    const scores = scoreAndEnforce([perfect], SCORED);
-    expect(scores).toHaveLength(1);
-    expect(scores[0]?.clearsBar).toBe(true);
-  });
-
-  it("fails the build and names a method under its bar", () => {
-    expect(() => scoreAndEnforce([perfect, sloppy], SCORED)).toThrow(
-      MethodBelowBarError,
-    );
-    expect(() => scoreAndEnforce([perfect, sloppy], SCORED)).toThrow(
+describe("MethodBelowBarError", () => {
+  it("names a method under its bar with its score", () => {
+    const sloppy: InferenceMethod = stubMethod("sloppy", 0.95, {
+      a: "ك ت ب",
+      b: "wrong",
+    });
+    const error = new MethodBelowBarError([scoreMethod(sloppy, SCORED)]);
+    expect(error.message).toMatch(
       /sloppy scored 50\.0% \(1 of 2\), bar 95\.0%/,
     );
   });

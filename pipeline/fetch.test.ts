@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dateToCalver, isoDateToCalver, lastModifiedToCalver } from "./fetch";
+import { dateToCalver, lastModifiedToCalver } from "./fetch";
 
 describe("calver conversion", () => {
-  it("turns an iso date into calver", () => {
-    expect(isoDateToCalver("2026-10-30")).toBe("2026.10.30");
-  });
-
-  it("rejects a bad iso date", () => {
-    expect(() => isoDateToCalver("30/10/2026")).toThrow("YYYY-MM-DD");
-  });
-
   it("zero pads single digit months and days", () => {
     expect(dateToCalver(new Date("2026-03-05T12:00:00Z"))).toBe("2026.03.05");
   });
