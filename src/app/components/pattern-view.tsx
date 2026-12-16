@@ -1,5 +1,5 @@
+import type { DictionaryData } from "@lib/schema";
 import type { RefObject } from "react";
-import type { DictionaryData } from "../../lib/schema";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { MemberRow } from "./member-row";

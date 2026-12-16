@@ -1,3 +1,4 @@
+import { searchDictionary } from "@lib/search/search-dictionary";
 import type { ComponentProps } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
@@ -8,7 +9,6 @@ import { wordPath } from "@/routes/paths";
 import { useSearchDraft } from "@/state/search-draft-provider";
 import { useIsWide } from "@/state/use-is-wide";
 import { wantsSearchFocus } from "@/state/use-search-text";
-import { searchDictionary } from "../../lib/search/search-dictionary";
 import { SearchPill } from "./search-pill";
 
 type UrlSearchPillProps = Omit<

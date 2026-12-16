@@ -1,6 +1,6 @@
+import type { DetailData } from "@lib/schema";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
-import type { DetailData } from "../../lib/schema";
 import { dataFileQuery, type FileLoadState } from "./data-file-query";
 import type { DetailFileName } from "./dictionary-schemas";
 

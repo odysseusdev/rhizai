@@ -1,6 +1,6 @@
+import type { EntryView } from "@lib/navigation-direction";
 import { cn } from "cn";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { EntryView } from "../../lib/navigation-direction";
 import { Arabic } from "./arabic";
 
 /** one tab: which view it opens, its english label, and the arabic shown under the label */

@@ -1,8 +1,8 @@
+import { toSimpleTransliteration } from "@lib/transliteration/to-simple-transliteration";
 import type { ComponentProps } from "react";
 import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import { useTransliterationStyle } from "@/state/transliteration-style-provider";
-import { toSimpleTransliteration } from "../../lib/transliteration/to-simple-transliteration";
 
 type TransliterationProps = Omit<ComponentProps<"span">, "children"> & {
   /** the transliteration as the data holds it (scholarly) */

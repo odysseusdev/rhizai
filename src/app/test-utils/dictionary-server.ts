@@ -1,14 +1,14 @@
-import { HttpResponse, http } from "msw";
-import { setupServer } from "msw/node";
 import {
   FIXTURE_DETAILS,
   FIXTURE_DICTIONARY,
-} from "../../lib/search/fixture-dictionary";
-import { DATA_FILE_URLS } from "../data/dictionary-files";
+} from "@lib/search/fixture-dictionary";
+import { HttpResponse, http } from "msw";
+import { setupServer } from "msw/node";
+import { DATA_FILE_URLS } from "@/data/dictionary-files";
 import type {
   DetailFileName,
   DictionaryFileName,
-} from "../data/dictionary-schemas";
+} from "@/data/dictionary-schemas";
 
 /** how many times each file has been requested since the last reset */
 export const requestCounts: Record<DictionaryFileName, number> = {

@@ -1,12 +1,12 @@
-import type { ReactNode } from "react";
-import { useRequiredDictionary } from "@/data/dictionary-provider";
-import { useIsWide } from "@/state/use-is-wide";
-import type { DictionaryData } from "../../lib/schema";
+import type { DictionaryData } from "@lib/schema";
 import {
   type EntryTarget,
   type ResolvedEntry,
   resolveEntry,
-} from "../../lib/search/resolve-entry";
+} from "@lib/search/resolve-entry";
+import type { ReactNode } from "react";
+import { useRequiredDictionary } from "@/data/dictionary-provider";
+import { useIsWide } from "@/state/use-is-wide";
 import { Frame } from "./frame";
 import { LoadState } from "./load-state";
 import { NotFound } from "./not-found";

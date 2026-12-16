@@ -1,6 +1,6 @@
+import type { EntryTarget } from "@lib/search/resolve-entry";
 import { useParams, useSearchParams } from "react-router";
 import { EntryScreen } from "@/components/entry-screen";
-import type { EntryTarget } from "../../lib/search/resolve-entry";
 import { parseEntryId } from "./paths";
 
 type EntryRouteProps = {

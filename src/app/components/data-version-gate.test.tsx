@@ -1,6 +1,6 @@
+import { SCHEMA_VERSION } from "@lib/schema";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { SCHEMA_VERSION } from "../../lib/schema";
 import { DataVersionGate } from "./data-version-gate";
 
 describe("DataVersionGate", () => {

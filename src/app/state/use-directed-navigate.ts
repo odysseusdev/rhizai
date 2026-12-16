@@ -1,5 +1,5 @@
+import type { NavigationDirection } from "@lib/navigation-direction";
 import { addTransitionType, startTransition } from "react";
-import type { NavigationDirection } from "../../lib/navigation-direction";
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**

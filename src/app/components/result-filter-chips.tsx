@@ -1,9 +1,9 @@
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   RESULT_FILTERS,
   type ResultFilter,
   type ResultGroup,
-} from "../../lib/search/result-filter";
+} from "@lib/search/result-filter";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { pickedToggleValue } from "./picked-toggle-value";
 
 /** the text on each chip */

@@ -15,7 +15,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/app/*"]
+      "@/*": ["./src/app/*"],
+      "@lib/*": ["./src/lib/*"]
     }
   },
   "include": [

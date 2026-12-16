@@ -1,6 +1,6 @@
+import { DETAIL_FLAGS, type DictionaryData } from "@lib/schema";
+import { splitGlosses } from "@lib/split-glosses";
 import { patternPath, rootPath } from "@/routes/paths";
-import { DETAIL_FLAGS, type DictionaryData } from "../../lib/schema";
-import { splitGlosses } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { DirectedLink } from "./directed-link";
 import { EntryHeader } from "./entry-header";

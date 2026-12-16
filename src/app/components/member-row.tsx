@@ -1,8 +1,8 @@
+import type { WideTab } from "@lib/navigation-direction";
+import type { DictionaryData, Lemma } from "@lib/schema";
+import { plainGloss } from "@lib/split-glosses";
 import type { ReactNode } from "react";
 import { wordPath } from "@/routes/paths";
-import type { WideTab } from "../../lib/navigation-direction";
-import type { DictionaryData, Lemma } from "../../lib/schema";
-import { plainGloss } from "../../lib/split-glosses";
 import { ResultRow } from "./result-row";
 
 type MemberRowProps = {

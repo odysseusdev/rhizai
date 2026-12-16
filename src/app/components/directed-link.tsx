@@ -1,7 +1,7 @@
+import type { NavigationDirection } from "@lib/navigation-direction";
 import type { ComponentProps, MouseEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
-import type { NavigationDirection } from "../../lib/navigation-direction";
 
 type DirectedLinkProps = ComponentProps<typeof Link> & {
   /** which way the view travels when the link is followed, so it slides like the tabs and swipes do. without it this is a plain link. */

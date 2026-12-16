@@ -15,8 +15,8 @@ import {
   fileHandler,
   requestCounts,
   resetRequestCounts,
-} from "../test-utils/dictionary-server";
-import { DictionaryWrapper } from "../test-utils/dictionary-wrapper";
+} from "@/test-utils/dictionary-server";
+import { DictionaryWrapper } from "@/test-utils/dictionary-wrapper";
 import {
   type DictionaryState,
   useRequestDictionary,

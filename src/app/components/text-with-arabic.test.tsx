@@ -1,8 +1,8 @@
+import { FIXTURE_DICTIONARY } from "@lib/search/fixture-dictionary";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
-import { FIXTURE_DICTIONARY } from "../../lib/search/fixture-dictionary";
-import { ReadingModeProvider } from "../state/reading-mode-provider";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { TextWithArabic } from "./text-with-arabic";
 
 /**

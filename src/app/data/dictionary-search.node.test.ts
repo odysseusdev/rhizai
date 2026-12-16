@@ -1,20 +1,17 @@
 import { readFile } from "node:fs/promises";
-import { beforeAll, describe, expect, it } from "vitest";
-import {
-  linkArabicRun,
-  resolveArabicLink,
-} from "../../lib/resolve-arabic-link";
-import type { DictionaryData } from "../../lib/schema";
-import { baseWordOfRoot } from "../../lib/search/base-word-of-root";
+import { linkArabicRun, resolveArabicLink } from "@lib/resolve-arabic-link";
+import type { DictionaryData } from "@lib/schema";
+import { baseWordOfRoot } from "@lib/search/base-word-of-root";
 import {
   buildSearchIndex,
   type SearchIndex,
-} from "../../lib/search/build-search-index";
+} from "@lib/search/build-search-index";
 import {
   SEARCH_LIMITS,
   type SearchResults,
   searchDictionary,
-} from "../../lib/search/search-dictionary";
+} from "@lib/search/search-dictionary";
+import { beforeAll, describe, expect, it } from "vitest";
 import { parseDataFile } from "./dictionary-schemas";
 
 /** the real generated files, so a pipeline change that breaks search fails here */

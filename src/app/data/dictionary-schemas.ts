@@ -1,10 +1,11 @@
 // zod/mini, not the classic api: the same checks for about a tenth of the download
-import * as z from "zod/mini";
+
 import {
   DETAIL_FILES,
   type DetailData,
   type DictionaryData,
-} from "../../lib/schema";
+} from "@lib/schema";
+import * as z from "zod/mini";
 
 /** lemmas.json entry, matching `Lemma` in `src/lib/schema.ts` */
 const lemmaSchema = z.object({

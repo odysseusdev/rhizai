@@ -1,3 +1,7 @@
+import {
+  type SearchResults,
+  searchDictionary,
+} from "@lib/search/search-dictionary";
 import { useMemo } from "react";
 import { Frame } from "@/components/frame";
 import { LoadState } from "@/components/load-state";
@@ -9,10 +13,6 @@ import { useRecentSearches } from "@/state/recent-searches-provider";
 import { useResultFilter } from "@/state/use-result-filter";
 import { useSearchText } from "@/state/use-search-text";
 import { useSettledText } from "@/state/use-settled-text";
-import {
-  type SearchResults,
-  searchDictionary,
-} from "../../lib/search/search-dictionary";
 
 /**
  * the results screen. the text comes from the address. an empty text shows the recent searches, or the frame's empty state when there are none.

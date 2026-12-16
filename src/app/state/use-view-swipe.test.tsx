@@ -1,7 +1,7 @@
+import type { NavigationDirection } from "@lib/navigation-direction";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, test, vi } from "vitest";
-import type { NavigationDirection } from "../../lib/navigation-direction";
 import { useViewSwipe } from "./use-view-swipe";
 
 type AreaProps = {

@@ -1,5 +1,5 @@
-import type { WideTab } from "../../lib/navigation-direction";
-import type { ResultFilter } from "../../lib/search/result-filter";
+import type { WideTab } from "@lib/navigation-direction";
+import type { ResultFilter } from "@lib/search/result-filter";
 
 /** the address results live at */
 export const SEARCH_PATH: string = "/search";

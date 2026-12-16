@@ -1,12 +1,12 @@
-import { Link } from "react-router";
-import { searchPath, wordPath } from "@/routes/paths";
 import {
   type ArabicLinkTarget,
   type LinkedSegment,
   linkArabicRun,
-} from "../../lib/resolve-arabic-link";
-import type { DictionaryData } from "../../lib/schema";
-import { splitArabicRuns } from "../../lib/split-arabic-runs";
+} from "@lib/resolve-arabic-link";
+import type { DictionaryData } from "@lib/schema";
+import { splitArabicRuns } from "@lib/split-arabic-runs";
+import { Link } from "react-router";
+import { searchPath, wordPath } from "@/routes/paths";
 import { Arabic } from "./arabic";
 
 /** what is needed to turn arabic in the text into links to the words it names */

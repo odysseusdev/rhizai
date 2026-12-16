@@ -2,15 +2,15 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test } from "vitest";
+import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
+import { READING_MODE_SETTING } from "@/state/reading-mode";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { THEME_SETTING } from "@/state/theme";
+import { ThemeProvider } from "@/state/theme-provider";
+import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
+import { DictionaryProviders } from "@/test-utils/dictionary-wrapper";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
-import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_SETTING } from "../state/reading-mode";
-import { ReadingModeProvider } from "../state/reading-mode-provider";
-import { THEME_SETTING } from "../state/theme";
-import { ThemeProvider } from "../state/theme-provider";
-import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
-import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
 import { Frame } from "./frame";
 
 /** @returns the frame, with the providers it needs, ready to use */

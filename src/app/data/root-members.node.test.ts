@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { orderRootMembers } from "@lib/root-members";
+import type { DictionaryData } from "@lib/schema";
 import { beforeAll, describe, expect, it } from "vitest";
-import { orderRootMembers } from "../../lib/root-members";
-import type { DictionaryData } from "../../lib/schema";
 import { parseDataFile } from "./dictionary-schemas";
 
 /** the real generated files, so a data refresh that breaks the root list order fails here */

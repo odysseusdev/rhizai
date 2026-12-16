@@ -1,4 +1,4 @@
-import { stripHarakat } from "../../lib/arabic/strip-harakat";
+import { stripHarakat } from "@lib/arabic/strip-harakat";
 import type { StoredSetting } from "./stored-setting";
 
 /** the three reading modes, in the order the button cycles through them */

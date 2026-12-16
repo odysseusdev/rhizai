@@ -1,7 +1,7 @@
+import { checkSchemaVersion } from "@lib/check-schema-version";
+import { type Manifest, SCHEMA_VERSION } from "@lib/schema";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { checkSchemaVersion } from "../../lib/check-schema-version";
-import { type Manifest, SCHEMA_VERSION } from "../../lib/schema";
 
 type DataVersionGateProps = {
   /** the dataset manifest */

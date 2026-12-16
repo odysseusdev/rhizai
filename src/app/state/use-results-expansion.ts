@@ -1,5 +1,5 @@
+import type { ResultFilter, ResultGroup } from "@lib/search/result-filter";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import type { ResultFilter, ResultGroup } from "../../lib/search/result-filter";
 
 /** how many rows each group lists in the all view to start with */
 const DEFAULT_LISTED: number = 5;

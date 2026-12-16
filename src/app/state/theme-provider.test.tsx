@@ -1,8 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { stubSystemTheme } from "@/test-utils/match-media";
 import indexHtml from "../../../index.html?raw";
-import { stubSystemTheme } from "../test-utils/match-media";
 import { parseStoredSetting } from "./stored-setting";
 import { isDarkTheme, THEME_SETTING } from "./theme";
 import { ThemeProvider, useTheme } from "./theme-provider";
