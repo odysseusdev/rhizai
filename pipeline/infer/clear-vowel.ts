@@ -1,3 +1,7 @@
+import {
+  ARABIC_MARK,
+  HIDDEN_WEAK_LETTER,
+} from "../../src/lib/arabic/characters";
 import type { ExtractedLemma } from "../extract/lemmas";
 import { HAMZA_SEATS } from "../patterns/letters";
 import type { InferenceMethod } from "./registry";
@@ -7,14 +11,8 @@ import { readFormTag, readVerbStem } from "./verb-forms";
 export const CLEAR_VOWEL_METHOD_NAME: string = "clear-vowel";
 
 /** damma and kasra, the short vowels written before a long ū and ī */
-const DAMMA: string = "ُ";
-const KASRA: string = "ِ";
-
-/** an alef or alef maqsura in the past stem, which hides the weak root letter */
-const HIDDEN_WEAK_LETTER: RegExp = /[اى]/;
-
-/** any mark that is not a letter: harakat, shadda, dagger alef, tatweel */
-const MARK: RegExp = /[ً-ٰٟـ]/;
+const DAMMA: string = "\u064F";
+const KASRA: string = "\u0650";
 
 /** a letter of a vocalised word with the marks written between it and the letter before it */
 type MarkedLetter = { character: string; marksBefore: string };
@@ -29,7 +27,7 @@ function toMarkedLetters(vocalised: string): MarkedLetter[] {
   const letters: MarkedLetter[] = [];
   let pendingMarks = "";
   for (const character of vocalised) {
-    if (MARK.test(character)) {
+    if (ARABIC_MARK.test(character)) {
       pendingMarks += character;
     } else {
       letters.push({

@@ -1,3 +1,4 @@
+import { HIDDEN_WEAK_LETTER } from "../../src/lib/arabic/characters";
 import type { ExtractedLemma } from "../extract/lemmas";
 import type { InferenceContext, InferenceMethod } from "./registry";
 import { readFormTag, readVerbStem } from "./verb-forms";
@@ -7,9 +8,6 @@ export const WEAK_SLOT_METHOD_NAME: string = "weak-slot";
 
 /** the letters an alef or alef maqsura in the stem can stand for */
 const WEAK_RADICAL_OPTIONS: readonly string[] = ["و", "ي"];
-
-/** an alef or alef maqsura in a stem slot, which hides which weak letter the root has */
-const HIDDEN_WEAK_LETTER: RegExp = /[اى]/;
 
 /**
  * fills the single hidden weak letter of a verb stem with the option whose root exists elsewhere.

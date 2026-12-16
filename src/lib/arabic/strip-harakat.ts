@@ -1,5 +1,4 @@
-/** harakat and the other combining marks (fathatan to wavy hamza below, plus the superscript alef) and tatweel */
-const HARAKAT_AND_TATWEEL: RegExp = /[\u064B-\u065F\u0670\u0640]/g;
+import { ARABIC_MARKS } from "./characters";
 
 /**
  * removes harakat and tatweel for the bare reading mode. letters and hamza
@@ -8,5 +7,5 @@ const HARAKAT_AND_TATWEEL: RegExp = /[\u064B-\u065F\u0670\u0640]/g;
  * @returns the same text in plain script
  */
 export function stripHarakat(text: string): string {
-  return text.replace(HARAKAT_AND_TATWEEL, "");
+  return text.replace(ARABIC_MARKS, "");
 }
