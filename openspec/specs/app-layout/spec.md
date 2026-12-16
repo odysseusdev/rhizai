@@ -2,7 +2,7 @@
 
 ## Purpose
 
-defines the app's screen structure: the landing screen, the narrow and wide frames, the bottom bar, empty panes, the not found page, the data version check and the keyboard and screen reader structure.
+defines the app's screen structure: the landing screen, the narrow and wide frames, the bottom bar, empty panes, the not found page and the keyboard and screen reader structure.
 
 ## Requirements
 
@@ -93,18 +93,6 @@ The app SHALL show a not-found screen inside the frame for any url it has no scr
 #### Scenario: following the link back
 - **WHEN** a user activates the link on the not-found screen
 - **THEN** the landing screen is shown
-
-### Requirement: Data version check
-
-On start the app SHALL compare the dataset manifest's schema version with the one it understands. If they differ, it SHALL show a full-screen error saying the dictionary data is not one this version of the app can read and to reload or update, and it SHALL NOT show the frame or landing. the screen reads "This version of rhizai can't read the dictionary data", tells the user to reload and then update the app if that fails, and has a "Reload" button.
-
-#### Scenario: matching schema version
-- **WHEN** the manifest schema version equals the app's
-- **THEN** the app opens normally
-
-#### Scenario: mismatched schema version
-- **WHEN** the manifest schema version differs from the app's
-- **THEN** a full-screen error is shown with what happened and what to do, and no raw error or stack trace
 
 ### Requirement: Keyboard and screen reader structure
 
