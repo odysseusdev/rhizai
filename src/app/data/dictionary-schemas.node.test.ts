@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { SCHEMA_VERSION } from "@lib/schema";
 import { describe, expect, it } from "vitest";
 import {
   type DetailFileName,
@@ -49,6 +50,15 @@ describe("detail schemas", () => {
 });
 
 describe("dictionary schemas", () => {
+  it("the committed manifest has the schema version the code expects", async () => {
+    const text: string = await readFile(
+      new URL("../../../data/generated/manifest.json", import.meta.url),
+      "utf8",
+    );
+    const manifest: { schemaVersion: unknown } = JSON.parse(text);
+    expect(manifest.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
   it.each(FILE_NAMES)("accepts the real %s.json", async (fileName) => {
     const text: string = await readFile(
       new URL(`../../../data/generated/${fileName}.json`, import.meta.url),
