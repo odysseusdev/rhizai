@@ -5,8 +5,8 @@ import { TextWithArabic } from "./text-with-arabic";
 type EtymologyRowProps = {
   /** the word whose etymology to show */
   lemmaId: number;
-  /** the dictionary, so arabic naming another word links to it. leave out for plain text. */
-  data?: DictionaryData;
+  /** the dictionary, so arabic naming another word links to it */
+  data: DictionaryData;
 };
 
 /**
@@ -24,11 +24,7 @@ export function EtymologyRow({
     <DetailFileRow title="Etymology" fileName="etymology" lemmaId={lemmaId}>
       {(text) => (
         <p className="text-sm leading-7 whitespace-pre-line text-foreground">
-          <TextWithArabic
-            links={
-              data === undefined ? undefined : { data, fromLemmaId: lemmaId }
-            }
-          >
+          <TextWithArabic links={{ data, fromLemmaId: lemmaId }}>
             {text}
           </TextWithArabic>
         </p>

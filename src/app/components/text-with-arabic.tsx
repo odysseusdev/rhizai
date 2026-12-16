@@ -20,8 +20,8 @@ export type ArabicLinks = {
 type TextWithArabicProps = {
   /** plain text that may hold arabic. it is shown as text, never read as html. */
   children: string;
-  /** when given, arabic that names a word in the dictionary becomes a link to it. leave out for plain text. */
-  links?: ArabicLinks;
+  /** the dictionary to link into, so arabic that names a word in it becomes a link to it */
+  links: ArabicLinks;
 };
 
 /** the dotted underline of a link in text: the text colour, so no new colour, and it is not colour alone */
@@ -65,10 +65,10 @@ function ArabicSegment({
 /**
  * plain text with its arabic shown in the arabic face and following the reading mode.
  * the text goes in as text nodes, so anything that looks like markup is shown as written.
- * with `links`, arabic that names a word in the dictionary is a link to that word, or to the search results when several words share it.
+ * arabic that names a word in the dictionary is a link to that word, or to the search results when several words share it.
  * @param props the props
  * @param props.children the text
- * @param props.links the dictionary to link into, or leave out for no links
+ * @param props.links the dictionary to link into
  * @returns the text as a fragment
  */
 export function TextWithArabic({
@@ -83,10 +83,11 @@ export function TextWithArabic({
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
           return <span key={position}>{run.text}</span>;
         }
-        const segments: LinkedSegment[] =
-          links === undefined
-            ? [{ text: run.text }]
-            : linkArabicRun(links.data, run.text, links.fromLemmaId);
+        const segments: LinkedSegment[] = linkArabicRun(
+          links.data,
+          run.text,
+          links.fromLemmaId,
+        );
         return segments.map((segment, segmentPosition) => (
           <ArabicSegment
             // the segments are cut from one run and never reorder

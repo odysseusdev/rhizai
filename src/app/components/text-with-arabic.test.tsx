@@ -6,19 +6,14 @@ import { ReadingModeProvider } from "@/state/reading-mode-provider";
 import { TextWithArabic } from "./text-with-arabic";
 
 /**
- * renders a sentence that names the verb كَتَبَ, with or without links.
- * @param withLinks whether the dictionary is ready and links are on
+ * renders a sentence that names the verb كَتَبَ.
  * @returns the render result
  */
-function renderSentence(withLinks: boolean): ReturnType<typeof render> {
+function renderSentence(): ReturnType<typeof render> {
   return render(
     <MemoryRouter>
       <ReadingModeProvider>
-        <TextWithArabic
-          links={
-            withLinks ? { data: FIXTURE_DICTIONARY, fromLemmaId: 3 } : undefined
-          }
-        >
+        <TextWithArabic links={{ data: FIXTURE_DICTIONARY, fromLemmaId: 3 }}>
           From the verb كَتَبَ (kataba).
         </TextWithArabic>
       </ReadingModeProvider>
@@ -27,14 +22,8 @@ function renderSentence(withLinks: boolean): ReturnType<typeof render> {
 }
 
 describe("TextWithArabic links", () => {
-  test("nothing links before the dictionary is ready", () => {
-    renderSentence(false);
-    expect(screen.getByText("كَتَبَ")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).toBeNull();
-  });
-
   test("a word the dictionary has becomes a real link to it", () => {
-    renderSentence(true);
+    renderSentence();
     expect(screen.getByRole("link", { name: "كَتَبَ" })).toHaveAttribute(
       "href",
       "/word/0",
