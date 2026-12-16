@@ -12,7 +12,7 @@ import {
   expect,
   test,
 } from "vitest";
-import { DETAIL_FILE_URLS } from "../data/dictionary-files";
+import { DATA_FILE_URLS } from "../data/dictionary-files";
 import { ArabicDisplayProvider } from "../state/arabic-display-provider";
 import { READING_MODE_SETTING } from "../state/reading-mode";
 import { ReadingModeProvider } from "../state/reading-mode-provider";
@@ -153,7 +153,7 @@ describe("etymology", () => {
 describe("loading and failing", () => {
   test("shows a loading state while the file arrives", async () => {
     dictionaryServer.use(
-      http.get(`*${DETAIL_FILE_URLS.etymology}`, async () => {
+      http.get(`*${DATA_FILE_URLS.etymology}`, async () => {
         await delay(150);
         return HttpResponse.json({ "3": "From the verb." });
       }),

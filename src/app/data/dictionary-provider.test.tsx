@@ -18,6 +18,7 @@ import {
 } from "../test-utils/dictionary-server";
 import { DictionaryWrapper } from "../test-utils/dictionary-wrapper";
 import {
+  type DictionaryState,
   useRequestDictionary,
   useRequiredDictionary,
 } from "./dictionary-provider";
@@ -49,6 +50,19 @@ function Asker(): React.JSX.Element {
       ask
     </button>
   );
+}
+
+/** every state `Recorder` has rendered with */
+const seenStates: DictionaryState[] = [];
+
+/**
+ * records the state it gets on every render.
+ * @returns the status
+ */
+function Recorder(): React.JSX.Element {
+  const state: DictionaryState = useRequiredDictionary();
+  seenStates.push(state);
+  return <p>status: {state.status}</p>;
 }
 
 describe("dictionary provider", () => {
@@ -104,6 +118,24 @@ describe("dictionary provider", () => {
     // only the failed file was fetched again
     expect(requestCounts.lemmas).toBe(1);
     expect(requestCounts.forms).toBe(2);
+  });
+
+  it("keeps the same state between renders until something changes", async () => {
+    seenStates.length = 0;
+    const { rerender } = render(
+      <DictionaryWrapper>
+        <Recorder />
+      </DictionaryWrapper>,
+    );
+    await screen.findByText("status: ready");
+    const ready: DictionaryState | undefined = seenStates.at(-1);
+    rerender(
+      <DictionaryWrapper>
+        <Recorder />
+      </DictionaryWrapper>,
+    );
+    expect(seenStates.length).toBeGreaterThan(1);
+    expect(seenStates.at(-1)).toBe(ready);
   });
 
   it("treats a file with the wrong shape as a failed load and uses none of it", async () => {

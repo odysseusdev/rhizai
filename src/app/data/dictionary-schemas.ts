@@ -1,6 +1,10 @@
 // zod/mini, not the classic api: the same checks for about a tenth of the download
 import * as z from "zod/mini";
-import type { DetailData, DictionaryData } from "../../lib/schema";
+import {
+  DETAIL_FILES,
+  type DetailData,
+  type DictionaryData,
+} from "../../lib/schema";
 
 /** lemmas.json entry, matching `Lemma` in `src/lib/schema.ts` */
 const lemmaSchema = z.object({
@@ -37,75 +41,54 @@ const formCandidateSchema = z.tuple([
 
 export type DictionaryFileName = keyof DictionaryData;
 export type DetailFileName = keyof DetailData;
+/** any file the app fetches: the five search files and the three detail files */
+export type DataFileName = DictionaryFileName | DetailFileName;
+/** every file's contents, by name */
+export type DataFiles = DictionaryData & DetailData;
 
-/** every dictionary file the app fetches, and the schema its contents must match. typed against `src/lib/schema.ts`, so the two cannot drift. */
-const DICTIONARY_SCHEMAS: {
-  [Name in DictionaryFileName]: z.ZodMiniType<DictionaryData[Name]>;
+/** every file the app fetches, and the schema its contents must match. typed against `src/lib/schema.ts`, so the two cannot drift. */
+const FILE_SCHEMAS: {
+  [Name in DataFileName]: z.ZodMiniType<DataFiles[Name]>;
 } = {
   lemmas: z.array(lemmaSchema),
   roots: z.array(rootSchema),
   patterns: z.array(patternSchema),
   labels: z.array(z.string()),
   forms: z.record(z.string(), z.array(formCandidateSchema)),
-};
-
-/** every detail file, keyed by lemma id as a string. typed against `src/lib/schema.ts`. */
-const DETAIL_SCHEMAS: {
-  [Name in DetailFileName]: z.ZodMiniType<DetailData[Name]>;
-} = {
+  // the detail files are keyed by lemma id as a string
   moreMeanings: z.record(z.string(), z.array(z.string())),
   etymology: z.record(z.string(), z.string()),
   wordForms: z.record(z.string(), z.array(z.tuple([z.string(), z.string()]))),
 };
 
-/** the name each file is known by in an error message, which is the file's own name */
-const DETAIL_FILE_LABELS: Record<DetailFileName, string> = {
-  moreMeanings: "more-meanings",
-  etymology: "etymology",
-  wordForms: "word-forms",
+/** the name each file is served under, used in error messages */
+export const SERVED_FILE_NAMES: Record<DataFileName, string> = {
+  lemmas: "lemmas.json",
+  roots: "roots.json",
+  patterns: "patterns.json",
+  labels: "labels.json",
+  forms: "forms.json",
+  ...DETAIL_FILES,
 };
 
 /**
- * checks one detail file's parsed json against its schema.
- * @param fileName which detail file this is
- * @param json the parsed json
- * @returns the data, typed
- * @throws an error naming the file and the first problem when the shape is wrong
- */
-export function parseDetailFile<Name extends DetailFileName>(
-  fileName: Name,
-  json: unknown,
-): DetailData[Name] {
-  const result = DETAIL_SCHEMAS[fileName].safeParse(json);
-  if (!result.success) {
-    const firstIssue = result.error.issues[0];
-    const where: string =
-      firstIssue === undefined ? "" : ` at ${firstIssue.path.join(".")}`;
-    throw new Error(
-      `${DETAIL_FILE_LABELS[fileName]}.json is not in the expected shape${where}: ${firstIssue?.message ?? "unknown problem"}`,
-    );
-  }
-  return result.data;
-}
-
-/**
  * checks one file's parsed json against its schema.
- * @param fileName which dictionary file this is
+ * @param fileName which file this is
  * @param json the parsed json
  * @returns the data, typed
  * @throws an error naming the file and the first problem when the shape is wrong
  */
-export function parseDictionaryFile<Name extends DictionaryFileName>(
+export function parseDataFile<Name extends DataFileName>(
   fileName: Name,
   json: unknown,
-): DictionaryData[Name] {
-  const result = DICTIONARY_SCHEMAS[fileName].safeParse(json);
+): DataFiles[Name] {
+  const result = FILE_SCHEMAS[fileName].safeParse(json);
   if (!result.success) {
     const firstIssue = result.error.issues[0];
     const where: string =
       firstIssue === undefined ? "" : ` at ${firstIssue.path.join(".")}`;
     throw new Error(
-      `${fileName}.json is not in the expected shape${where}: ${firstIssue?.message ?? "unknown problem"}`,
+      `${SERVED_FILE_NAMES[fileName]} is not in the expected shape${where}: ${firstIssue?.message ?? "unknown problem"}`,
     );
   }
   return result.data;

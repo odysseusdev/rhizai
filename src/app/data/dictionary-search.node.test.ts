@@ -15,7 +15,7 @@ import {
   type SearchResults,
   searchDictionary,
 } from "../../lib/search/search-dictionary";
-import { parseDictionaryFile } from "./dictionary-schemas";
+import { parseDataFile } from "./dictionary-schemas";
 
 /** the real generated files, so a pipeline change that breaks search fails here */
 let data: DictionaryData;
@@ -30,11 +30,11 @@ beforeAll(async () => {
       ),
     );
   data = {
-    lemmas: parseDictionaryFile("lemmas", await load("lemmas")),
-    roots: parseDictionaryFile("roots", await load("roots")),
-    patterns: parseDictionaryFile("patterns", await load("patterns")),
-    labels: parseDictionaryFile("labels", await load("labels")),
-    forms: parseDictionaryFile("forms", await load("forms")),
+    lemmas: parseDataFile("lemmas", await load("lemmas")),
+    roots: parseDataFile("roots", await load("roots")),
+    patterns: parseDataFile("patterns", await load("patterns")),
+    labels: parseDataFile("labels", await load("labels")),
+    forms: parseDataFile("forms", await load("forms")),
   };
   index = buildSearchIndex(data);
 }, 30_000);

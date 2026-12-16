@@ -1,4 +1,8 @@
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   createContext,
   type ReactNode,
@@ -13,23 +17,28 @@ import {
   buildSearchIndex,
   type SearchIndex,
 } from "../../lib/search/build-search-index";
-import { DICTIONARY_FILE_URLS } from "./dictionary-files";
 import {
-  type DictionaryFileName,
-  parseDictionaryFile,
-} from "./dictionary-schemas";
+  dataFileQuery,
+  dataFileQueryKey,
+  type FileLoadState,
+} from "./data-file-query";
+import type { DictionaryFileName } from "./dictionary-schemas";
 
 /** where the dictionary is: not asked for yet or still arriving, failed, or all here */
-export type DictionaryState =
-  | { status: "loading"; retry: () => void }
-  | { status: "error"; retry: () => void }
-  | {
-      status: "ready";
-      data: DictionaryData;
-      /** lookups search needs, built once when the files are ready */
-      index: SearchIndex;
-      retry: () => void;
-    };
+export type DictionaryState = FileLoadState<{
+  data: DictionaryData;
+  /** lookups search needs, built once when the files are ready */
+  index: SearchIndex;
+}>;
+
+/** the files search needs, all fetched together */
+const DICTIONARY_FILE_NAMES: DictionaryFileName[] = [
+  "lemmas",
+  "roots",
+  "patterns",
+  "labels",
+  "forms",
+];
 
 type DictionaryContextValue = {
   state: DictionaryState;
@@ -38,51 +47,6 @@ type DictionaryContextValue = {
 };
 
 const DictionaryContext = createContext<DictionaryContextValue | null>(null);
-
-/**
- * fetches one dictionary file and checks its shape. a bad response or a bad shape both throw, so the
- * caller sees one kind of failure and nothing partial is used.
- * @param fileName which file to fetch
- * @returns the parsed, typed file
- */
-async function fetchDictionaryFile<Name extends DictionaryFileName>(
-  fileName: Name,
-): Promise<DictionaryData[Name]> {
-  // resolved against the page, since the urls are root-relative and fetch needs a full one outside the browser
-  const url: URL = new URL(
-    DICTIONARY_FILE_URLS[fileName],
-    window.location.href,
-  );
-  const response: Response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `${fileName}.json did not load (status ${response.status})`,
-    );
-  }
-  return parseDictionaryFile(fileName, await response.json());
-}
-
-/**
- * one query for one file. each is fetched once per visit, then kept.
- * @param fileName which file
- * @param enabled whether to start fetching it
- * @returns the query result
- */
-function useDictionaryFile<Name extends DictionaryFileName>(
-  fileName: Name,
-  enabled: boolean,
-): UseQueryResult<DictionaryData[Name]> {
-  return useQuery({
-    queryKey: ["dictionary", fileName],
-    queryFn: () => fetchDictionaryFile(fileName),
-    enabled,
-    staleTime: Number.POSITIVE_INFINITY,
-    gcTime: Number.POSITIVE_INFINITY,
-    // retrying is the user's choice, through the retry button
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-}
 
 type DictionaryProviderProps = {
   children: ReactNode;
@@ -99,21 +63,26 @@ export function DictionaryProvider({
   children,
 }: DictionaryProviderProps): React.JSX.Element {
   const [requested, setRequested] = useState<boolean>(false);
-  const lemmas = useDictionaryFile("lemmas", requested);
-  const roots = useDictionaryFile("roots", requested);
-  const patterns = useDictionaryFile("patterns", requested);
-  const labels = useDictionaryFile("labels", requested);
-  const forms = useDictionaryFile("forms", requested);
+  const queryClient: QueryClient = useQueryClient();
+  const lemmas = useQuery(dataFileQuery("lemmas", requested));
+  const roots = useQuery(dataFileQuery("roots", requested));
+  const patterns = useQuery(dataFileQuery("patterns", requested));
+  const labels = useQuery(dataFileQuery("labels", requested));
+  const forms = useQuery(dataFileQuery("forms", requested));
 
   const request = useCallback((): void => setRequested(true), []);
 
+  // goes through the query client, not the query results, which are new objects every render. that keeps `retry`,
+  // and so the state and the context value below, the same between renders until something changes.
   const retry = useCallback((): void => {
-    for (const query of [lemmas, roots, patterns, labels, forms]) {
-      if (query.isError) {
-        void query.refetch();
-      }
+    for (const fileName of DICTIONARY_FILE_NAMES) {
+      void queryClient.refetchQueries({
+        queryKey: dataFileQueryKey(fileName),
+        exact: true,
+        predicate: (query) => query.state.status === "error",
+      });
     }
-  }, [lemmas, roots, patterns, labels, forms]);
+  }, [queryClient]);
 
   // built from the query data, which keeps its identity between renders, so the index is made once
   const data: DictionaryData | undefined = useMemo(
