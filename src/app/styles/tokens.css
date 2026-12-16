@@ -46,8 +46,8 @@
 
   /* palette: overlays */
   --black-soft: oklch(0% 0 0 / 0.12);
-  --black-medium: oklch(0% 0 0 / 0.5);
-  --black-strong: oklch(0% 0 0 / 0.4);
+  --black-medium: oklch(0% 0 0 / 0.4);
+  --black-strong: oklch(0% 0 0 / 0.5);
 
   /* semantic: light theme */
   --background: var(--neutral-50);
@@ -71,7 +71,7 @@
   --root-foreground: var(--blue-800);
   --pattern: var(--amber-50);
   --pattern-foreground: var(--amber-900);
-  --scrim: var(--black-medium);
+  --scrim: var(--black-strong);
   --elevation-float: 0 4px 16px var(--black-soft), 0 1px 3px var(--black-soft);
 }
 
@@ -93,6 +93,5 @@
   --root-foreground: var(--blue-200);
   --pattern: var(--night-amber-800);
   --pattern-foreground: var(--amber-300);
-  --scrim: var(--black-medium);
-  --elevation-float: 0 6px 24px var(--black-strong);
+  --elevation-float: 0 6px 24px var(--black-medium);
 }

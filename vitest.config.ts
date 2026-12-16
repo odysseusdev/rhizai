@@ -1,6 +1,6 @@
-import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import viteConfig from "./vite.config";
 
 export default defineConfig({
   test: {
@@ -20,13 +20,9 @@ export default defineConfig({
       {
         // react code, rendered with testing library
         plugins: [react()],
-        // the same build-time year vite.config.ts sets, for the about modal's copyright line
-        define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
-        resolve: {
-          alias: {
-            "@": fileURLToPath(new URL("./src/app", import.meta.url)),
-          },
-        },
+        // the app's build-time year and its `@` alias, as vite.config.ts sets them
+        define: viteConfig.define,
+        resolve: viteConfig.resolve,
         test: {
           name: "app",
           include: ["src/app/**/*.test.{ts,tsx}"],

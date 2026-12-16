@@ -12,6 +12,7 @@ what could come next, as minor releases. nothing here is committed to. each item
 - **beginner and intermediate setting** that controls which sections start expanded.
 - **dialects** (egyptian, levantine) shown alongside modern standard arabic, chosen in settings. needs new data from wiktionary's dialect entries and a pipeline change.
 - **search history setting.** turn recording of recent searches off, and clear them, from settings. the list on the landing screen already has its own clear button.
+- **undo for clearing recent searches.** a toast with undo after the clear button, in place of clearing for good straight away.
 - **offline dictionary.** a service worker so the dictionary works without a connection, with the data version and an update in settings. the app is installable today but still needs a connection.
 - **full-screen settings page on narrow screens**, if settings keeps growing. the dialog was kept for now.
 - **long-press on the reading-mode button** to jump straight to a mode.

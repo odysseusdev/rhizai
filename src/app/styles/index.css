@@ -6,7 +6,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* semantic roles as tailwind colours, plus the float shadow and font roles. type sizes are tailwind's defaults. */
+/* semantic roles as tailwind colours, plus the float shadow. type sizes are tailwind's defaults, plus `text-compact` below. */
 @theme inline {
   --color-*: initial;
   --color-background: var(--background);
@@ -39,13 +39,16 @@
 /* font roles: wordmark only, english text, arabic text. fallbacks keep text readable while fonts load.
    this block is not "inline", so the font utilities read the variables and the arabic face swap below can change them. */
 @theme {
-  /* font roles: wordmark only, english text, arabic text. fallbacks keep text readable while fonts load */
   --font-display: "Aref Ruqaa", ui-serif, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   /* the search field: latin typed in it uses inter, arabic uses naskh scaled up (see the font face below) */
   --font-field:
     "Inter", "Noto Naskh Arabic Field", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", ui-serif, serif;
+  /* 13px, for the result chips on phones narrower than 375px, where four chips must fit across */
+  --text-compact: 0.8125rem;
+  /* 375px, the common small phone width, where the result chips grow to their normal size */
+  --breakpoint-xs: 23.4375rem;
 }
 
 /* the arabic face the user chose in settings. the attribute is set on the page before first paint (see index.html and
@@ -162,19 +165,6 @@ html[data-arabic-size="larger"] {
   }
 }
 
-/* motion is short and purposeful, and switches to instant when the user asks for reduced motion.
-   this sits outside every @layer, so it beats the layered tailwind utilities without !important. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
-    scroll-behavior: auto;
-  }
-}
-
 /* slides between views. react tags the elements with a class for the direction (see use-directed-navigate).
    the leading side is the left, since the app chrome is ltr. */
 @keyframes slide-in-from-trailing {
@@ -226,8 +216,19 @@ html[data-arabic-size="larger"] {
   animation: 280ms ease-out both slide-out-to-trailing;
 }
 
-/* reduced motion: no view transition animates at all */
+/* motion is short and purposeful, and switches to instant when the user asks for reduced motion: no view transition
+   animates, and everything else finishes at once. this sits outside every @layer, so it beats the layered tailwind
+   utilities without !important. */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
