@@ -98,7 +98,14 @@ export async function fetchDump(): Promise<DumpMeta> {
 }
 
 if (import.meta.main) {
-  console.log(`downloading ${DUMP_URL} ...`);
-  const meta: DumpMeta = await fetchDump();
-  console.log(`saved ${DUMP_PATH}, data version ${meta.dataVersion}`);
+  try {
+    console.log(`downloading ${DUMP_URL} ...`);
+    const meta: DumpMeta = await fetchDump();
+    console.log(`saved ${DUMP_PATH}, data version ${meta.dataVersion}`);
+  } catch (error) {
+    console.error(
+      `fetch failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exit(1);
+  }
 }

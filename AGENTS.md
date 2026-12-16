@@ -34,7 +34,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - types: declare with `type`, not `interface` (biome enforces this).
 - exports: named by default. default exports only where a tool requires them (e.g. vite config). no re-export `index.ts` files. export only what's used elsewhere.
 - comments: full JSDoc on every function and class, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
-- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on variables, parameters, return types. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
+- typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on function signatures (parameters and return types) and exported consts. local variables can be inferred when the type is obvious. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.
 - zod is installed (used as `zod/mini`, the smaller api) for the dictionary files fetched at runtime, in `src/app/data/`. the pipeline's validators still narrow by hand.
 - named functions use the `function` keyword. arrow functions are fine as callbacks.
 - `const` unless reassignment is genuinely needed. prefer immutable updates (`[...items, item]`, `{ ...object, key: value }`) over mutation.

@@ -8,6 +8,10 @@ beforeEach(() => {
   stubSystemTheme(false);
 });
 
+// jsdom does no layout and logs "not implemented" for every scrollTo, which the app calls when an entry opens.
+// tests that check scrolling spy on it again.
+window.scrollTo = (): void => {};
+
 afterEach(() => {
   cleanup();
 });
