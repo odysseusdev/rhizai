@@ -3,6 +3,7 @@ import {
   RESULT_FILTERS,
   type ResultFilter,
 } from "../../lib/search/result-filter";
+import { pickedToggleValue } from "./picked-toggle-value";
 
 /** the text on each chip */
 const CHIP_LABELS: Readonly<Record<ResultFilter, string>> = {
@@ -57,9 +58,9 @@ export function ResultFilterChips({
       aria-label="Filter results"
       value={[filter]}
       onValueChange={(next: string[]) => {
-        // pressing the picked chip again would empty the group. keep the current choice instead.
-        const picked: ResultFilter | undefined = RESULT_FILTERS.find(
-          (candidate) => candidate === next[0],
+        const picked: ResultFilter | undefined = pickedToggleValue(
+          next,
+          RESULT_FILTERS,
         );
         if (picked !== undefined) {
           onChange(picked);

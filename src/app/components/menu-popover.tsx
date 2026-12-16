@@ -8,6 +8,14 @@ import {
 } from "@/components/ui/popover";
 
 /** the modals the menu can open */
+/** what each modal opened from the menu takes */
+export type MenuDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
+  finalFocus: RefObject<HTMLElement | null>;
+};
+
 export type MenuDialog = "settings" | "about" | "support" | "attributions";
 
 /** the menu's rows, in order */

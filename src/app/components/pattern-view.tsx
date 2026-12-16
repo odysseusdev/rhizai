@@ -1,9 +1,7 @@
-import { wordPath } from "@/routes/entry-paths";
 import type { DictionaryData } from "../../lib/schema";
-import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
-import { ResultRow } from "./result-row";
+import { MemberRow } from "./member-row";
 import { SourceLine } from "./source-line";
 
 type PatternViewProps = {
@@ -61,41 +59,27 @@ export function PatternView({
           Example words
         </h2>
         <ul className="overflow-hidden rounded-xl border border-border bg-card">
-          {pattern.exampleIds.map((lemmaId) => {
-            const lemma = data.lemmas[lemmaId];
-            if (lemma === undefined) {
-              return null;
-            }
-            const root =
-              lemma.rootId === undefined ? undefined : data.roots[lemma.rootId];
-            return (
-              <ResultRow
-                key={lemmaId}
-                to={wordPath(
-                  lemmaId,
-                  searchText,
-                  keepTab ? "pattern" : undefined,
-                )}
-                title={plainGloss(lemma.glosses) ?? lemma.headword}
-                transliteration={lemma.transliteration}
-                subtitle={[
-                  root === undefined ? undefined : (
-                    <Arabic
-                      key="root"
-                      size="inline"
-                      className="text-root-foreground"
-                    >
-                      {root.letters}
-                    </Arabic>
-                  ),
-                ]}
-                arabic={lemma.headword}
-                current={lemmaId === currentLemmaId}
-                // on narrow screens the word opens in place of this view, so it slides back to the start of the strip
-                direction={keepTab ? undefined : "back"}
-              />
-            );
-          })}
+          {pattern.exampleIds.map((lemmaId) => (
+            <MemberRow
+              key={lemmaId}
+              data={data}
+              lemmaId={lemmaId}
+              searchText={searchText}
+              currentLemmaId={currentLemmaId}
+              keepTab={keepTab ? "pattern" : undefined}
+              subtitle={(lemma) => {
+                const root =
+                  lemma.rootId === undefined
+                    ? undefined
+                    : data.roots[lemma.rootId];
+                return root === undefined ? undefined : (
+                  <Arabic size="inline" className="text-root-foreground">
+                    {root.letters}
+                  </Arabic>
+                );
+              }}
+            />
+          ))}
         </ul>
       </section>
       <SourceLine>Pattern meanings are written for rhizai.</SourceLine>

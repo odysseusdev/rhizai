@@ -1,8 +1,6 @@
 import { Code, Tag } from "lucide-react";
-import type { RefObject } from "react";
 import { DialogSectionHeading } from "@/components/dialog-section-heading";
-import { ExternalLink } from "@/components/external-link";
-import { ExternalLinkButton } from "@/components/external-link-button";
+import { ExternalLink, ExternalLinkButton } from "@/components/external-link";
 import {
   Dialog,
   DialogContent,
@@ -13,13 +11,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import manifest from "../../../data/generated/manifest.json";
 import { version as appVersion } from "../../../package.json";
-
-type AboutDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
-  finalFocus: RefObject<HTMLElement | null>;
-};
+import type { MenuDialogProps } from "./menu-popover";
 
 /**
  * the about modal: what rhizai is, its versions, links to the code and releases, the copyright line and who wrote the dictionary content.
@@ -33,7 +25,7 @@ export function AboutDialog({
   open,
   onOpenChange,
   finalFocus,
-}: AboutDialogProps): React.JSX.Element {
+}: MenuDialogProps): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent finalFocus={finalFocus}>

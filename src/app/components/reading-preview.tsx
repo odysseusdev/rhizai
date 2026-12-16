@@ -1,4 +1,5 @@
 import { Arabic } from "./arabic";
+import { EYEBROW_CLASS } from "./eyebrow";
 import { Transliteration } from "./transliteration";
 
 /**
@@ -12,10 +13,7 @@ export function ReadingPreview(): React.JSX.Element {
       aria-label="Preview"
       className="flex flex-col items-center gap-1 rounded-xl border border-border bg-background px-4 py-3 text-center"
     >
-      <p
-        aria-hidden="true"
-        className="text-xs font-medium tracking-wider text-muted-foreground uppercase"
-      >
+      <p aria-hidden="true" className={EYEBROW_CLASS}>
         Preview
       </p>
       <Arabic size="hero">الْعَرَبِيّ</Arabic>

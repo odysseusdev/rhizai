@@ -1,6 +1,5 @@
 import { Coffee, Heart } from "lucide-react";
-import type { RefObject } from "react";
-import { ExternalLinkButton } from "@/components/external-link-button";
+import { ExternalLinkButton } from "@/components/external-link";
 import {
   Dialog,
   DialogContent,
@@ -8,12 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type SupportDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
-  finalFocus: RefObject<HTMLElement | null>;
-};
+import type { MenuDialogProps } from "./menu-popover";
 
 /**
  * the support modal: a donation to Wikimedia first, since its editors wrote every definition, then ways to support the app itself.
@@ -28,7 +22,7 @@ export function SupportDialog({
   open,
   onOpenChange,
   finalFocus,
-}: SupportDialogProps): React.JSX.Element {
+}: MenuDialogProps): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent finalFocus={finalFocus}>

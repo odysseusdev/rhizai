@@ -5,6 +5,7 @@ import { useRecentSearches } from "@/state/recent-searches-provider";
 import { useSearchDraft } from "@/state/search-draft-provider";
 import { useIsWide } from "@/state/use-is-wide";
 import { SEARCH_INPUT_ID } from "@/state/use-search-shortcut";
+import { EYEBROW_CLASS } from "./eyebrow";
 import { QueryText } from "./query-text";
 
 type RecentSearchesListProps = Omit<ComponentProps<"section">, "children">;
@@ -34,10 +35,7 @@ export function RecentSearchesList({
       {...props}
     >
       <div className="flex items-baseline justify-between">
-        <h2
-          id="recent-searches-heading"
-          className="text-xs font-medium tracking-wider text-muted-foreground uppercase"
-        >
+        <h2 id="recent-searches-heading" className={EYEBROW_CLASS}>
           Recent searches
         </h2>
         <Button

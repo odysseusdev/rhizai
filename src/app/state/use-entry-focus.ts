@@ -1,9 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router";
-
-/** things the user types in, where focus must never be taken away */
-const FIELD_SELECTOR =
-  "input, textarea, select, [contenteditable], [role='searchbox']";
+import { FIELD_SELECTOR } from "./field-selector";
 
 /**
  * whether focus is in something the user types in, such as the search pill.

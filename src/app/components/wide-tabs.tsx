@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { wordPath } from "@/routes/entry-paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useEntryFocus } from "@/state/use-entry-focus";
@@ -12,10 +12,10 @@ import {
 } from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
+import { EntryTabList } from "./entry-tab-list";
 import { PatternView } from "./pattern-view";
 import { RootView } from "./root-view";
 import { SlideTransition } from "./slide-transition";
-import { TabSegment } from "./tab-segment";
 
 type WideTabsProps = {
   data: DictionaryData;
@@ -95,27 +95,42 @@ export function WideTabs({
     return null;
   }
 
+  /**
+   * the view behind a tab.
+   * @param view which tab
+   * @returns the root or pattern view, or null when the word has no such tab
+   */
+  function paneFor(view: "root" | "pattern"): React.JSX.Element | null {
+    if (view === "root" && tabs.rootId !== undefined) {
+      return (
+        <RootView
+          embedded
+          keepTab
+          data={data}
+          rootId={tabs.rootId}
+          searchText={searchText}
+          currentLemmaId={lemmaId}
+        />
+      );
+    }
+    if (view === "pattern" && tabs.patternId !== undefined) {
+      return (
+        <PatternView
+          embedded
+          keepTab
+          data={data}
+          patternId={tabs.patternId}
+          searchText={searchText}
+          currentLemmaId={lemmaId}
+        />
+      );
+    }
+    return null;
+  }
+
   // a lone tab would only repeat the heading of the view under it, so it is left out
   if (root === undefined || pattern === undefined) {
-    return tabs.rootId !== undefined && root !== undefined ? (
-      <RootView
-        embedded
-        keepTab
-        data={data}
-        rootId={tabs.rootId}
-        searchText={searchText}
-        currentLemmaId={lemmaId}
-      />
-    ) : tabs.patternId !== undefined ? (
-      <PatternView
-        embedded
-        keepTab
-        data={data}
-        patternId={tabs.patternId}
-        searchText={searchText}
-        currentLemmaId={lemmaId}
-      />
-    ) : null;
+    return paneFor(root === undefined ? "pattern" : "root");
   }
 
   return (
@@ -130,52 +145,16 @@ export function WideTabs({
         }}
         className="gap-0"
       >
-        {/* sticky at the top of the pane, with a solid background so content passes under it */}
-        <div className="sticky top-0 z-10 bg-background px-4 pt-3 pb-2">
-          <TabsList
-            aria-label="Root and pattern"
-            className="w-full group-data-horizontal/tabs:h-auto"
-          >
-            {root !== undefined && (
-              <TabsTrigger
-                value="root"
-                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-              >
-                <TabSegment label="Root" arabic={root.letters} />
-              </TabsTrigger>
-            )}
-            {pattern !== undefined && (
-              <TabsTrigger
-                value="pattern"
-                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-              >
-                <TabSegment label="Pattern" arabic={pattern.template} />
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </div>
+        <EntryTabList
+          label="Root and pattern"
+          tabs={[
+            { view: "root", label: "Root", arabic: root.letters },
+            { view: "pattern", label: "Pattern", arabic: pattern.template },
+          ]}
+        />
         <SlideTransition key={tabs.active}>
           <TabsContent ref={panel} value={tabs.active}>
-            {tabs.active === "root" && tabs.rootId !== undefined && (
-              <RootView
-                embedded
-                keepTab
-                data={data}
-                rootId={tabs.rootId}
-                searchText={searchText}
-                currentLemmaId={lemmaId}
-              />
-            )}
-            {tabs.active === "pattern" && tabs.patternId !== undefined && (
-              <PatternView
-                embedded
-                keepTab
-                data={data}
-                patternId={tabs.patternId}
-                searchText={searchText}
-                currentLemmaId={lemmaId}
-              />
-            )}
+            {paneFor(tabs.active)}
           </TabsContent>
         </SlideTransition>
       </Tabs>

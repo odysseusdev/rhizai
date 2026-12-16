@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { wordPath } from "@/routes/entry-paths";
 import { orderRootMembers } from "../../lib/root-members";
 import type { DictionaryData } from "../../lib/schema";
 import { latinRootLetters } from "../../lib/search/latin-root-letters";
-import { plainGloss } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
+import { MemberRow } from "./member-row";
 import { partOfSpeechName } from "./part-of-speech";
-import { ResultRow } from "./result-row";
 import { SourceLine } from "./source-line";
 
 /** how many words the root view lists before "Show all" */
@@ -89,22 +87,20 @@ export function RootView({
           )}
         </div>
         <ul className="overflow-hidden rounded-xl border border-border bg-card">
-          {memberIds.map((lemmaId) => {
-            const lemma = data.lemmas[lemmaId];
-            if (lemma === undefined) {
-              return null;
-            }
-            const pattern =
-              lemma.patternId === undefined
-                ? undefined
-                : data.patterns[lemma.patternId];
-            return (
-              <ResultRow
-                key={lemmaId}
-                to={wordPath(lemmaId, searchText, keepTab ? "root" : undefined)}
-                title={plainGloss(lemma.glosses) ?? lemma.headword}
-                transliteration={lemma.transliteration}
-                subtitle={[
+          {memberIds.map((lemmaId) => (
+            <MemberRow
+              key={lemmaId}
+              data={data}
+              lemmaId={lemmaId}
+              searchText={searchText}
+              currentLemmaId={currentLemmaId}
+              keepTab={keepTab ? "root" : undefined}
+              subtitle={(lemma) => {
+                const pattern =
+                  lemma.patternId === undefined
+                    ? undefined
+                    : data.patterns[lemma.patternId];
+                return (
                   <>
                     {pattern !== undefined && (
                       <>
@@ -117,15 +113,11 @@ export function RootView({
                       </>
                     )}
                     {partOfSpeechName(lemma.partOfSpeech)}
-                  </>,
-                ]}
-                arabic={lemma.headword}
-                current={lemmaId === currentLemmaId}
-                // on narrow screens the word opens in place of this view, so it slides back to the start of the strip
-                direction={keepTab ? undefined : "back"}
-              />
-            );
-          })}
+                  </>
+                );
+              }}
+            />
+          ))}
         </ul>
       </section>
       <SourceLine pageTitle={root.letters} />

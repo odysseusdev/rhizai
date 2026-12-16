@@ -7,9 +7,9 @@ import {
   type ResolvedEntry,
   resolveEntry,
 } from "../../lib/search/resolve-entry";
-import { EntryNotFound } from "./entry-not-found";
 import { Frame } from "./frame";
 import { LoadState } from "./load-state";
+import { NotFound } from "./not-found";
 import { PatternView } from "./pattern-view";
 import { RecordSearch } from "./record-search";
 import { RootView } from "./root-view";
@@ -82,7 +82,7 @@ export function EntryScreen({
   if (target === undefined) {
     return (
       <Frame>
-        <EntryNotFound />
+        <NotFound kind="entry" />
       </Frame>
     );
   }
@@ -98,7 +98,7 @@ export function EntryScreen({
   if (entry === undefined) {
     return (
       <Frame>
-        <EntryNotFound />
+        <NotFound kind="entry" />
       </Frame>
     );
   }

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DetailData } from "../../lib/schema";
 import type { DetailFileName } from "../data/dictionary-schemas";
 import { useDetailFile } from "../data/use-detail-file";
 import { DetailRow } from "./detail-row";
+import { RetryMessage } from "./retry-message";
 
 type DetailFileRowProps<Name extends DetailFileName> = {
   /** the row's name */
@@ -52,13 +52,7 @@ export function DetailFileRow<Name extends DetailFileName>({
       }}
     >
       {file.status === "error" ? (
-        <div role="alert" className="flex flex-col items-start gap-2">
-          <p className="text-base text-foreground">This didn't load.</p>
-          <p className="text-sm text-muted-foreground">
-            Check your connection and try again.
-          </p>
-          <Button onClick={file.retry}>Try again</Button>
-        </div>
+        <RetryMessage heading="This didn't load." onRetry={file.retry} />
       ) : file.status === "loading" ? (
         <div role="status" className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground">Loading…</p>
