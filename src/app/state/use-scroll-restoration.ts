@@ -5,7 +5,7 @@ import { useLocation, useNavigationType } from "react-router";
 type SavedScroll = {
   /** the window's scroll, for narrow screens */
   window: number;
-  /** each pane's scroll, by its label, for wide screens where the panes scroll on their own */
+  /** each pane's scroll, by its `data-scroll-pane` name, for wide screens where the panes scroll on their own */
   panes: Record<string, number>;
 };
 
@@ -50,11 +50,11 @@ function restoreWhenReady(saved: SavedScroll): () => void {
       window.scrollTo(0, saved.window);
       done = Math.abs(window.scrollY - saved.window) <= 1;
     }
-    for (const [label, top] of Object.entries(saved.panes)) {
-      const pane: Element | undefined = [
-        ...document.querySelectorAll("[aria-label]"),
-      ].find((element) => element.getAttribute("aria-label") === label);
-      if (pane !== undefined && Math.abs(pane.scrollTop - top) > 1) {
+    for (const [name, top] of Object.entries(saved.panes)) {
+      const pane: Element | null = document.querySelector(
+        `[data-scroll-pane="${name}"]`,
+      );
+      if (pane !== null && Math.abs(pane.scrollTop - top) > 1) {
         pane.scrollTop = top;
         done = done && Math.abs(pane.scrollTop - top) <= 1;
       }
@@ -105,9 +105,9 @@ export function useScrollRestoration(): void {
       if (event.target === document) {
         entry.window = window.scrollY;
       } else if (event.target instanceof HTMLElement) {
-        const label: string | null = event.target.getAttribute("aria-label");
-        if (label !== null) {
-          entry.panes[label] = event.target.scrollTop;
+        const name: string | undefined = event.target.dataset.scrollPane;
+        if (name !== undefined) {
+          entry.panes[name] = event.target.scrollTop;
         }
       }
       savedScroll.set(currentKey.current, entry);

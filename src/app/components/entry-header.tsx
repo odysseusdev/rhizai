@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { arabicForMode } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import { useEntryFocus } from "@/state/use-entry-focus";
@@ -25,6 +25,8 @@ type EntryHeaderProps = {
   entryKey: string;
   /** the arabic is the page's h1. when a second entry shares the page (the wide right pane) it is an h2. */
   headingLevel?: 1 | 2;
+  /** given the heading element, for a parent that moves focus to it (the wide tabs, on choosing a tab) */
+  headingRef?: RefObject<HTMLHeadingElement | null>;
 };
 
 const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
@@ -45,6 +47,7 @@ const PILL_TONES: Record<NonNullable<EntryHeaderProps["pillTone"]>, string> = {
  * @param props.pill the pill content, if any
  * @param props.pillTone the pill's colours
  * @param props.headingLevel 1 for the main entry, 2 for one beside it
+ * @param props.headingRef given the heading element
  * @returns the header element
  */
 export function EntryHeader({
@@ -55,10 +58,13 @@ export function EntryHeader({
   pillTone = "neutral",
   entryKey,
   headingLevel = 1,
+  headingRef,
   children,
 }: EntryHeaderProps): React.JSX.Element {
   const Heading = headingLevel === 1 ? "h1" : "h2";
-  const heading = useRef<HTMLHeadingElement>(null);
+  const ownHeading = useRef<HTMLHeadingElement>(null);
+  const heading: RefObject<HTMLHeadingElement | null> =
+    headingRef ?? ownHeading;
   // only the page's own heading takes focus on opening. a heading beside it (wide right pane) is moved to by its tabs.
   useEntryFocus({ heading, entryKey, enabled: headingLevel === 1 });
   const { mode } = useReadingMode();

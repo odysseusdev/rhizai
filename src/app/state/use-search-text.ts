@@ -1,23 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import type { ResultFilter } from "../../lib/search/result-filter";
-
-/** the address results live at */
-export const SEARCH_PATH = "/search";
-
-/**
- * builds the address for a search.
- * @param text what was searched
- * @param filter the group picked with a chip. `all` leaves it out of the address.
- * @returns the address, with no query string when the text is empty
- */
-export function searchPath(text: string, filter: ResultFilter = "all"): string {
-  if (text === "") {
-    return SEARCH_PATH;
-  }
-  const filterPart: string = filter === "all" ? "" : `&filter=${filter}`;
-  return `${SEARCH_PATH}?q=${encodeURIComponent(text)}${filterPart}`;
-}
+import { SEARCH_PATH, searchPath } from "@/routes/paths";
 
 /** options for changing the search text */
 export type SetTextOptions = {

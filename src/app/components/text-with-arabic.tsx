@@ -1,6 +1,5 @@
 import { Link } from "react-router";
-import { wordPath } from "@/routes/entry-paths";
-import { searchPath } from "@/state/use-search-text";
+import { searchPath, wordPath } from "@/routes/paths";
 import {
   type ArabicLinkTarget,
   type LinkedSegment,

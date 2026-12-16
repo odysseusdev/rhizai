@@ -59,7 +59,7 @@ export function useEntryFocus({
     }
     // narrow screens scroll the window, wide screens scroll the pane the heading sits in
     window.scrollTo(0, 0);
-    const pane: Element | null = element.closest("section");
+    const pane: Element | null = element.closest("[data-scroll-pane]");
     if (pane !== null) {
       pane.scrollTop = 0;
     }

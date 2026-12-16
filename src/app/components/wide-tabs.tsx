@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { type RefObject, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { wordPath } from "@/routes/entry-paths";
+import { wordPath } from "@/routes/paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useEntryFocus } from "@/state/use-entry-focus";
 import { useViewSwipe } from "@/state/use-view-swipe";
@@ -9,6 +9,7 @@ import {
   adjacentView,
   type EntryView,
   navigationDirection,
+  type WideTab,
 } from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
@@ -45,11 +46,7 @@ export function WideTabs({
   const navigate = useNavigate();
   const directedNavigate = useDirectedNavigate();
   // choosing a tab moves focus to the heading of the pane that changed. opening a word does not, since the word's own heading takes it.
-  const panel = useRef<HTMLDivElement>(null);
-  const rightHeading = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    rightHeading.current = panel.current?.querySelector("h2") ?? null;
-  });
+  const rightHeading = useRef<HTMLHeadingElement>(null);
   useEntryFocus({
     heading: rightHeading,
     entryKey: tabs.active ?? "none",
@@ -63,7 +60,7 @@ export function WideTabs({
    * opens a tab, sliding the way it lies in the tab order. the word on the left stays.
    * @param value the tab to open
    */
-  function openTab(value: "root" | "pattern"): void {
+  function openTab(value: WideTab): void {
     directedNavigate(navigationDirection(tabs.active, value), () =>
       navigate(wordPath(lemmaId, searchText, value)),
     );
@@ -98,9 +95,13 @@ export function WideTabs({
   /**
    * the view behind a tab.
    * @param view which tab
+   * @param headingRef given the view's heading, when choosing a tab should move focus to it
    * @returns the root or pattern view, or null when the word has no such tab
    */
-  function paneFor(view: "root" | "pattern"): React.JSX.Element | null {
+  function paneFor(
+    view: WideTab,
+    headingRef?: RefObject<HTMLHeadingElement | null>,
+  ): React.JSX.Element | null {
     if (view === "root" && tabs.rootId !== undefined) {
       return (
         <RootView
@@ -110,6 +111,7 @@ export function WideTabs({
           rootId={tabs.rootId}
           searchText={searchText}
           currentLemmaId={lemmaId}
+          headingRef={headingRef}
         />
       );
     }
@@ -122,6 +124,7 @@ export function WideTabs({
           patternId={tabs.patternId}
           searchText={searchText}
           currentLemmaId={lemmaId}
+          headingRef={headingRef}
         />
       );
     }
@@ -153,8 +156,8 @@ export function WideTabs({
           ]}
         />
         <SlideTransition key={tabs.active}>
-          <TabsContent ref={panel} value={tabs.active}>
-            {paneFor(tabs.active)}
+          <TabsContent value={tabs.active}>
+            {paneFor(tabs.active, rightHeading)}
           </TabsContent>
         </SlideTransition>
       </Tabs>

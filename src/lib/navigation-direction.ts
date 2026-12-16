@@ -1,6 +1,9 @@
 /** the views of an entry, in strip order */
 export type EntryView = "word" | "root" | "pattern";
 
+/** the views a word can show beside it on a wide screen, as tabs */
+export type WideTab = Exclude<EntryView, "word">;
+
 /** which way a view change travels: forward is later in the strip, back is earlier */
 export type NavigationDirection = "forward" | "back";
 

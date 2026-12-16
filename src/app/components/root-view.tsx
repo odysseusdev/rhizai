@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type RefObject, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { orderRootMembers } from "../../lib/root-members";
 import type { DictionaryData } from "../../lib/schema";
@@ -22,6 +22,8 @@ type RootViewProps = {
   keepTab?: boolean;
   /** shown beside a word on a wide screen: no page title of its own, and its heading is one level down */
   embedded?: boolean;
+  /** given the heading element, for the wide tabs to move focus to */
+  headingRef?: RefObject<HTMLHeadingElement | null>;
 };
 
 /**
@@ -33,6 +35,7 @@ type RootViewProps = {
  * @param props.searchText what was searched
  * @param props.currentLemmaId the word to highlight
  * @param props.embedded whether it sits beside a word, so it leaves the page title and top heading to the word
+ * @param props.headingRef given the heading element
  * @param props.keepTab whether picking a word keeps the root tab open (wide screens)
  * @returns the root view, or null when the id is not a root
  */
@@ -43,6 +46,7 @@ export function RootView({
   currentLemmaId,
   keepTab = false,
   embedded = false,
+  headingRef,
 }: RootViewProps): React.JSX.Element | null {
   const [showAll, setShowAll] = useState<boolean>(false);
   const root = data.roots[rootId];
@@ -66,6 +70,7 @@ export function RootView({
         pill={root.gloss}
         pillTone="root"
         headingLevel={embedded ? 2 : 1}
+        headingRef={headingRef}
       />
       <section
         aria-labelledby="root-words"

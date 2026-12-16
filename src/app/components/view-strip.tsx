@@ -1,7 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import { patternPath, rootPath, wordPath } from "@/routes/paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useIsWide } from "@/state/use-is-wide";
 import { useViewSwipe } from "@/state/use-view-swipe";

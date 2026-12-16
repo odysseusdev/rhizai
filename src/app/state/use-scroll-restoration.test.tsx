@@ -25,6 +25,7 @@ function App(): React.JSX.Element {
       <button type="button" onClick={() => navigate(-1)}>
         back
       </button>
+      <div data-scroll-pane="main" data-testid="pane" />
       <Routes>
         <Route path="/results" element={<p>results</p>} />
         <Route path="/entry" element={<p>entry</p>} />
@@ -76,6 +77,35 @@ describe("useScrollRestoration", () => {
     scrollWindowTo(0);
     await userEvent.click(screen.getByRole("button", { name: "back" }));
     await waitFor(() => expect(windowScroll).toBe(500));
+  });
+
+  test("going back puts a pane where it was", async () => {
+    render(
+      <MemoryRouter initialEntries={["/results"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    const pane: HTMLElement = screen.getByTestId("pane");
+    // jsdom does no layout, so the pane keeps whatever it is told
+    let paneScroll = 0;
+    Object.defineProperty(pane, "scrollTop", {
+      configurable: true,
+      get: () => paneScroll,
+      set: (top: number) => {
+        paneScroll = top;
+      },
+    });
+    paneScroll = 300;
+    act(() => {
+      pane.dispatchEvent(new Event("scroll"));
+    });
+    await userEvent.click(screen.getByRole("button", { name: "open entry" }));
+    paneScroll = 0;
+    act(() => {
+      pane.dispatchEvent(new Event("scroll"));
+    });
+    await userEvent.click(screen.getByRole("button", { name: "back" }));
+    await waitFor(() => expect(paneScroll).toBe(300));
   });
 
   test("a reload starts at the top", () => {
