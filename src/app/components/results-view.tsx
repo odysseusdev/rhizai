@@ -5,6 +5,7 @@ import type { DictionaryData } from "../../lib/schema";
 import type { ResultFilter } from "../../lib/search/result-filter";
 import type { SearchResults } from "../../lib/search/search-dictionary";
 import { EmptyState } from "./empty-state";
+import { EYEBROW_CLASS } from "./eyebrow";
 import { QueryText } from "./query-text";
 import { ResultFilterChips } from "./result-filter-chips";
 import { PatternResultRow, RootResultRow, WordResultRow } from "./result-row";
@@ -168,7 +169,7 @@ function Group({
     >
       <h2
         id={headingId}
-        className="flex items-baseline justify-between text-xs font-medium tracking-wider text-muted-foreground uppercase"
+        className={cn("flex items-baseline justify-between", EYEBROW_CLASS)}
       >
         <span>
           {heading}

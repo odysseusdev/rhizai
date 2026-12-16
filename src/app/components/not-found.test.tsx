@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { describe, expect, test } from "vitest";
-import { EntryNotFound } from "./entry-not-found";
+import { NotFound } from "./not-found";
 
 /**
  * a button that opens an address with no entry.
@@ -17,13 +17,13 @@ function GoToMissing(): React.JSX.Element {
   );
 }
 
-describe("EntryNotFound", () => {
+describe("NotFound", () => {
   test("moves focus to its heading when a link leads to it", async () => {
     render(
       <MemoryRouter initialEntries={["/start"]}>
         <GoToMissing />
         <Routes>
-          <Route path="/missing" element={<EntryNotFound />} />
+          <Route path="/missing" element={<NotFound kind="entry" />} />
         </Routes>
       </MemoryRouter>,
     );
@@ -39,12 +39,26 @@ describe("EntryNotFound", () => {
     render(
       <MemoryRouter initialEntries={["/missing"]}>
         <Routes>
-          <Route path="/missing" element={<EntryNotFound />} />
+          <Route path="/missing" element={<NotFound kind="entry" />} />
         </Routes>
       </MemoryRouter>,
     );
     expect(
       screen.getByRole("heading", { name: "We couldn't find that entry" }),
     ).not.toHaveFocus();
+  });
+
+  test("names an unknown page as a page", () => {
+    render(
+      <MemoryRouter initialEntries={["/missing"]}>
+        <Routes>
+          <Route path="/missing" element={<NotFound kind="page" />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("heading", { name: "Page not found" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("There's nothing at this address.")).toBeVisible();
   });
 });

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RetryMessage } from "./retry-message";
 
 type LoadStateProps = ComponentProps<"div"> & {
   /** which part of the page is waiting, so the error can name the right thing */
@@ -40,21 +40,12 @@ export function LoadState({
     );
   }
   return (
-    <div
-      role="alert"
-      className={cn(
-        "flex flex-col items-center gap-1 px-6 py-16 text-center",
-        className,
-      )}
+    <RetryMessage
+      heading="The dictionary didn't load"
+      onRetry={onRetry}
+      align="center"
+      className={className}
       {...props}
-    >
-      <p className="text-base text-foreground">The dictionary didn't load</p>
-      <p className="text-sm text-muted-foreground">
-        Check your connection and try again.
-      </p>
-      <Button onClick={onRetry} className="mt-3">
-        Try again
-      </Button>
-    </div>
+    />
   );
 }

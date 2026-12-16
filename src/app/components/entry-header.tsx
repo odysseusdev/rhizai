@@ -5,6 +5,7 @@ import { useReadingMode } from "@/state/reading-mode-provider";
 import { useEntryFocus } from "@/state/use-entry-focus";
 import { Arabic } from "./arabic";
 import { CopyButton } from "./copy-button";
+import { EYEBROW_CLASS } from "./eyebrow";
 import { Transliteration } from "./transliteration";
 
 type EntryHeaderProps = {
@@ -64,9 +65,7 @@ export function EntryHeader({
   const copyText: string = arabicForMode(arabic, mode);
   return (
     <header className="relative flex flex-col items-center gap-1 px-4 pt-7 text-center">
-      <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </p>
+      <p className={EYEBROW_CLASS}>{label}</p>
       <Heading
         ref={heading}
         tabIndex={-1}

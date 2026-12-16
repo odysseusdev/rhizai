@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { pickedToggleValue } from "./picked-toggle-value";
 
 type SegmentedControlProps<Value extends string> = {
   /** the label above the control, which also names the group */
@@ -37,10 +38,10 @@ export function SegmentedControl<Value extends string>({
         aria-labelledby={labelId}
         value={[value]}
         onValueChange={(next: string[]) => {
-          // pressing the selected option again would empty the group. keep the current choice instead.
-          const picked: Value | undefined = options.find(
-            (option) => option.value === next[0],
-          )?.value;
+          const picked: Value | undefined = pickedToggleValue(
+            next,
+            options.map((option) => option.value),
+          );
           if (picked !== undefined) {
             onChange(picked);
           }

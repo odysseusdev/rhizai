@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { useNavigate } from "react-router";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useIsWide } from "@/state/use-is-wide";
@@ -12,7 +12,7 @@ import {
 } from "../../lib/navigation-direction";
 import type { DictionaryData } from "../../lib/schema";
 import type { ResolvedEntry } from "../../lib/search/resolve-entry";
-import { TabSegment } from "./tab-segment";
+import { type EntryTab, EntryTabList } from "./entry-tab-list";
 
 type ViewStripProps = {
   data: DictionaryData;
@@ -78,13 +78,23 @@ export function ViewStrip({
     }
   }
 
+  const candidates: (EntryTab | undefined)[] = [
+    lemma === undefined
+      ? undefined
+      : { view: "word", label: "Word", arabic: lemma.headword },
+    root === undefined
+      ? undefined
+      : { view: "root", label: "Root", arabic: root.letters },
+    pattern === undefined
+      ? undefined
+      : { view: "pattern", label: "Pattern", arabic: pattern.template },
+  ];
+  const segments: EntryTab[] = candidates.filter(
+    (segment) => segment !== undefined,
+  );
+
   // a sideways swipe goes to the next or previous view that applies, if there is one
   const swipeArea = useRef<HTMLDivElement>(null);
-  const available: EntryView[] = [
-    ...(lemma === undefined ? [] : (["word"] as const)),
-    ...(root === undefined ? [] : (["root"] as const)),
-    ...(pattern === undefined ? [] : (["pattern"] as const)),
-  ];
   const isWide: boolean = useIsWide();
   useViewSwipe({
     area: swipeArea,
@@ -94,7 +104,7 @@ export function ViewStrip({
       const target: EntryView | undefined = adjacentView(
         current,
         direction,
-        available,
+        segments.map((segment) => segment.view),
       );
       if (target !== undefined) {
         openView(target);
@@ -103,10 +113,7 @@ export function ViewStrip({
   });
 
   // one segment would only repeat the view under it, so the strip is left out
-  const segmentCount: number = [lemma, root, pattern].filter(
-    (segment) => segment !== undefined,
-  ).length;
-  if (segmentCount < 2) {
+  if (segments.length < 2) {
     return <div ref={swipeArea}>{children}</div>;
   }
 
@@ -114,38 +121,12 @@ export function ViewStrip({
     // pan-y leaves vertical scrolling to the browser and hands sideways movement to the swipe
     <div ref={swipeArea} className="touch-pan-y">
       <Tabs value={current} onValueChange={open} className="gap-0">
-        {/* sticky with a solid background so content passes under it. named so it stays put while the view under it slides. */}
-        <div className="sticky top-0 z-10 bg-background px-4 pt-3 pb-2 [view-transition-name:view-strip]">
-          <TabsList
-            aria-label="Views of this entry"
-            className="w-full group-data-horizontal/tabs:h-auto"
-          >
-            {lemma !== undefined && (
-              <TabsTrigger
-                value="word"
-                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-              >
-                <TabSegment label="Word" arabic={lemma.headword} />
-              </TabsTrigger>
-            )}
-            {root !== undefined && (
-              <TabsTrigger
-                value="root"
-                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-              >
-                <TabSegment label="Root" arabic={root.letters} />
-              </TabsTrigger>
-            )}
-            {pattern !== undefined && (
-              <TabsTrigger
-                value="pattern"
-                className="h-auto min-h-16 flex-col py-2 text-muted-foreground data-active:text-foreground"
-              >
-                <TabSegment label="Pattern" arabic={pattern.template} />
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </div>
+        {/* named so it stays put while the view under it slides */}
+        <EntryTabList
+          label="Views of this entry"
+          tabs={segments}
+          className="[view-transition-name:view-strip]"
+        />
         <TabsContent value={current}>{children}</TabsContent>
       </Tabs>
     </div>

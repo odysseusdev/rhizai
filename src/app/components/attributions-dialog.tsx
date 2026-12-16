@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import { ExternalLink } from "@/components/external-link";
 import {
   Dialog,
@@ -6,13 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-type AttributionsDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
-  finalFocus: RefObject<HTMLElement | null>;
-};
+import type { MenuDialogProps } from "./menu-popover";
 
 /**
  * the attributions and licence modal: who wrote the dictionary content, under what licence,
@@ -27,7 +20,7 @@ export function AttributionsDialog({
   open,
   onOpenChange,
   finalFocus,
-}: AttributionsDialogProps): React.JSX.Element {
+}: MenuDialogProps): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent finalFocus={finalFocus}>

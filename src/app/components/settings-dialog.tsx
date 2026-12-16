@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import { DialogSectionHeading } from "@/components/dialog-section-heading";
 import { ReadingPreview } from "@/components/reading-preview";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -21,13 +20,7 @@ import { THEME_SETTING } from "@/state/theme";
 import { useTheme } from "@/state/theme-provider";
 import { TRANSLITERATION_STYLE_SETTING } from "@/state/transliteration-style";
 import { useTransliterationStyle } from "@/state/transliteration-style-provider";
-
-type SettingsDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** where focus goes when the modal closes. the menu popover is gone by then, so it is the menu button. */
-  finalFocus: RefObject<HTMLElement | null>;
-};
+import type { MenuDialogProps } from "./menu-popover";
 
 /**
  * the settings modal: the theme, then the reading section with a live preview, the reading mode, the arabic face and size, and the transliteration style.
@@ -42,7 +35,7 @@ export function SettingsDialog({
   open,
   onOpenChange,
   finalFocus,
-}: SettingsDialogProps): React.JSX.Element {
+}: MenuDialogProps): React.JSX.Element {
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { mode: readingMode, chooseMode } = useReadingMode();
   const { font, size, setFont, setSize } = useArabicDisplay();

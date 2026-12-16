@@ -2,10 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { DataVersionGate } from "@/components/data-version-gate";
 import { Frame } from "@/components/frame";
+import { NotFound } from "@/components/not-found";
 import { DictionaryProvider } from "@/data/dictionary-provider";
 import { EntryRoute } from "@/routes/entry-route";
 import { Landing } from "@/routes/landing";
-import { NotFound } from "@/routes/not-found";
 import { SearchResultsScreen } from "@/routes/search-results";
 import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
@@ -39,7 +39,7 @@ export function AppRoutes(): React.JSX.Element {
         path="*"
         element={
           <Frame>
-            <NotFound />
+            <NotFound kind="page" />
           </Frame>
         }
       />

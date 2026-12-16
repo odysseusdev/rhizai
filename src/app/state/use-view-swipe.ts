@@ -1,10 +1,7 @@
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import { classifySwipe } from "../../lib/classify-swipe";
 import type { NavigationDirection } from "../../lib/navigation-direction";
-
-/** things a swipe must never start on: fields, where a sideways drag moves the caret or selects text */
-const FIELD_SELECTOR =
-  "input, textarea, select, [contenteditable], [role='searchbox']";
+import { FIELD_SELECTOR } from "./field-selector";
 
 /**
  * whether a touch started somewhere a swipe must not count: a field, or content that scrolls sideways.
