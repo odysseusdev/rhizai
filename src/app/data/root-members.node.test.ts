@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it } from "vitest";
 import { orderRootMembers } from "../../lib/root-members";
 import type { DictionaryData } from "../../lib/schema";
-import { parseDictionaryFile } from "./dictionary-schemas";
+import { parseDataFile } from "./dictionary-schemas";
 
 /** the real generated files, so a data refresh that breaks the root list order fails here */
 let data: DictionaryData;
@@ -23,9 +23,9 @@ async function load(name: string): Promise<unknown> {
 
 beforeAll(async () => {
   data = {
-    lemmas: parseDictionaryFile("lemmas", await load("lemmas")),
-    roots: parseDictionaryFile("roots", await load("roots")),
-    patterns: parseDictionaryFile("patterns", await load("patterns")),
+    lemmas: parseDataFile("lemmas", await load("lemmas")),
+    roots: parseDataFile("roots", await load("roots")),
+    patterns: parseDataFile("patterns", await load("patterns")),
     labels: [],
     forms: {},
   };

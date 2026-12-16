@@ -4,10 +4,7 @@ import {
   FIXTURE_DETAILS,
   FIXTURE_DICTIONARY,
 } from "../../lib/search/fixture-dictionary";
-import {
-  DETAIL_FILE_URLS,
-  DICTIONARY_FILE_URLS,
-} from "../data/dictionary-files";
+import { DATA_FILE_URLS } from "../data/dictionary-files";
 import type {
   DetailFileName,
   DictionaryFileName,
@@ -50,7 +47,7 @@ const FILE_NAMES: DictionaryFileName[] = [
  * @returns an msw handler
  */
 export function fileHandler(fileName: DictionaryFileName, body?: unknown) {
-  return http.get(`*${DICTIONARY_FILE_URLS[fileName]}`, () => {
+  return http.get(`*${DATA_FILE_URLS[fileName]}`, () => {
     requestCounts[fileName] += 1;
     return HttpResponse.json(body ?? FIXTURE_DICTIONARY[fileName]);
   });
@@ -62,7 +59,7 @@ export function fileHandler(fileName: DictionaryFileName, body?: unknown) {
  * @returns an msw handler
  */
 export function failingFileHandler(fileName: DictionaryFileName) {
-  return http.get(`*${DICTIONARY_FILE_URLS[fileName]}`, () => {
+  return http.get(`*${DATA_FILE_URLS[fileName]}`, () => {
     requestCounts[fileName] += 1;
     return new HttpResponse(null, { status: 500 });
   });
@@ -75,7 +72,7 @@ export function failingFileHandler(fileName: DictionaryFileName) {
  * @returns an msw handler
  */
 export function detailFileHandler(fileName: DetailFileName, body?: unknown) {
-  return http.get(`*${DETAIL_FILE_URLS[fileName]}`, () => {
+  return http.get(`*${DATA_FILE_URLS[fileName]}`, () => {
     detailRequestCounts[fileName] += 1;
     return HttpResponse.json(body ?? FIXTURE_DETAILS[fileName]);
   });
@@ -87,7 +84,7 @@ export function detailFileHandler(fileName: DetailFileName, body?: unknown) {
  * @returns an msw handler
  */
 export function failingDetailFileHandler(fileName: DetailFileName) {
-  return http.get(`*${DETAIL_FILE_URLS[fileName]}`, () => {
+  return http.get(`*${DATA_FILE_URLS[fileName]}`, () => {
     detailRequestCounts[fileName] += 1;
     return new HttpResponse(null, { status: 500 });
   });
