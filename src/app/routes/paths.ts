@@ -1,3 +1,23 @@
+import type { WideTab } from "../../lib/navigation-direction";
+import type { ResultFilter } from "../../lib/search/result-filter";
+
+/** the address results live at */
+export const SEARCH_PATH: string = "/search";
+
+/**
+ * builds the address for a search.
+ * @param text what was searched
+ * @param filter the group picked with a chip. `all` leaves it out of the address.
+ * @returns the address, with no query string when the text is empty
+ */
+export function searchPath(text: string, filter: ResultFilter = "all"): string {
+  if (text === "") {
+    return SEARCH_PATH;
+  }
+  const filterPart: string = filter === "all" ? "" : `&filter=${filter}`;
+  return `${SEARCH_PATH}?q=${encodeURIComponent(text)}${filterPart}`;
+}
+
 /**
  * the address of a word.
  * @param lemmaId the word's id
@@ -8,7 +28,7 @@
 export function wordPath(
   lemmaId: number,
   searchText = "",
-  tab?: "root" | "pattern",
+  tab?: WideTab,
 ): string {
   return `/word/${lemmaId}${queryString(searchText, tab)}`;
 }
@@ -52,7 +72,7 @@ export function patternPath(
  */
 function queryString(
   searchText: string,
-  tab?: "root" | "pattern",
+  tab?: WideTab,
   fromLemmaId?: number,
 ): string {
   const parameters: URLSearchParams = new URLSearchParams();

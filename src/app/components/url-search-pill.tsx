@@ -4,7 +4,7 @@ import {
   useDictionaryState,
   useRequestDictionary,
 } from "@/data/dictionary-provider";
-import { wordPath } from "@/routes/entry-paths";
+import { wordPath } from "@/routes/paths";
 import { useSearchDraft } from "@/state/search-draft-provider";
 import { useIsWide } from "@/state/use-is-wide";
 import { wantsSearchFocus } from "@/state/use-search-text";

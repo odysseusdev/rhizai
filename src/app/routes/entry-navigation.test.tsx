@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import {
@@ -223,6 +230,22 @@ describe("the two panes on a wide screen", () => {
         screen.getByRole("region", { name: "Root and pattern" }),
       ).getByRole("tab", { name: /Pattern/ }),
     ).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("choosing a tab moves focus to the heading of the view it opens", async () => {
+    const { user } = renderAt("/word/2", WIDE);
+    await screen.findByRole("heading", { level: 1 });
+    const right = screen.getByRole("region", { name: "Root and pattern" });
+    // opening the page leaves the right pane's heading alone
+    expect(
+      within(right).getByRole("heading", { level: 2, name: "ك ت ب" }),
+    ).not.toHaveFocus();
+    await user.click(within(right).getByRole("tab", { name: /Pattern/ }));
+    const heading: HTMLElement = await within(right).findByRole("heading", {
+      level: 2,
+      name: "فَاعِل",
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
   });
 
   test("choosing a tab keeps the word on the left", async () => {

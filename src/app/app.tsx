@@ -6,6 +6,7 @@ import { NotFound } from "@/components/not-found";
 import { DictionaryProvider } from "@/data/dictionary-provider";
 import { EntryRoute } from "@/routes/entry-route";
 import { Landing } from "@/routes/landing";
+import { SEARCH_PATH } from "@/routes/paths";
 import { SearchResultsScreen } from "@/routes/search-results";
 import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
 import { ReadingModeProvider } from "@/state/reading-mode-provider";
@@ -28,7 +29,7 @@ export function AppRoutes(): React.JSX.Element {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/search" element={<SearchResultsScreen />} />
+      <Route path={SEARCH_PATH} element={<SearchResultsScreen />} />
       <Route path="/word/:lemmaId" element={<EntryRoute kind="word" />} />
       <Route path="/root/:rootId" element={<EntryRoute kind="root" />} />
       <Route

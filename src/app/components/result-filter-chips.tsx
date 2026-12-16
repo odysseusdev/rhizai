@@ -2,6 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   RESULT_FILTERS,
   type ResultFilter,
+  type ResultGroup,
 } from "../../lib/search/result-filter";
 import { pickedToggleValue } from "./picked-toggle-value";
 
@@ -31,7 +32,7 @@ type ResultFilterChipsProps = {
   /** called with the chip the user picked */
   onChange: (next: ResultFilter) => void;
   /** how many results each group found, which the chips show. all has no count. */
-  counts: Readonly<Record<Exclude<ResultFilter, "all">, number>>;
+  counts: Readonly<Record<ResultGroup, number>>;
   /** whether the words count is a lower bound, shown with a plus */
   wordsAreLowerBound: boolean;
 };

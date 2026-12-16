@@ -1,16 +1,17 @@
+import type { EntryView, WideTab } from "../navigation-direction";
 import type { DictionaryData } from "../schema";
 import { baseWordOfRoot } from "./base-word-of-root";
 
 /** which entry an address names */
 export type EntryTarget =
-  | { kind: "word"; lemmaId: number; tab?: "root" | "pattern" }
+  | { kind: "word"; lemmaId: number; tab?: WideTab }
   | { kind: "root"; rootId: number; lemmaId?: number }
   | { kind: "pattern"; patternId: number; lemmaId?: number };
 
 /** what the screen needs to lay an entry out on narrow and wide screens */
 export type ResolvedEntry = {
   /** the entry the address names, which is what a narrow screen shows */
-  view: "word" | "root" | "pattern";
+  view: EntryView;
   /** the word on the left of a wide screen. a root or pattern with no word picked opens on its base word or first example. */
   leftLemmaId: number | undefined;
   /** the segments of the narrow view strip. only the ones that apply are set. */
@@ -19,7 +20,7 @@ export type ResolvedEntry = {
   tabs: {
     rootId?: number;
     patternId?: number;
-    active: "root" | "pattern" | undefined;
+    active: WideTab | undefined;
   };
 };
 
@@ -39,7 +40,7 @@ export function resolveEntry(
     if (lemma === undefined) {
       return undefined;
     }
-    const active: "root" | "pattern" | undefined = pickTab(
+    const active: WideTab | undefined = pickTab(
       target.tab,
       lemma.rootId,
       lemma.patternId,
@@ -119,10 +120,10 @@ export function resolveEntry(
  * @returns the tab to open, or undefined when the word has neither
  */
 function pickTab(
-  wanted: "root" | "pattern" | undefined,
+  wanted: WideTab | undefined,
   rootId: number | undefined,
   patternId: number | undefined,
-): "root" | "pattern" | undefined {
+): WideTab | undefined {
   if (wanted === "root" && rootId !== undefined) {
     return "root";
   }

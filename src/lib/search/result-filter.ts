@@ -4,6 +4,9 @@ export const RESULT_FILTERS = ["all", "words", "roots", "patterns"] as const;
 /** which group of results is shown: all three, or one picked with a chip */
 export type ResultFilter = (typeof RESULT_FILTERS)[number];
 
+/** one group of results: every filter but `all` */
+export type ResultGroup = Exclude<ResultFilter, "all">;
+
 /**
  * reads a filter from the address.
  * @param value the `filter` value in the address, or null when there is none

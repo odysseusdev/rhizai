@@ -57,6 +57,7 @@ export function Frame({
       >
         <section
           aria-label={isResults ? "Search results" : "Entry"}
+          data-scroll-pane="main"
           className={`${CLEAR_OF_BAR_CLASSES} ${PANE_CLASSES}`}
         >
           {children ?? (
@@ -77,6 +78,7 @@ export function Frame({
         {!isResults && (
           <section
             aria-label="Root and pattern"
+            data-scroll-pane="side"
             className={`${CLEAR_OF_BAR_CLASSES} ${PANE_CLASSES} hidden border-border md:block md:border-s`}
           >
             {secondary ?? (

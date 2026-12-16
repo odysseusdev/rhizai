@@ -1,4 +1,4 @@
-import { patternPath, rootPath } from "@/routes/entry-paths";
+import { patternPath, rootPath } from "@/routes/paths";
 import { DETAIL_FLAGS, type DictionaryData } from "../../lib/schema";
 import { splitGlosses } from "../../lib/split-glosses";
 import { Arabic } from "./arabic";

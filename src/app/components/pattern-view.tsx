@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { DictionaryData } from "../../lib/schema";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
@@ -14,6 +15,8 @@ type PatternViewProps = {
   keepTab?: boolean;
   /** shown beside a word on a wide screen: no page title of its own, and its heading is one level down */
   embedded?: boolean;
+  /** given the heading element, for the wide tabs to move focus to */
+  headingRef?: RefObject<HTMLHeadingElement | null>;
 };
 
 /**
@@ -25,6 +28,7 @@ type PatternViewProps = {
  * @param props.searchText what was searched
  * @param props.currentLemmaId the word to highlight
  * @param props.embedded whether it sits beside a word, so it leaves the page title and top heading to the word
+ * @param props.headingRef given the heading element
  * @param props.keepTab whether picking a word keeps the pattern tab open (wide screens)
  * @returns the pattern view, or null when the id is not a pattern
  */
@@ -35,6 +39,7 @@ export function PatternView({
   currentLemmaId,
   keepTab = false,
   embedded = false,
+  headingRef,
 }: PatternViewProps): React.JSX.Element | null {
   const pattern = data.patterns[patternId];
   if (pattern === undefined) {
@@ -50,6 +55,7 @@ export function PatternView({
         pill={pattern.meaning}
         pillTone="pattern"
         headingLevel={embedded ? 2 : 1}
+        headingRef={headingRef}
       />
       <section
         aria-labelledby="pattern-examples"

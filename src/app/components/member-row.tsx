@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { wordPath } from "@/routes/entry-paths";
+import { wordPath } from "@/routes/paths";
+import type { WideTab } from "../../lib/navigation-direction";
 import type { DictionaryData, Lemma } from "../../lib/schema";
 import { plainGloss } from "../../lib/split-glosses";
 import { ResultRow } from "./result-row";
@@ -11,7 +12,7 @@ type MemberRowProps = {
   /** the word the user came from, which is highlighted */
   currentLemmaId?: number;
   /** on wide screens, the tab that stays open when the word is picked */
-  keepTab?: "root" | "pattern";
+  keepTab?: WideTab;
   /** gives the line under the gloss for the word, such as its pattern or root */
   subtitle: (lemma: Lemma) => ReactNode;
 };

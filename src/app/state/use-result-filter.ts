@@ -1,10 +1,11 @@
 import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { searchPath } from "@/routes/paths";
 import {
   parseResultFilter,
   type ResultFilter,
 } from "../../lib/search/result-filter";
-import { searchPath, useSearchText } from "./use-search-text";
+import { useSearchText } from "./use-search-text";
 
 /**
  * the group picked with a filter chip lives in the address (`&filter=`), so it survives a reload, can be shared and

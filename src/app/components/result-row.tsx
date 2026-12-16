@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { patternPath, rootPath, wordPath } from "@/routes/entry-paths";
+import { patternPath, rootPath, wordPath } from "@/routes/paths";
 import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
 import type { NavigationDirection } from "../../lib/navigation-direction";
