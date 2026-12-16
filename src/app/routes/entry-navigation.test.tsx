@@ -17,18 +17,18 @@ import {
   expect,
   test,
 } from "vitest";
-import { AppRoutes } from "../app";
-import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { ReadingModeProvider } from "../state/reading-mode-provider";
-import { ThemeProvider } from "../state/theme-provider";
-import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
+import { AppRoutes } from "@/app";
+import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { ThemeProvider } from "@/state/theme-provider";
+import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
 import {
   dictionaryServer,
   requestCounts,
   resetRequestCounts,
-} from "../test-utils/dictionary-server";
-import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
-import { stubViewportWidth } from "../test-utils/match-media";
+} from "@/test-utils/dictionary-server";
+import { DictionaryProviders } from "@/test-utils/dictionary-wrapper";
+import { stubViewportWidth } from "@/test-utils/match-media";
 
 beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
 afterEach(() => dictionaryServer.resetHandlers());

@@ -1,8 +1,8 @@
+import { stripHarakat } from "@lib/arabic/strip-harakat";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { arabicForMode } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
-import { stripHarakat } from "../../lib/arabic/strip-harakat";
 
 /**
  * each arabic size and the utility that sets it (see `index.css`): tailwind's default text size for that place times the user's

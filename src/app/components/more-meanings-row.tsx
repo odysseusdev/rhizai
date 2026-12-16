@@ -1,5 +1,5 @@
-import type { DictionaryData } from "../../lib/schema";
-import { splitGlosses } from "../../lib/split-glosses";
+import type { DictionaryData } from "@lib/schema";
+import { splitGlosses } from "@lib/split-glosses";
 import { DetailFileRow } from "./detail-file-row";
 import { type ArabicLinks, TextWithArabic } from "./text-with-arabic";
 

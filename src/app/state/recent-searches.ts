@@ -1,5 +1,5 @@
+import { normalise } from "@lib/arabic/normalise";
 import * as z from "zod/mini";
-import { normalise } from "../../lib/arabic/normalise";
 
 /** local storage key for the recent searches */
 export const RECENT_SEARCHES_STORAGE_KEY = "rhizai-recent-searches";

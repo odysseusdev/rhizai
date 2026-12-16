@@ -1,3 +1,11 @@
+import {
+  adjacentView,
+  type EntryView,
+  navigationDirection,
+  type WideTab,
+} from "@lib/navigation-direction";
+import type { DictionaryData } from "@lib/schema";
+import type { ResolvedEntry } from "@lib/search/resolve-entry";
 import { type RefObject, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -5,14 +13,6 @@ import { wordPath } from "@/routes/paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useEntryFocus } from "@/state/use-entry-focus";
 import { useViewSwipe } from "@/state/use-view-swipe";
-import {
-  adjacentView,
-  type EntryView,
-  navigationDirection,
-  type WideTab,
-} from "../../lib/navigation-direction";
-import type { DictionaryData } from "../../lib/schema";
-import type { ResolvedEntry } from "../../lib/search/resolve-entry";
 import { EntryTabList } from "./entry-tab-list";
 import { PatternView } from "./pattern-view";
 import { RootView } from "./root-view";

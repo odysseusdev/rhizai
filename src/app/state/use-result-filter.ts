@@ -1,10 +1,10 @@
-import { useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router";
-import { searchPath } from "@/routes/paths";
 import {
   parseResultFilter,
   type ResultFilter,
-} from "../../lib/search/result-filter";
+} from "@lib/search/result-filter";
+import { useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { searchPath } from "@/routes/paths";
 import { useSearchText } from "./use-search-text";
 
 /**

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
-import { stubViewportWidth } from "../test-utils/match-media";
+import { stubViewportWidth } from "@/test-utils/match-media";
 import { SEARCH_INPUT_ID, useSearchShortcut } from "./use-search-shortcut";
 
 /** @returns a page with the shortcut, the pill's input, another field and a button */

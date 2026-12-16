@@ -1,6 +1,6 @@
+import { classifySwipe } from "@lib/classify-swipe";
+import type { NavigationDirection } from "@lib/navigation-direction";
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { classifySwipe } from "../../lib/classify-swipe";
-import type { NavigationDirection } from "../../lib/navigation-direction";
 import { FIELD_SELECTOR } from "./field-selector";
 
 /**

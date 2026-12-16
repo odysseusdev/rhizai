@@ -1,9 +1,9 @@
+import type { DetailData } from "@lib/schema";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { DetailData } from "../../lib/schema";
-import type { DetailFileName } from "../data/dictionary-schemas";
-import { useDetailFile } from "../data/use-detail-file";
+import type { DetailFileName } from "@/data/dictionary-schemas";
+import { useDetailFile } from "@/data/use-detail-file";
 import { DetailRow } from "./detail-row";
 import { RetryMessage } from "./retry-message";
 

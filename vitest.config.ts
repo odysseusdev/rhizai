@@ -7,6 +7,7 @@ export default defineConfig({
     projects: [
       {
         // pure code: no dom, no node-only app code
+        resolve: viteConfig.resolve,
         test: {
           name: "node",
           include: [
@@ -20,7 +21,7 @@ export default defineConfig({
       {
         // react code, rendered with testing library
         plugins: [react()],
-        // the app's build-time year and its `@` alias, as vite.config.ts sets them
+        // the app's build-time year and its `@` and `@lib` aliases, as vite.config.ts sets them
         define: viteConfig.define,
         resolve: viteConfig.resolve,
         test: {

@@ -1,4 +1,4 @@
-import { ARABIC_CHARACTER } from "../../lib/arabic/characters";
+import { ARABIC_CHARACTER } from "@lib/arabic/characters";
 import { Arabic, type ArabicSize } from "./arabic";
 
 type QueryTextProps = {

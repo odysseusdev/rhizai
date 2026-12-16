@@ -1,10 +1,7 @@
-import { normalise } from "../../lib/arabic/normalise";
-import type { DictionaryData } from "../../lib/schema";
-import { findCliticSplitForLemma } from "../../lib/search/clitic-match";
-import {
-  type CliticSplit,
-  describeCliticSplit,
-} from "../../lib/search/clitics";
+import { normalise } from "@lib/arabic/normalise";
+import type { DictionaryData } from "@lib/schema";
+import { findCliticSplitForLemma } from "@lib/search/clitic-match";
+import { type CliticSplit, describeCliticSplit } from "@lib/search/clitics";
 import { Arabic } from "./arabic";
 
 type SearchedFormCalloutProps = {

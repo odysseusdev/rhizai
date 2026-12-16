@@ -1,8 +1,8 @@
+import { orderRootMembers } from "@lib/root-members";
+import type { DictionaryData } from "@lib/schema";
+import { latinRootLetters } from "@lib/search/latin-root-letters";
 import { type RefObject, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { orderRootMembers } from "../../lib/root-members";
-import type { DictionaryData } from "../../lib/schema";
-import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
 import { EntryHeader } from "./entry-header";
 import { MemberRow } from "./member-row";

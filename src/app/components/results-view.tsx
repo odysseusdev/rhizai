@@ -1,8 +1,8 @@
+import type { DictionaryData } from "@lib/schema";
+import type { ResultFilter, ResultGroup } from "@lib/search/result-filter";
+import type { SearchResults } from "@lib/search/search-dictionary";
 import type { ReactNode } from "react";
 import { useResultsExpansion } from "@/state/use-results-expansion";
-import type { DictionaryData } from "../../lib/schema";
-import type { ResultFilter, ResultGroup } from "../../lib/search/result-filter";
-import type { SearchResults } from "../../lib/search/search-dictionary";
 import { EmptyState } from "./empty-state";
 import { QueryText } from "./query-text";
 import { ResultFilterChips } from "./result-filter-chips";

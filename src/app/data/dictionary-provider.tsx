@@ -1,3 +1,8 @@
+import type { DictionaryData } from "@lib/schema";
+import {
+  buildSearchIndex,
+  type SearchIndex,
+} from "@lib/search/build-search-index";
 import {
   type QueryClient,
   useQuery,
@@ -12,11 +17,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { DictionaryData } from "../../lib/schema";
-import {
-  buildSearchIndex,
-  type SearchIndex,
-} from "../../lib/search/build-search-index";
 import {
   dataFileQuery,
   dataFileQueryKey,

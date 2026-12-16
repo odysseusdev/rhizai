@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { stubViewportWidth } from "../test-utils/match-media";
+import { stubViewportWidth } from "@/test-utils/match-media";
 import { useIsWide } from "./use-is-wide";
 
 /** @returns a line saying whether the screen is wide */

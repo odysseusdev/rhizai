@@ -1,5 +1,5 @@
+import { normalise } from "@lib/arabic/normalise";
 import { cn } from "cn";
-import { normalise } from "../../lib/arabic/normalise";
 import { Arabic } from "./arabic";
 import { DetailFileRow } from "./detail-file-row";
 

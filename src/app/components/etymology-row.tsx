@@ -1,4 +1,4 @@
-import type { DictionaryData } from "../../lib/schema";
+import type { DictionaryData } from "@lib/schema";
 import { DetailFileRow } from "./detail-file-row";
 import { TextWithArabic } from "./text-with-arabic";
 

@@ -1,3 +1,10 @@
+import {
+  adjacentView,
+  type EntryView,
+  navigationDirection,
+} from "@lib/navigation-direction";
+import type { DictionaryData } from "@lib/schema";
+import type { ResolvedEntry } from "@lib/search/resolve-entry";
 import { type ReactNode, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -5,13 +12,6 @@ import { patternPath, rootPath, wordPath } from "@/routes/paths";
 import { useDirectedNavigate } from "@/state/use-directed-navigate";
 import { useIsWide } from "@/state/use-is-wide";
 import { useViewSwipe } from "@/state/use-view-swipe";
-import {
-  adjacentView,
-  type EntryView,
-  navigationDirection,
-} from "../../lib/navigation-direction";
-import type { DictionaryData } from "../../lib/schema";
-import type { ResolvedEntry } from "../../lib/search/resolve-entry";
 import { type EntryTab, EntryTabList } from "./entry-tab-list";
 
 type ViewStripProps = {

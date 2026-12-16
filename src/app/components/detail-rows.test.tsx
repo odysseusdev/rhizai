@@ -12,19 +12,19 @@ import {
   expect,
   test,
 } from "vitest";
-import { DATA_FILE_URLS } from "../data/dictionary-files";
-import { ArabicDisplayProvider } from "../state/arabic-display-provider";
-import { READING_MODE_SETTING } from "../state/reading-mode";
-import { ReadingModeProvider } from "../state/reading-mode-provider";
-import { TransliterationStyleProvider } from "../state/transliteration-style-provider";
+import { DATA_FILE_URLS } from "@/data/dictionary-files";
+import { ArabicDisplayProvider } from "@/state/arabic-display-provider";
+import { READING_MODE_SETTING } from "@/state/reading-mode";
+import { ReadingModeProvider } from "@/state/reading-mode-provider";
+import { TransliterationStyleProvider } from "@/state/transliteration-style-provider";
 import {
   detailFileHandler,
   detailRequestCounts,
   dictionaryServer,
   failingDetailFileHandler,
   resetRequestCounts,
-} from "../test-utils/dictionary-server";
-import { DictionaryProviders } from "../test-utils/dictionary-wrapper";
+} from "@/test-utils/dictionary-server";
+import { DictionaryProviders } from "@/test-utils/dictionary-wrapper";
 import { EtymologyRow } from "./etymology-row";
 import { FormsRow } from "./forms-row";
 import { MoreMeaningsRow } from "./more-meanings-row";

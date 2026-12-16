@@ -1,12 +1,12 @@
+import type { NavigationDirection } from "@lib/navigation-direction";
+import type { Lemma, Pattern, Root } from "@lib/schema";
+import { glossForQuery } from "@lib/search/gloss-for-query";
+import { latinRootLetters } from "@lib/search/latin-root-letters";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { patternPath, rootPath, wordPath } from "@/routes/paths";
 import { showsTransliteration } from "@/state/reading-mode";
 import { useReadingMode } from "@/state/reading-mode-provider";
-import type { NavigationDirection } from "../../lib/navigation-direction";
-import type { Lemma, Pattern, Root } from "../../lib/schema";
-import { glossForQuery } from "../../lib/search/gloss-for-query";
-import { latinRootLetters } from "../../lib/search/latin-root-letters";
 import { Arabic } from "./arabic";
 import { DirectedLink } from "./directed-link";
 import { partOfSpeechName } from "./part-of-speech";

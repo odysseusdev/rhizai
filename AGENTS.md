@@ -32,6 +32,7 @@ instructions for any coding agent in this repo. existing repo conventions win ov
 - file names: kebab-case everywhere.
 - names: full and descriptive, in code and in generated data keys. no single-letter names and no shortening for the sake of it. only widely known abbreviations like `id`, `url`, `api`.
 - types: declare with `type`, not `interface` (biome enforces this).
+- imports in `src/app/`: `@lib/...` for `src/lib/`, `@/...` for another folder of the app, `./` within the same folder.
 - exports: named by default. default exports only where a tool requires them (e.g. vite config). no re-export `index.ts` files. export only what's used elsewhere.
 - comments: full JSDoc on every function and class, with `@param` and `@returns`. single-line `/** */` on consts and types. `//` only where the logic isn't obvious.
 - typescript: `strict` plus `noUncheckedIndexedAccess`. explicit types on function signatures (parameters and return types) and exported consts. local variables can be inferred when the type is obvious. avoid `any`; narrow with checks, parse outside data with zod, and use `satisfies` instead of casting. `as const` is fine. a real `as` needs a `//` saying why. never `as any`, `as unknown as X`, or `!` without a reason.

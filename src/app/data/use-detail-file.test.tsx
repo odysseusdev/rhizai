@@ -16,8 +16,8 @@ import {
   dictionaryServer,
   failingDetailFileHandler,
   resetRequestCounts,
-} from "../test-utils/dictionary-server";
-import { DictionaryWrapper } from "../test-utils/dictionary-wrapper";
+} from "@/test-utils/dictionary-server";
+import { DictionaryWrapper } from "@/test-utils/dictionary-wrapper";
 import { useDetailFile } from "./use-detail-file";
 
 beforeAll(() => dictionaryServer.listen({ onUnhandledFrame: "error" }));
