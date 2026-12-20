@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/odysseusdev/rhizai/compare/v1.4.1...v1.4.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **pipeline:** fetch the dump from kaikki's raw wiktextract data ([#63](https://github.com/odysseusdev/rhizai/issues/63)) ([cc2f837](https://github.com/odysseusdev/rhizai/commit/cc2f8373bcbcab2e69916711967289d30eba2dad))
+
 ## [1.4.1](https://github.com/odysseusdev/rhizai/compare/v1.4.0...v1.4.1) (2026-12-16)
 
 
