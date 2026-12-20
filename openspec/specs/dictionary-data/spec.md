@@ -138,6 +138,38 @@ The build SHALL stop with a clear error, and write no partial output, when the d
 - **WHEN** a line of the dump is not valid json
 - **THEN** the build stops with an error that names the line number
 
+### Requirement: Dump fetch
+
+The fetch step SHALL download kaikki's raw wiktextract dump of english wiktionary and keep only the entries for the chosen languages (today arabic, `lang_code` `ar`), writing them to the local dump the build reads, with a sidecar holding the data version taken from the download's `Last-Modified` date. It SHALL write nothing but the filtered dump and its sidecar.
+
+#### Scenario: arabic entries kept
+- **WHEN** the dump is fetched
+- **THEN** the local dump holds every arabic entry of the raw dump, in the raw dump's order, and no entry of another language
+
+#### Scenario: same data as the per-language file
+- **WHEN** the build runs on a dump fetched this way and on the per-language file from the same extract date
+- **THEN** the generated files are byte-identical
+
+#### Scenario: data version from the download date
+- **WHEN** the download's `Last-Modified` header is `Fri, 30 Oct 2026 20:48:24 GMT`
+- **THEN** the sidecar's data version is `2026.10.30`
+
+### Requirement: Dump fetch errors
+
+The fetch step SHALL stop with a clear error, and leave any existing dump and sidecar as they were, when the download fails, has no usable date, is not valid gzip, or holds no entries for the chosen languages.
+
+#### Scenario: download fails
+- **WHEN** the server answers with an error status or the connection drops part way
+- **THEN** fetch stops with an error naming the url, and the previous dump and sidecar are unchanged
+
+#### Scenario: no arabic entries
+- **WHEN** the download completes but holds no arabic entries
+- **THEN** fetch stops with an error saying no entries were found for the language, and writes no empty dump
+
+#### Scenario: no date
+- **WHEN** the download has no `Last-Modified` header, or one that is not a date
+- **THEN** fetch stops with an error saying the dump date is unknown, before writing anything
+
 ### Requirement: Detail files
 The dataset SHALL include three detail files for the word view, keyed by lemma: the meanings past the first three, the etymology text, and the word's forms, each with its vowelled Arabic and a plain label. The forms SHALL be limited to what a learner uses: for a noun or adjective one form per label (not every case ending or possessive), and for a verb its principal parts. Each lemma SHALL carry a flag for which detail files hold something for it, so the app knows without fetching them.
 
