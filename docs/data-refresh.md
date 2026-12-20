@@ -8,7 +8,7 @@ when you want newer wiktionary data, or after changing a pipeline rule or a cura
 
 ## steps
 
-1. fetch the dump. it is about 868 MB and lands in `.cache/` (gitignored), with a small sidecar holding its date.
+1. fetch the dump. this downloads kaikki's raw dump of all of english wiktionary (`raw-wiktextract-data.jsonl.gz`, about 2.9 GB), unzips it as it streams, and keeps only the arabic entries (`lang_code` `ar`). the result, about 790 MB, lands in `.cache/` (gitignored), with a small sidecar holding the dump date. nothing else is written to disk. it takes around ten minutes, mostly the download. it prints how many entries it kept, about 233,000 at the 2026-10-30 dump.
 
    ```
    bun run fetch
@@ -43,6 +43,8 @@ when you want newer wiktionary data, or after changing a pipeline rule or a cura
 
 ## if the build fails
 
+- **fetch fails part way**: the old dump and sidecar are left as they were. run it again, it starts from the beginning.
+- **fetch finds no entries**: the url now serves something else, or the dump's `lang_code` field changed. check the download links on `https://kaikki.org/dictionary/rawdata.html` and update `DUMP_URL` in `pipeline/fetch.ts`. the same page is where to look if the download itself fails with an http error.
 - **dump missing or not valid json**: the error names the file or the line. fetch again.
 - **a method is under its bar**: the error names it and its score. do not lower the bar. find out why it dropped, usually a change in the dump or a rule.
 - **over the size budget**: the error shows the size per file, and a detail file over its limit is named. see the fallback in the design notes (shorter keys on disk, fewer form labels).
